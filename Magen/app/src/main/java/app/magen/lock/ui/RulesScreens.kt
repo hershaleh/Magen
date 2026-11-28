@@ -416,7 +416,7 @@ internal fun DeviceScheduleEditor() {
     val form = remember { ScheduleForm(RuleStore.config.deviceSchedule) }
     var saved by remember { mutableStateOf(false) }
     var refused by remember { mutableStateOf(false) }
-    SectionCard(stringResource(R.string.sched_windows)) { form.Content() }
+    form.Content()
     if (refused) Text(stringResource(R.string.rules_refused), color = MaterialTheme.colorScheme.error)
     if (saved) Text(stringResource(R.string.rules_saved))
     Button(enabled = !RuleStore.readOnly, onClick = {
