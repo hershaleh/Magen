@@ -239,8 +239,9 @@ private fun SettingsCategoryPage(
             Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onBack) { Text("‹  הגדרות") }
-            Spacer(Modifier.width(8.dp))
+            androidx.compose.material3.IconButton(onClick = onBack) {
+                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "חזרה להגדרות")
+            }
             Text(category.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -322,17 +323,21 @@ private fun AppearanceSettings() {
     val context = LocalContext.current
     val theme = SpecUiPreferences.themeMode
     SettingsGroup("ערכת נושא") {
-        listOf("בהיר", "כהה", "לפי הגדרות המכשיר").forEachIndexed { i, label ->
-            Row(Modifier.fillMaxWidth().clickable { SpecUiPreferences.setThemeMode(context, i) }.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = theme == i, onClick = { SpecUiPreferences.setThemeMode(context, i) })
-                Text(label, style = MaterialTheme.typography.bodyMedium)
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("בהיר", "כהה", "לפי המכשיר").forEachIndexed { i, label ->
+                androidx.compose.material3.FilterChip(
+                    selected = theme == i,
+                    onClick = { SpecUiPreferences.setThemeMode(context, i) },
+                    label = { Text(label, maxLines = 1) },
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }
     Spacer(Modifier.size(10.dp))
     SettingsGroup("שפה וכיוון") {
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column {
                 Text("שפת האפליקציה", fontWeight = FontWeight.Medium)
                 Text("החלפה מיידית בין עברית לאנגלית", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -351,10 +356,15 @@ private fun AppearanceSettings() {
                 onCheckedChange = { SpecUiPreferences.setAnimationsEnabled(context, it) },
             )
         }
-        listOf("סרגל תחתון", "סרגל עליון", "תפריט צד").forEachIndexed { i, s ->
-            Row(Modifier.fillMaxWidth().clickable { SpecUiPreferences.setNavigationMode(context, if (i == 0) 1 else if (i == 1) 2 else 0) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = SpecUiPreferences.navigationMode == (if (i == 0) 1 else if (i == 1) 2 else 0), onClick = { SpecUiPreferences.setNavigationMode(context, if (i == 0) 1 else if (i == 1) 2 else 0) })
-                Text(s)
+        Text("מיקום הניווט", fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp))
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("סרגל תחתון" to 1, "סרגל עליון" to 2, "תפריט צד" to 0).forEach { (label, mode) ->
+                androidx.compose.material3.FilterChip(
+                    selected = SpecUiPreferences.navigationMode == mode,
+                    onClick = { SpecUiPreferences.setNavigationMode(context, mode) },
+                    label = { Text(label, maxLines = 1) },
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }

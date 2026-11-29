@@ -864,7 +864,7 @@ fun MoreTab(onChangePin: () -> Unit, onRecovery: () -> Unit, onOpenHome: () -> U
 
         }
 
-        Text(
+        if (!releaseOnly) Text(
             stringResource(R.string.more_release_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
