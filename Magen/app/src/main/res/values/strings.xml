@@ -802,5 +802,13 @@
     <string name="search_results">Results (%d)</string>
     <string name="search_in">In: %s</string>
     <string name="release_do">Proceed</string>
+    <string name="update_verifying">Verifying the downloaded file…</string>
+    <string name="settings_not_found_hint">Cannot find a specific settings page here? Any page can be blocked by its on-screen text, with a text rule under More blocking.</string>
+    <string name="settings_open_text_rules">Open More blocking</string>
+    <string name="home_pause_hour">Pause for an hour</string>
+    <string name="home_resume">Resume now</string>
+    <string name="home_paused_until">Paused — blocking resumes automatically at %s</string>
+    <string name="home_pin_title">Enter your code to turn blocking off</string>
+    <string name="backup_share">Share backup</string>
 </resources>
 

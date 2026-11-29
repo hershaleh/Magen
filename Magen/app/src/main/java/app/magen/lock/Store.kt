@@ -49,6 +49,8 @@ object Store {
     var relockOnScreenOff by mutableStateOf(true)
         private set
     /** Wall-clock end of the uninstall approval window, for display only. Decisions use [uninstallDeadline]. */
+    /** Wall-clock end of a temporary pause of blocking (0 = no pause). */
+    var pausedUntil by mutableLongStateOf(0L)
     var allowedUntil by mutableLongStateOf(0L)
         private set
     @Volatile
@@ -80,6 +82,7 @@ object Store {
         blockingEnabled = sp.getBoolean("blockingEnabled", true)
         relockOnScreenOff = sp.getBoolean("relock", true)
         allowedUntil = sp.getLong("allowedUntil", 0L)
+        pausedUntil = sp.getLong("pausedUntil", 0L)
         uninstallDeadline = loadDeadline("allowedUntil", "allowed", UNINSTALL_LEGACY_CAP_MS)
         level = sp.getString("level", "regular") ?: "regular"
         customKeywords = sp.getStringSet("customKeywords", emptySet()) ?: emptySet()
@@ -262,7 +265,26 @@ object Store {
         if (changed) EventLog.record("setting.block.$id", "הגדרת חסימת מערכת עודכנה", if (on) "נשמרה העדפת חסימה עבור $id." else "הוסרה העדפת חסימה עבור $id.", "blocked_setting:$id", EventSeverity.LOW)
     }
 
-    fun updateBlockingEnabled(on: Boolean) {
+    /** Turns blocking off now and back on by itself after [ms]. */
+    fun pauseFor(ms: Long) {
+        pausedUntil = System.currentTimeMillis() + ms
+        sp.edit().putLong("pausedUntil", pausedUntil).apply()
+        updateBlockingEnabled(false, keepPause = true)
+    }
+
+    /** Called regularly by the guard service: ends a pause that is over, or one whose clock was moved far ahead. */
+    fun resumeIfDue() {
+        val until = pausedUntil
+        if (until <= 0L || blockingEnabled) return
+        val now = System.currentTimeMillis()
+        if (now >= until || until - now > 2 * 60 * 60 * 1000L) updateBlockingEnabled(true)
+    }
+
+    fun updateBlockingEnabled(on: Boolean, keepPause: Boolean = false) {
+        if (!keepPause && pausedUntil != 0L) {
+            pausedUntil = 0L
+            sp.edit().putLong("pausedUntil", 0L).apply()
+        }
         val changed = blockingEnabled != on
         blockingEnabled = on
         sp.edit().putBoolean("blockingEnabled", on).apply()

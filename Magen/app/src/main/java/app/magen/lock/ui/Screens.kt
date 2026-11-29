@@ -152,6 +152,9 @@ object NavReset {
 }
 
 object Session {
+    /** Set to a Settings category id to open that category the next time Settings is shown. */
+    var settingsTarget by mutableStateOf<String?>(null)
+
     var authed by mutableStateOf(false)
     var leftAt = 0L
 
@@ -523,7 +526,7 @@ fun MainScaffold() {
                             Tabs.BLOCKINGS -> BlockingsHub()
                             Tabs.TIMES -> TimesHub()
                             Tabs.PROTECTION -> ProtectionTab(onOpenHome = { tab = Tabs.HOME })
-                            notificationsTab -> NotificationsCenterScreen(onOpenSettings = { specRoute = "settings" })
+                            notificationsTab -> NotificationsCenterScreen(onOpenSettings = { Session.settingsTarget = "notifications"; specRoute = null; tab = Tabs.SETTINGS })
                             else -> SettingsHub(
                                 onChangePin = { changingPin = true },
                                 onRecovery = { recoveryMode = true },

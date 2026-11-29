@@ -365,6 +365,20 @@ internal fun BackupPage() {
     TextBox(stringResource(R.string.backup_paste), pasted, { pasted = it }, Modifier.fillMaxWidth())
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = { pasted = Backups.export(ctx) }) { Text(stringResource(R.string.backup_export)) }
+        OutlinedButton(onClick = {
+            val text = Backups.export(ctx)
+            pasted = text
+            runCatching {
+                ctx.startActivity(
+                    android.content.Intent.createChooser(
+                        android.content.Intent(android.content.Intent.ACTION_SEND)
+                            .setType("text/plain")
+                            .putExtra(android.content.Intent.EXTRA_TEXT, text),
+                        null,
+                    ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+        }) { Text(stringResource(R.string.backup_share)) }
         OutlinedButton(enabled = pasted.isNotBlank(), onClick = { plan = Backups.plan(ctx, pasted) }) { Text(stringResource(R.string.backup_from_text)) }
     }
 

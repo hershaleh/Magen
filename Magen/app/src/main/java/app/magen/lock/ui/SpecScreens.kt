@@ -162,7 +162,7 @@ fun BlockingsHub() {
             Box(Modifier.weight(1f)) {
                 when (selected) {
                     0 -> AppsTab()
-                    1 -> SystemComponentsScreen()
+                    1 -> SystemComponentsScreen(onOpenTextRules = { selected = 2 })
                     else -> CustomRulesScreen()
                 }
             }
@@ -271,7 +271,7 @@ private fun ShabbatScreen() {
     SpecPage("חסימה בשבתות ובחגים יהודיים", "חסימת האפליקציות המנוהלות בשבת ובימים טובים. חול המועד אינו נחסם.", preview = false) { ShabbatRules() }
 }
 @Composable
-private fun SystemComponentsScreen() {
+private fun SystemComponentsScreen(onOpenTextRules: () -> Unit = {}) {
     var query by rememberSaveable { mutableStateOf("") }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     val childrenOf = Catalog.children
@@ -288,6 +288,12 @@ private fun SystemComponentsScreen() {
         }
         Text(stringResource(R.string.settings_availability_note),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.settings_not_found_hint), style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = onOpenTextRules) { Text(stringResource(R.string.settings_open_text_rules)) }
+            }
+        }
         OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("חיפוש בהגדרות") },
             singleLine = true, modifier = Modifier.fillMaxWidth())
         if (query.isNotBlank()) {

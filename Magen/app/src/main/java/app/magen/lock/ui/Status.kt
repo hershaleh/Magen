@@ -306,10 +306,23 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
         (if (Store.blockApk) 1 else 0) + Store.customKeywords.size
 
     val on = Store.blockingEnabled
+    // 1 = ask for the code before turning blocking off, 2 = before pausing it for an hour.
+    var pending by remember { mutableIntStateOf(0) }
+    if (pending != 0) {
+        PinGate(
+            title = stringResource(R.string.home_pin_title),
+            subtitle = null,
+            onCancel = { pending = 0 },
+        ) {
+            if (pending == 2) Store.pauseFor(60 * 60 * 1000L) else Store.updateBlockingEnabled(false)
+            pending = 0
+        }
+        return
+    }
     MagenScreen {
         // This switch controls user-configured blocking rules. Magen's self-protection remains independent.
         Surface(
-            onClick = { Store.updateBlockingEnabled(!Store.blockingEnabled) },
+            onClick = { if (Store.blockingEnabled) pending = 1 else Store.updateBlockingEnabled(true) },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
             color = Color.Transparent,
@@ -338,13 +351,22 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
                             color = Color.White,
                         )
                         Text(
-                            stringResource(if (on) R.string.home_on_hint else R.string.home_off_hint),
+                            if (!on && Store.pausedUntil > 0L) stringResource(
+                                R.string.home_paused_until,
+                                android.text.format.DateFormat.getTimeFormat(ctx).format(java.util.Date(Store.pausedUntil)),
+                            ) else stringResource(if (on) R.string.home_on_hint else R.string.home_off_hint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color.White.copy(alpha = 0.85f),
                         )
                     }
                 }
             }
+        }
+
+        if (on) {
+            OutlinedButton(onClick = { pending = 2 }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_pause_hour)) }
+        } else if (Store.pausedUntil > 0L) {
+            OutlinedButton(onClick = { Store.updateBlockingEnabled(true) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_resume)) }
         }
 
         if (problems.isNotEmpty() && hasAnyRule() && Store.blockingEnabled) {

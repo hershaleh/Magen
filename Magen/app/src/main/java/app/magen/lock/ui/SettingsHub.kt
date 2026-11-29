@@ -92,9 +92,7 @@ private val ENTRIES = listOf(
     SettingEntry("security", "יצירת קוד שחזור", "קוד חד־פעמי למקרה ששוכחים את הקוד הראשי"),
     SettingEntry("security", "זיהוי ביומטרי", "פתיחה באמצעות מנגנון הזיהוי של המכשיר"),
     SettingEntry("notifications", "הרשאת התראות ב־Android"),
-    SettingEntry("diagnostics", "יומן אירועים", "אירועים, חומרה, מצב טיפול והיסטוריה"),
-    SettingEntry("diagnostics", "ייצוא דוח אבחון"),
-    SettingEntry("diagnostics", "שמירת אירועים", "תקופת שמירה בימים"),
+    SettingEntry("notifications", "הגדרות התראות", "צליל, רטט וחשיבות"),
     SettingEntry("backup", "יצירת גיבוי"),
     SettingEntry("backup", "שחזור מגיבוי"),
     SettingEntry("about", "עדכון האפליקציה", "בדיקה והתקנה של גרסה חדשה"),
@@ -116,13 +114,15 @@ fun SettingsHub(
     var query by rememberSaveable { mutableStateOf("") }
     val seenNav = remember { NavReset.tick }
     androidx.compose.runtime.LaunchedEffect(NavReset.tick) { if (NavReset.tick != seenNav) { selected = null; query = "" } }
+    androidx.compose.runtime.LaunchedEffect(Session.settingsTarget) {
+        Session.settingsTarget?.let { selected = it; Session.settingsTarget = null }
+    }
     val categories = remember {
         listOf(
             SettingsCategory("appearance", "מראה ושפה", "ערכת נושא, שפה, כיוון כתיבה והנפשות", Icons.Outlined.Palette),
             SettingsCategory("security", "אבטחה וכניסה", "קוד אישי, שחזור וזיהוי ביומטרי", Icons.Outlined.Lock),
             SettingsCategory("notifications", "התראות", "הרשאות והתראות הגנה", Icons.Outlined.Notifications),
             SettingsCategory("privacy", "פרטיות", "מידע מקומי, שיתוף ונתוני אבחון", Icons.Outlined.PrivacyTip),
-            SettingsCategory("diagnostics", "אבחון ויומן אירועים", "בדיקות, תקלות, היסטוריה ודוחות", Icons.Outlined.BugReport),
             SettingsCategory("backup", "גיבוי ושחזור", "שמירת הגדרות ושחזור בטוח", Icons.Outlined.Backup),
             SettingsCategory("about", "מידע על מגן", "גרסה, עדכון, עזרה וקרדיט", Icons.Outlined.Info),
             SettingsCategory("release", "שחרור והסרה", "שחרור Device Owner והסרת מגן", Icons.Outlined.Settings),
@@ -246,7 +246,6 @@ private fun SettingsCategoryPage(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (category.id) {
                 // These pages bring their own scrolling and fill the space, so they are not placed inside the list below.
-                "diagnostics" -> EventLogPanel(title = "", subtitle = "", showProtectionStatus = true)
                 "release" -> MoreTab(
                     releaseOnly = true,
                     onChangePin = onChangePin,
@@ -423,8 +422,9 @@ private fun AboutSettings(ctx: Context) {
             is Updater.State.UpToDate -> stringResource(R.string.update_up_to_date)
             is Updater.State.Available -> stringResource(R.string.update_available, st.code)
             is Updater.State.Downloading -> stringResource(R.string.update_downloading, st.percent)
+            is Updater.State.Verifying -> stringResource(R.string.update_verifying)
             is Updater.State.Ready -> stringResource(R.string.update_ready)
-            is Updater.State.Failed -> stringResource(st.message)
+            is Updater.State.Failed -> stringResource(st.message) + (st.detail?.let { " ($it)" } ?: "")
         }
         SettingsAction(stringResource(R.string.update_title), sub) {
             when (st) {

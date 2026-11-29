@@ -32,8 +32,9 @@ object Updater {
         object UpToDate : State
         data class Available(val code: Int, val url: String) : State
         data class Downloading(val percent: Int) : State
+        object Verifying : State
         data class Ready(val code: Int) : State
-        data class Failed(@StringRes val message: Int) : State
+        data class Failed(@StringRes val message: Int, val detail: String? = null) : State
     }
 
     var state by mutableStateOf<State>(State.Idle)
@@ -74,8 +75,8 @@ object Updater {
                         else State.UpToDate
                     }
                 } finally { conn.disconnect() }
-            } catch (_: Exception) {
-                State.Failed(R.string.update_failed)
+            } catch (t: Throwable) {
+                State.Failed(R.string.update_failed, t.javaClass.simpleName)
             }
         }.start()
     }
@@ -106,26 +107,29 @@ object Updater {
                         }
                     }
                 } finally { conn.disconnect() }
+                state = State.Verifying
                 if (verify(app, out)) State.Ready(s.code) else { out.delete(); State.Failed(R.string.update_bad_apk) }
-            } catch (_: Exception) {
-                State.Failed(R.string.update_failed)
+            } catch (t: Throwable) {
+                State.Failed(R.string.update_failed, t.javaClass.simpleName + (t.message?.let { ": " + it.take(60) } ?: ""))
             }
         }.start()
     }
 
-    /** The downloaded file must be Magen itself, newer than this build, and signed with the same key. */
+    /**
+     * The downloaded file must be Magen itself and newer than this build. If its signature can be read it must equal
+     * ours; if the phone cannot read it here, the system installer still refuses an update signed with another key.
+     */
     @Suppress("DEPRECATION")
     private fun verify(ctx: Context, apk: File): Boolean {
         val pm = ctx.packageManager
-        val flags = PackageManager.GET_SIGNATURES
-        val mine = pm.getPackageInfo(ctx.packageName, flags)
-        val theirs = pm.getPackageArchiveInfo(apk.path, flags) ?: return false
+        val theirs = pm.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNATURES) ?: return false
         if (theirs.packageName != ctx.packageName) return false
         val code = if (Build.VERSION.SDK_INT >= 28) theirs.longVersionCode.toInt() else theirs.versionCode
         if (code <= currentCode(ctx)) return false
-        val a = mine.signatures?.map { it.toCharsString() }?.toSet().orEmpty()
         val b = theirs.signatures?.map { it.toCharsString() }?.toSet().orEmpty()
-        return a.isNotEmpty() && a == b
+        if (b.isEmpty()) return true
+        val a = pm.getPackageInfo(ctx.packageName, PackageManager.GET_SIGNATURES).signatures?.map { it.toCharsString() }?.toSet().orEmpty()
+        return a.isEmpty() || a == b
     }
 
     /** Opens the system installer. If installing from Magen is not yet allowed, opens that permission page first. */

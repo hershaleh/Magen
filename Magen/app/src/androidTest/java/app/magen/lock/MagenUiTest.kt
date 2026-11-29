@@ -455,13 +455,14 @@ class MagenUiTest {
         compose.onNodeWithTag("times_tab_2").performClick()
         compose.await("חסימה בשבתות ובחגים יהודיים").assertIsDisplayed()
 
-        goToTab(R.string.nav_more)
-        compose.await("אבחון ויומן אירועים").performClick()
+        goToTab(NOTIFICATIONS_NAV)
         compose.onAllNodesWithText("עדיין לא נרשמו אירועים.", substring = true)[0].performScrollTo().assertIsDisplayed()
-        // Tapping Settings in the navigation returns from a sub-page to the main Settings list.
         goToTab(R.string.nav_more)
         compose.await("גיבוי ושחזור").performClick()
         compose.await("צור גיבוי עכשיו").assertIsDisplayed()
+        // Tapping Settings in the navigation returns from a sub-page to the main Settings list.
+        goToTab(R.string.nav_more)
+        compose.await("מידע על מגן").assertIsDisplayed()
     }
 
     /**
@@ -520,12 +521,20 @@ class MagenUiTest {
 
         goToTab(R.string.nav_more)
         shot("spec-08-more")
-        compose.await("אבחון ויומן אירועים").performClick()
-        shot("spec-09-diagnostics-menu")
-        shot("spec-10-event-log")
-        goToTab(R.string.nav_more)
-        compose.await("גיבוי ושחזור").performClick()
-        compose.await("צור גיבוי עכשיו").assertIsDisplayed()
-        shot("spec-11-backup")
+        for ((i, row) in listOf("מראה ושפה", "אבטחה וכניסה", "הרשאות והתראות הגנה", "פרטיות", "גיבוי ושחזור", "מידע על מגן", "שחרור והסרה").withIndex()) {
+            compose.await(row).performClick()
+            Thread.sleep(500)
+            shot("design-settings-${i + 1}")
+            goToTab(R.string.nav_more)
+        }
+        goToTab(R.string.nav_home)
+        shot("design-home")
+        goToTab(R.string.nav_protection)
+        shot("design-protection")
+        goToTab(NOTIFICATIONS_NAV)
+        shot("design-notifications")
+        goToTab(R.string.nav_blockings)
+        compose.onNodeWithTag("blocking_tab_2").performClick()
+        shot("design-more-blocking")
     }
 }

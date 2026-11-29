@@ -466,6 +466,7 @@ class GuardService : AccessibilityService() {
     }
 
     private fun tickRules() {
+        runCatching { Store.resumeIfDue() }
         runCatching {
             val pkg = currentApp.takeIf { it.isNotEmpty() }
             val essential = pkg == null || isEssential(pkg)

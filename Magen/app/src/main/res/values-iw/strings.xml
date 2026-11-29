@@ -802,5 +802,13 @@
     <string name="search_results">תוצאות (%d)</string>
     <string name="search_in">בתוך: %s</string>
     <string name="release_do">ביצוע</string>
+    <string name="update_verifying">מאמת את הקובץ שהורד…</string>
+    <string name="settings_not_found_hint">לא מוצא חלק מסוים בהגדרות? אפשר לחסום כל דף לפי הטקסט שמופיע בו, באמצעות כלל טקסט תחת "חסימות נוספות".</string>
+    <string name="settings_open_text_rules">פתיחת חסימות נוספות</string>
+    <string name="home_pause_hour">השהיה לשעה</string>
+    <string name="home_resume">חידוש מיידי</string>
+    <string name="home_paused_until">מושהה — החסימות יחזרו אוטומטית ב-%s</string>
+    <string name="home_pin_title">הזן קוד כדי לכבות את החסימות</string>
+    <string name="backup_share">שיתוף גיבוי</string>
 </resources>
 
