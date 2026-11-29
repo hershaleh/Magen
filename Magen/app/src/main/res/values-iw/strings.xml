@@ -801,5 +801,6 @@
     <string name="update_bad_apk">הקובץ שהורד לא עבר אימות (אפליקציה או חתימה שונות) ונמחק.</string>
     <string name="search_results">תוצאות (%d)</string>
     <string name="search_in">בתוך: %s</string>
+    <string name="release_do">ביצוע</string>
 </resources>
 

@@ -457,7 +457,7 @@ class MagenUiTest {
 
         goToTab(R.string.nav_more)
         compose.await("אבחון ויומן אירועים").performClick()
-        compose.onAllNodesWithText("עדיין לא נרשמו אירועים.", substring = true)[0].assertIsDisplayed()
+        compose.onAllNodesWithText("עדיין לא נרשמו אירועים.", substring = true)[0].performScrollTo().assertIsDisplayed()
         // Tapping Settings in the navigation returns from a sub-page to the main Settings list.
         goToTab(R.string.nav_more)
         compose.await("גיבוי ושחזור").performClick()

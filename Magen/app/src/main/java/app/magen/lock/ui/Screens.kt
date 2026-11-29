@@ -1,5 +1,9 @@
 package app.magen.lock.ui
 
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.AdminPanelSettings
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Shield
@@ -93,7 +97,6 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -705,6 +708,53 @@ private fun AdvancedProtection(onBack: () -> Unit, onOpenHome: () -> Unit) {
     }
 }
 
+@Composable
+private fun ReleaseStatus(ok: Boolean, text: String, extra: String?) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = if (ok) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(text, style = MaterialTheme.typography.bodyMedium)
+            if (extra != null) Text(extra, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        }
+    }
+}
+
+/** One way to release or remove Magen: what it does, then a single action. */
+@Composable
+private fun ReleaseOption(
+    icon: ImageVector,
+    title: String,
+    desc: String,
+    warn: String? = null,
+    enabled: Boolean = true,
+    danger: Boolean = false,
+    onClick: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IconTile(icon)
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            }
+            Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (warn != null) Text(warn, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            Button(
+                onClick = onClick,
+                enabled = enabled,
+                shape = RoundedCornerShape(14.dp),
+                colors = if (danger) ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error) else ButtonDefaults.buttonColors(),
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.release_do)) }
+        }
+    }
+}
+
 // ---- tab: more -------------------------------------------------------------------------------
 
 @Composable
@@ -845,102 +895,41 @@ fun MoreTab(onChangePin: () -> Unit, onRecovery: () -> Unit, onOpenHome: () -> U
 
         run {
             val canRelease = perms.owner && !ownerCleared
-            SectionCard(stringResource(R.string.remove_owner_section_title), stringResource(R.string.remove_owner_section_desc)) {
-                Text(
-                    stringResource(R.string.owner_versions_info, android.os.Build.VERSION.RELEASE, android.os.Build.VERSION.SDK_INT),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-                if (rootPending && perms.owner) {
-                    Text(
-                        stringResource(R.string.remove_owner_reboot_pending),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(bottom = 8.dp),
-                    )
-                }
-                if (!canRelease) {
-                    Text(
-                        stringResource(R.string.remove_owner_not_owner),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(bottom = 8.dp),
-                    )
-                }
-                Text(
-                    stringResource(R.string.rel_normal_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                if (normalBroken) {
-                    Text(
-                        stringResource(R.string.remove_owner_unavailable),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(bottom = 4.dp),
-                    )
-                    TextButton(
-                        onClick = { confirmOwner = true },
-                        enabled = canRelease,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.remove_owner_try_anyway)) }
-                } else {
-                    OutlinedButton(
-                        onClick = { confirmOwner = true },
-                        enabled = canRelease,
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                    ) { Text(stringResource(R.string.remove_owner)) }
-                }
-                Text(
-                    stringResource(R.string.rel_root_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                TextButton(
-                    onClick = { confirmRoot = true },
-                    enabled = canRelease,
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(stringResource(R.string.remove_owner_root), color = MaterialTheme.colorScheme.error) }
-                Text(
+            ReleaseStatus(
+                ok = canRelease,
+                text = if (!canRelease) stringResource(R.string.remove_owner_not_owner)
+                else stringResource(R.string.owner_versions_info, android.os.Build.VERSION.RELEASE, android.os.Build.VERSION.SDK_INT),
+                extra = if (rootPending && perms.owner) stringResource(R.string.remove_owner_reboot_pending) else null,
+            )
+            ReleaseOption(
+                Icons.Outlined.LockOpen,
+                stringResource(R.string.remove_owner),
+                stringResource(R.string.rel_normal_desc),
+                warn = if (normalBroken) stringResource(R.string.remove_owner_unavailable) else null,
+                enabled = canRelease,
+                danger = true,
+            ) { confirmOwner = true }
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                ReleaseOption(
+                    Icons.Outlined.SwapHoriz,
+                    stringResource(R.string.remove_owner_keeper),
                     stringResource(R.string.rel_keeper_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                if (android.os.Build.VERSION.SDK_INT >= 28) {
-                    OutlinedButton(
-                        onClick = { confirmKeeper = true },
-                        enabled = canRelease,
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                    ) { Text(stringResource(R.string.remove_owner_keeper)) }
-                }
+                    enabled = canRelease,
+                ) { confirmKeeper = true }
             }
-        }
-
-        SectionCard(stringResource(R.string.approve_uninstall), stringResource(R.string.approve_desc)) {
-            Button(
-                onClick = { confirm = true },
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-            ) {
-                Icon(Icons.Filled.DeleteForever, null, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.size(8.dp))
-                Text(stringResource(R.string.approve_uninstall), color = Color.White)
-            }
-        }
-
-        SectionCard(stringResource(R.string.language)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                IconTile(Icons.Filled.Language)
-                LanguagePicker(Modifier.weight(1f))
-            }
+            ReleaseOption(
+                Icons.Outlined.AdminPanelSettings,
+                stringResource(R.string.remove_owner_root),
+                stringResource(R.string.rel_root_desc),
+                enabled = canRelease,
+                danger = true,
+            ) { confirmRoot = true }
+            ReleaseOption(
+                Icons.Outlined.DeleteForever,
+                stringResource(R.string.approve_uninstall),
+                stringResource(R.string.approve_desc),
+                danger = true,
+            ) { confirm = true }
         }
 
         Row(
