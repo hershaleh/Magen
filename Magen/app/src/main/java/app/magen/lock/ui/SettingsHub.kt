@@ -1,5 +1,17 @@
 package app.magen.lock.ui
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Backup
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.ui.res.stringResource
 import app.magen.lock.Updater
 import android.content.Context
@@ -66,6 +78,32 @@ private data class SettingsCategory(
     val icon: ImageVector,
 )
 
+/** One searchable setting, so a search finds the single option and not only its category. */
+private data class SettingEntry(val category: String, val title: String, val summary: String = "")
+
+private val ENTRIES = listOf(
+    SettingEntry("appearance", "ערכת נושא", "בהיר, כהה או לפי הגדרות המכשיר"),
+    SettingEntry("appearance", "שפת האפליקציה", "החלפה מיידית בין עברית לאנגלית"),
+    SettingEntry("appearance", "הפעלת אנימציות"),
+    SettingEntry("appearance", "סרגל תחתון", "מיקום הניווט"),
+    SettingEntry("appearance", "סרגל עליון", "מיקום הניווט"),
+    SettingEntry("appearance", "תפריט צד", "מיקום הניווט"),
+    SettingEntry("security", "שינוי קוד PIN"),
+    SettingEntry("security", "יצירת קוד שחזור", "קוד חד־פעמי למקרה ששוכחים את הקוד הראשי"),
+    SettingEntry("security", "זיהוי ביומטרי", "פתיחה באמצעות מנגנון הזיהוי של המכשיר"),
+    SettingEntry("notifications", "הרשאת התראות ב־Android"),
+    SettingEntry("diagnostics", "יומן אירועים", "אירועים, חומרה, מצב טיפול והיסטוריה"),
+    SettingEntry("diagnostics", "ייצוא דוח אבחון"),
+    SettingEntry("diagnostics", "שמירת אירועים", "תקופת שמירה בימים"),
+    SettingEntry("backup", "יצירת גיבוי"),
+    SettingEntry("backup", "שחזור מגיבוי"),
+    SettingEntry("about", "עדכון האפליקציה", "בדיקה והתקנה של גרסה חדשה"),
+    SettingEntry("about", "עזרה ומדריכים"),
+    SettingEntry("release", "שחרור Device Owner"),
+    SettingEntry("release", "הסרת מגן", "הסרה מהמכשיר"),
+    SettingEntry("release", "Magen Keeper", "העברה ל־Keeper"),
+)
+
 @Composable
 fun SettingsHub(
     onChangePin: () -> Unit,
@@ -73,38 +111,40 @@ fun SettingsHub(
     onOpenHome: () -> Unit,
     onOpenProtection: () -> Unit,
     onNavigate: (String) -> Unit,
-    onOpenLegacy: () -> Unit,
 ) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
+    val seenNav = remember { NavReset.tick }
+    androidx.compose.runtime.LaunchedEffect(NavReset.tick) { if (NavReset.tick != seenNav) { selected = null; query = "" } }
     val categories = remember {
         listOf(
-            SettingsCategory("notifications", "התראות", "הרשאות, התראות הגנה והתראות מכסות", Icons.Filled.Notifications),
-            SettingsCategory("appearance", "מראה ושפה", "ערכת נושא, שפה, כיוון כתיבה והנפשות", Icons.Filled.Palette),
-            SettingsCategory("security", "אבטחה וכניסה", "קוד אישי, שחזור וזיהוי ביומטרי", Icons.Filled.Lock),
-            SettingsCategory("permissions", "הרשאות והגנת מערכת", "הרשאות Android, שירותים ורמת הגנה", Icons.Filled.Security),
-            SettingsCategory("privacy", "פרטיות", "מידע מקומי, שיתוף ונתוני אבחון", Icons.Filled.PrivacyTip),
-            SettingsCategory("diagnostics", "אבחון ויומן אירועים", "בדיקות, תקלות, היסטוריה ודוחות", Icons.Filled.BugReport),
-            SettingsCategory("backup", "גיבוי ושחזור", "שמירת הגדרות ושחזור בטוח", Icons.Filled.Backup),
-            SettingsCategory("about", "מידע על מגן", "גרסה, עזרה, קרדיט ופרטי האפליקציה", Icons.Filled.Info),
-            SettingsCategory("release", "שחרור והסרה", "פעולות מתקדמות לשחרור Device Owner ולהסרה", Icons.Filled.Settings),
+            SettingsCategory("appearance", "מראה ושפה", "ערכת נושא, שפה, כיוון כתיבה והנפשות", Icons.Outlined.Palette),
+            SettingsCategory("security", "אבטחה וכניסה", "קוד אישי, שחזור וזיהוי ביומטרי", Icons.Outlined.Lock),
+            SettingsCategory("notifications", "התראות", "הרשאות והתראות הגנה", Icons.Outlined.Notifications),
+            SettingsCategory("privacy", "פרטיות", "מידע מקומי, שיתוף ונתוני אבחון", Icons.Outlined.PrivacyTip),
+            SettingsCategory("diagnostics", "אבחון ויומן אירועים", "בדיקות, תקלות, היסטוריה ודוחות", Icons.Outlined.BugReport),
+            SettingsCategory("backup", "גיבוי ושחזור", "שמירת הגדרות ושחזור בטוח", Icons.Outlined.Backup),
+            SettingsCategory("about", "מידע על מגן", "גרסה, עדכון, עזרה וקרדיט", Icons.Outlined.Info),
+            SettingsCategory("release", "שחרור והסרה", "שחרור Device Owner והסרת מגן", Icons.Outlined.Settings),
         )
     }
     BackHandler(enabled = selected != null) { selected = null }
 
+    val english = isEnglishUi()
     val current = categories.firstOrNull { it.id == selected }
     if (current == null) {
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Text("הגדרות", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("כל ההגדרות מחולקות לפי נושא. בחר קטגוריה כדי להציג ולערוך את האפשרויות.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.size(12.dp))
+                Spacer(Modifier.size(10.dp))
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+                    shape = RoundedCornerShape(16.dp),
+                    colors = fieldColors(),
+                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                     placeholder = { Text("חיפוש בהגדרות") },
                 )
             }
@@ -112,11 +152,21 @@ fun SettingsHub(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, bottom = 20.dp),
             ) {
-                val shown = categories.filter { query.isBlank() || it.title.contains(query, true) || it.summary.contains(query, true) }
-                items(shown, key = { it.id }) { item ->
-                    SettingsCategoryRow(item) { selected = item.id }
+                val q = query.trim()
+                if (q.isBlank()) {
+                    items(categories, key = { it.id }) { item -> SettingsCategoryRow(item) { selected = item.id } }
+                } else {
+                    // Match both the Hebrew source text and what is shown in the current language.
+                    fun hit(vararg t: String) = t.any { it.contains(q, true) || tr(it, english).contains(q, true) }
+                    val byEntry = ENTRIES.filter { hit(it.title, it.summary) }
+                    val byCat = categories.filter { hit(it.title, it.summary) }
+                    items(byCat, key = { "c-" + it.id }) { item -> SettingsCategoryRow(item) { selected = item.id } }
+                    items(byEntry, key = { "e-" + it.category + it.title }) { e ->
+                        val cat = categories.first { it.id == e.category }
+                        SettingsResultRow(e.title, cat.title, cat.icon) { selected = cat.id }
+                    }
+                    if (byCat.isEmpty() && byEntry.isEmpty()) item { Text("לא נמצאו הגדרות מתאימות.", Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
-                if (shown.isEmpty()) item { Text("לא נמצאו הגדרות מתאימות.", Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
     } else {
@@ -128,9 +178,24 @@ fun SettingsHub(
             onOpenHome = onOpenHome,
             onOpenProtection = onOpenProtection,
             onNavigate = onNavigate,
-            onOpenLegacy = onOpenLegacy,
         )
     }
+}
+
+@Composable
+private fun SettingsResultRow(title: String, where: String, icon: ImageVector, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Column(Modifier.weight(1f)) {
+            Text(title, fontWeight = FontWeight.Medium)
+            Text(where, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
 }
 
 @Composable
@@ -153,7 +218,7 @@ private fun SettingsCategoryRow(item: SettingsCategory, onClick: () -> Unit) {
             Text(item.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(item.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
 }
@@ -167,7 +232,6 @@ private fun SettingsCategoryPage(
     onOpenHome: () -> Unit,
     onOpenProtection: () -> Unit,
     onNavigate: (String) -> Unit,
-    onOpenLegacy: () -> Unit,
 ) {
     val ctx = LocalContext.current
     Column(Modifier.fillMaxSize()) {
@@ -179,22 +243,36 @@ private fun SettingsCategoryPage(
             Spacer(Modifier.width(8.dp))
             Text(category.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
-        androidx.compose.foundation.lazy.LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            item {
-                when (category.id) {
-                    "notifications" -> NotificationsSettings()
-                    "appearance" -> AppearanceSettings()
-                    "security" -> SecuritySettings(ctx, onChangePin, onRecovery)
-                    "permissions" -> PermissionsSettings(onOpenHome, onOpenProtection)
-                    "privacy" -> PrivacySettings()
-                    "diagnostics" -> DiagnosticsSettings(onNavigate, onOpenHome)
-                    "backup" -> BackupSettings(onNavigate)
-                    "about" -> AboutSettings(ctx)
-                    "release" -> ReleaseSettings(onOpenLegacy)
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            when (category.id) {
+                // These pages bring their own scrolling and fill the space, so they are not placed inside the list below.
+                "diagnostics" -> EventLogPanel(title = "", subtitle = "", showProtectionStatus = true)
+                "release" -> MoreTab(
+                    releaseOnly = true,
+                    onChangePin = onChangePin,
+                    onRecovery = onRecovery,
+                    onOpenHome = onOpenHome,
+                    onOpenProtection = onOpenProtection,
+                    onNavigate = onNavigate,
+                )
+                "backup" -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("גיבוי מקומי של הגדרות מגן, ללא קודי סוד, מונים או חלונות זמן פעילים.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    BackupPage()
+                }
+                else -> androidx.compose.foundation.lazy.LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    item {
+                        when (category.id) {
+                            "notifications" -> NotificationsSettings()
+                            "appearance" -> AppearanceSettings()
+                            "security" -> SecuritySettings(ctx, onChangePin, onRecovery)
+                            "privacy" -> PrivacySettings()
+                            "about" -> AboutSettings(ctx)
+                        }
+                    }
                 }
             }
         }
@@ -211,15 +289,12 @@ private fun SettingsGroup(title: String, content: @Composable () -> Unit) {
     }
 }
 
+/** A read-only line: explains how something works, without pretending to be a control. */
 @Composable
-private fun SettingsSwitch(title: String, summary: String? = null, initial: Boolean = false) {
-    var checked by rememberSaveable(title) { mutableStateOf(initial) }
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-            if (summary != null) Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Switch(checked = checked, onCheckedChange = { checked = it })
+private fun SettingsInfo(title: String, summary: String? = null) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        if (summary != null) Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -234,31 +309,12 @@ private fun SettingsAction(title: String, summary: String? = null, action: () ->
 @Composable
 private fun NotificationsSettings() {
     val context = LocalContext.current
-    SettingsGroup("ניהול התראות") {
-        SettingsSwitch("התראות מגן", "הודעות על מצב ההגנה ושינויים חשובים", true)
-        HorizontalDivider()
+    SettingsGroup("התראות מגן") {
         SettingsAction("הרשאת התראות ב־Android", "פתיחת הגדרות ההתראות של המכשיר") {
             runCatching { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }
         }
         HorizontalDivider()
-        SettingsSwitch("התראה קבועה על מצב ההגנה", "הצגת מצב השירות והגנה ברקע", true)
-    }
-    Spacer(Modifier.size(10.dp))
-    SettingsGroup("אירועים ותקלות") {
-        SettingsSwitch("התראות על אירועים קריטיים", initial = true)
-        HorizontalDivider()
-        SettingsSwitch("התראות על אזהרות", initial = true)
-        HorizontalDivider()
-        SettingsSwitch("התראות על מידע ושינויים רגילים", initial = false)
-        HorizontalDivider()
-        SettingsSwitch("השאר אירועים קריטיים שלא נקראו בולטים", initial = true)
-    }
-    Spacer(Modifier.size(10.dp))
-    SettingsGroup("מכסות שימוש") {
-        SettingsSwitch("התראה לפני סיום מכסה", "ברירת מחדל: 5 דקות לפני החסימה", true)
-        SettingsAction("זמן ההתראה המוקדמת", "5 דקות (תצוגה מקדימה)") {}
-        SettingsSwitch("צליל להתראות", initial = false)
-        SettingsSwitch("רטט להתראות", initial = true)
+        SettingsInfo("צליל, רטט וחשיבות", "מגן שולחת התראות על אירועי הגנה חשובים. את הצליל, הרטט והחשיבות של ההתראות קובעים בהגדרות ההתראות של Android.")
     }
 }
 
@@ -337,56 +393,18 @@ private fun SecuritySettings(ctx: Context, onChangePin: () -> Unit, onRecovery: 
     }
     Spacer(Modifier.size(10.dp))
     SettingsGroup("הגנה מפני ניסיונות שגויים") {
-        SettingsAction("השהיה לאחר קוד שגוי", "לאחר 5 ניסיונות שגויים: 30 שניות; ההשהיה מתארכת בהדרגה") {}
-    }
-}
-
-@Composable
-private fun PermissionsSettings(onOpenHome: () -> Unit, onOpenProtection: () -> Unit) {
-    SettingsGroup("מצב הרשאות") {
-        SettingsAction("בדיקת הרשאות והגנה", "הצגת מצב שנקרא בפועל מ־Android") { onOpenHome() }
-        HorizontalDivider()
-        SettingsAction("הרשאות ושירותי Android", "נגישות, מנהל מכשיר, סוללה והתראות") { onOpenHome() }
-        HorizontalDivider()
-        SettingsAction("הגנה מתקדמת", "מצב רגיל, מצב חזק ובדיקת Device Owner") { onOpenProtection() }
-    }
-    Spacer(Modifier.size(10.dp))
-    SettingsGroup("מידע חשוב") {
-        Text("הפעלת הרשאה אינה הוכחה שהשירות פועל. מגן תציג בנפרד הרשאה, שירות פעיל ומצב שניתן לאמת מול Android.", Modifier.padding(vertical = 9.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SettingsInfo("השהיה לאחר קוד שגוי", "לאחר 5 ניסיונות שגויים: 30 שניות; ההשהיה מתארכת בהדרגה")
     }
 }
 
 @Composable
 private fun PrivacySettings() {
     SettingsGroup("מידע ופרטיות") {
-        SettingsAction("אחסון מקומי", "הגדרות ונתוני מגן נשמרים במכשיר") {}
+        SettingsInfo("אחסון מקומי", "הגדרות ונתוני מגן נשמרים במכשיר")
         HorizontalDivider()
-        SettingsSwitch("אישור לפני שיתוף דוח אבחון", initial = true)
+        SettingsInfo("שיתוף דוחות", "לפני שיתוף דוח אירועים מוצג תוכן הדוח המלא, ורק אחרי אישורך הוא נשלח.")
         HorizontalDivider()
-        SettingsAction("מה נכלל בדוח אבחון?", "אין לכלול קוד PIN, קוד שחזור או נתוני אימות סודיים") {}
-    }
-}
-
-@Composable
-private fun DiagnosticsSettings(onNavigate: (String) -> Unit, onOpenHome: () -> Unit) {
-    SettingsGroup("בדיקות") {
-        SettingsAction("בדיקת הגנה", "בדיקה מול מצב ההרשאות והשירותים בפועל") { onOpenHome() }
-        HorizontalDivider()
-        SettingsAction("יומן אירועים", "אירועים, חומרה, מצב טיפול והיסטוריה") { onNavigate("log") }
-    }
-    Spacer(Modifier.size(10.dp))
-    SettingsGroup("ייצוא וניהול") {
-        SettingsAction("ייצוא דוח אבחון", "קובץ קריא ללא סודות או קודי שחזור") { onNavigate("log") }
-        SettingsAction("שמירת אירועים", "ברירת מחדל: ללא הגבלת זמן; ניתן לבחור תקופה") { onNavigate("log") }
-    }
-}
-
-@Composable
-private fun BackupSettings(onNavigate: (String) -> Unit) {
-    SettingsGroup("גיבוי ושחזור") {
-        SettingsAction("פתיחת גיבוי ושחזור", "יצירת גיבוי, בחירת תכולה ושחזור סלקטיבי") { onNavigate("backup") }
-        HorizontalDivider()
-        SettingsAction("מה לא נכלל בגיבוי?", "קודי PIN ושחזור, חלונות שחרור ומגבלות Android") { onNavigate("backup") }
+        SettingsInfo("מה נכלל בדוח אבחון?", "אין לכלול קוד PIN, קוד שחזור או נתוני אימות סודיים")
     }
 }
 
@@ -424,10 +442,3 @@ private fun AboutSettings(ctx: Context) {
     }
 }
 
-@Composable
-private fun ReleaseSettings(onOpenLegacy: () -> Unit) {
-    SettingsGroup("פעולות רגישות") {
-        Text("שחרור Device Owner והסרת מגן הן פעולות נפרדות ורגישות. הן נשארות במסך הייעודי הקיים, ללא שינוי במנגנון.", Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SettingsAction("פתיחת מסך שחרור והסרה", "כולל שחרור רגיל, העברה ל־Magen Keeper ואפשרות Root") { onOpenLegacy() }
-    }
-}

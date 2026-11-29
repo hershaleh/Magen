@@ -457,13 +457,10 @@ class MagenUiTest {
 
         goToTab(R.string.nav_more)
         compose.await("אבחון ויומן אירועים").performClick()
-        compose.await("יומן אירועים").performClick()
-        compose.await("יומן אבטחה").assertIsDisplayed()
         compose.onAllNodesWithText("עדיין לא נרשמו אירועים.", substring = true)[0].assertIsDisplayed()
-        compose.await("חזרה").performClick()
-        compose.onAllNodes(hasClickAction() and hasText("הגדרות", substring = true))[0].performClick()
+        // Tapping Settings in the navigation returns from a sub-page to the main Settings list.
+        goToTab(R.string.nav_more)
         compose.await("גיבוי ושחזור").performClick()
-        compose.await("פתיחת גיבוי ושחזור").performClick()
         compose.await("צור גיבוי עכשיו").assertIsDisplayed()
     }
 
@@ -525,13 +522,9 @@ class MagenUiTest {
         shot("spec-08-more")
         compose.await("אבחון ויומן אירועים").performClick()
         shot("spec-09-diagnostics-menu")
-        compose.await("יומן אירועים").performClick()
-        compose.await("יומן אבטחה").assertIsDisplayed()
         shot("spec-10-event-log")
-        compose.await("חזרה").performClick()
-        compose.onAllNodes(hasClickAction() and hasText("הגדרות", substring = true))[0].performClick()
+        goToTab(R.string.nav_more)
         compose.await("גיבוי ושחזור").performClick()
-        compose.await("פתיחת גיבוי ושחזור").performClick()
         compose.await("צור גיבוי עכשיו").assertIsDisplayed()
         shot("spec-11-backup")
     }

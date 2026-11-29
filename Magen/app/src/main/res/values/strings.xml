@@ -799,5 +799,7 @@
     <string name="update_failed">Could not check or download. Check your connection and try again.</string>
     <string name="update_no_release">No published version was found to update to.</string>
     <string name="update_bad_apk">The downloaded file did not pass verification (different app or signature) and was discarded.</string>
+    <string name="search_results">Results (%d)</string>
+    <string name="search_in">In: %s</string>
 </resources>
 

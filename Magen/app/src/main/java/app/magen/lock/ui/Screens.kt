@@ -1,5 +1,6 @@
 package app.magen.lock.ui
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Apps
@@ -142,6 +143,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Process-wide "master code entered" flag, so it survives rotation and language changes. */
+/** Bumped whenever a main navigation item is tapped, so a section returns to its first page. */
+object NavReset {
+    var tick by mutableIntStateOf(0)
+}
+
 object Session {
     var authed by mutableStateOf(false)
     var leftAt = 0L
@@ -354,6 +360,12 @@ fun MainScaffold() {
         }
     }
     val notificationsTab = 5
+    val go: (Int) -> Unit = { target ->
+        tab = target
+        specRoute = null
+        legacyMore = false
+        NavReset.tick++
+    }
     LaunchedEffect(Unit) { SpecUiPreferences.load(context) }
     LaunchedEffect(Session.goTab) {
         Session.goTab?.let {
@@ -399,7 +411,7 @@ fun MainScaffold() {
             drawerState = drawerState,
             gesturesEnabled = navigationMode == 0,
             drawerContent = {
-                if (navigationMode == 0) ModalDrawerSheet(modifier = Modifier.fillMaxWidth(0.86f)) {
+                if (navigationMode == 0) ModalDrawerSheet(modifier = Modifier.width(264.dp)) {
                     Column(
                         Modifier.fillMaxSize().padding(vertical = 14.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -418,7 +430,7 @@ fun MainScaffold() {
                                 icon = { Icon(icon, contentDescription = null) },
                                 selected = tab == target,
                                 onClick = {
-                                    tab = target
+                                    go(target)
                                     closeDrawer()
                                 },
                                 modifier = Modifier.padding(horizontal = 10.dp),
@@ -431,7 +443,7 @@ fun MainScaffold() {
                             label = { Text(settingsItem.second) },
                             icon = { Icon(settingsItem.third, contentDescription = null) },
                             selected = tab == Tabs.SETTINGS,
-                            onClick = { tab = Tabs.SETTINGS; closeDrawer() },
+                            onClick = { go(Tabs.SETTINGS); closeDrawer() },
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                         )
                     }
@@ -467,7 +479,7 @@ fun MainScaffold() {
                                 navItems.forEach { (target, label, icon) ->
                                     NavigationBarItem(
                                         selected = tab == target,
-                                        onClick = { tab = target },
+                                        onClick = { go(target) },
                                         icon = { Icon(icon, contentDescription = null) },
                                         label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                     )
@@ -482,7 +494,7 @@ fun MainScaffold() {
                             navItems.forEach { (target, label, icon) ->
                                 NavigationBarItem(
                                     selected = tab == target,
-                                    onClick = { tab = target },
+                                    onClick = { go(target) },
                                     icon = { Icon(icon, contentDescription = null) },
                                     label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 )
@@ -515,7 +527,6 @@ fun MainScaffold() {
                                 onOpenHome = { tab = Tabs.HOME },
                                 onOpenProtection = { tab = Tabs.PROTECTION },
                                 onNavigate = { specRoute = it },
-                                onOpenLegacy = { legacyMore = true },
                             )
                         }
                     }
@@ -566,6 +577,8 @@ internal fun TabColumn(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 fun ProtectionTab(onOpenHome: () -> Unit) {
     var advanced by rememberSaveable { mutableStateOf(false) }
+    val seenNav = remember { NavReset.tick }
+    androidx.compose.runtime.LaunchedEffect(NavReset.tick) { if (NavReset.tick != seenNav) advanced = false }
     if (advanced) {
         AdvancedProtection(onBack = { advanced = false }, onOpenHome = onOpenHome)
         return
@@ -646,11 +659,13 @@ private fun CompactProtectionCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(0.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             if (subtitle != null) {
                 Text(subtitle, style = MaterialTheme.typography.labelSmall,

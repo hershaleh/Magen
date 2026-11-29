@@ -1,5 +1,11 @@
 package app.magen.lock.ui
 
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import app.magen.lock.R
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.IconButton
@@ -96,18 +102,28 @@ object SpecUiPreferences {
 
 @Composable
 private fun SpecPage(title: String, subtitle: String? = null, preview: Boolean = true, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
-        Text(title, style = MaterialTheme.typography.headlineSmall)
-        if (subtitle != null) Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        content()
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
+        }
         if (preview) Text("תצוגה מקדימה: חלק מהאפשרויות עדיין אינן מחוברות למנגנון האכיפה.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
     }
 }
 @Composable
 private fun SpecCard(title: String, description: String? = null, content: @Composable () -> Unit = {}) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(0.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             if (description != null) Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             content()
         }
@@ -133,6 +149,8 @@ private fun SpecField(label: String, initial: String = "") {
 @Composable
 fun BlockingsHub() {
     var selected by rememberSaveable { mutableIntStateOf(-1) }
+    val seenNav = remember { NavReset.tick }
+    androidx.compose.runtime.LaunchedEffect(NavReset.tick) { if (NavReset.tick != seenNav) selected = -1 }
     val labels = listOf("חסימת אפליקציות", "חסימת חלקי הגדרות", "חסימות נוספות")
     val icons = listOf(Icons.Filled.Apps, Icons.Filled.Settings, Icons.Filled.Security)
     BackHandler(enabled = selected >= 0) { selected = -1 }
@@ -154,25 +172,26 @@ fun BlockingsHub() {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("חסימות", style = MaterialTheme.typography.headlineSmall)
             labels.forEachIndexed { i, label ->
                 Card(
-                    modifier = Modifier.fillMaxWidth().height(88.dp).clickable { selected = i }
+                    modifier = Modifier.fillMaxWidth().height(84.dp).clickable { selected = i }
                         .testTag("blocking_tab_$i"),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(0.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
                 ) {
                     Row(
                         Modifier.fillMaxSize().padding(horizontal = 20.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        Icon(icons[i], contentDescription = null, tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(30.dp))
+                        Box(Modifier.size(46.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                            Icon(icons[i], contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+                        }
                         Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f))
-                        Text("‹", style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -183,27 +202,45 @@ fun BlockingsHub() {
 @Composable
 fun TimesHub() {
     var selected by rememberSaveable { mutableIntStateOf(0) }
+    val seenNav = remember { NavReset.tick }
+    androidx.compose.runtime.LaunchedEffect(NavReset.tick) { if (NavReset.tick != seenNav) selected = 0 }
     val labels = listOf("כל המכשיר", "קבוצות", "שבת וחגים")
     Column(Modifier.fillMaxSize()) {
-        Text("זמנים", Modifier.padding(start = 16.dp, top = 12.dp, bottom = 8.dp), style = MaterialTheme.typography.headlineSmall)
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            labels.forEachIndexed { i, label ->
-                Button(
-                    onClick = { selected = i },
-                    modifier = Modifier.weight(1f).testTag("times_tab_$i"),
-                ) {
-                    Text(label, maxLines = 1, style = MaterialTheme.typography.labelMedium)
-                }
-            }
-        }
+        SegmentedTabs(labels, selected, { selected = it }, "times_tab_", Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
         Box(Modifier.weight(1f)) {
             when (selected) {
                 0 -> WholeDeviceScheduleScreen()
                 1 -> GroupsManagementScreen()
                 else -> ShabbatScreen()
+            }
+        }
+    }
+}
+
+/** A single pill-shaped control with the chosen segment filled; replaces rows of identical buttons. */
+@Composable
+internal fun SegmentedTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, tagPrefix: String, modifier: Modifier = Modifier) {
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)) {
+        Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            labels.forEachIndexed { i, label ->
+                val on = i == selected
+                Surface(
+                    onClick = { onSelect(i) },
+                    modifier = Modifier.weight(1f).testTag("$tagPrefix$i"),
+                    shape = RoundedCornerShape(50),
+                    color = if (on) MaterialTheme.colorScheme.surface else Color.Transparent,
+                    shadowElevation = if (on) 1.dp else 0.dp,
+                ) {
+                    Text(
+                        label,
+                        Modifier.padding(vertical = 10.dp),
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                        color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
@@ -253,13 +290,29 @@ private fun SystemComponentsScreen() {
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("חיפוש בהגדרות") },
             singleLine = true, modifier = Modifier.fillMaxWidth())
-        groups.forEach { (group, categories) ->
+        if (query.isNotBlank()) {
+            // A search looks through every page, including sub-settings, and lists the matches directly.
+            val matches = Catalog.settings.filter { cat ->
+                val label = stringResource(cat.title)
+                label.contains(query, true) || cat.id.contains(query, true) || cat.keywords.any { it.contains(query, true) }
+            }
+            SpecCard(stringResource(R.string.search_results, matches.size)) {
+                if (matches.isEmpty()) Text("לא נמצאו הגדרות מתאימות.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                matches.forEach { cat ->
+                    val parent = cat.parent?.let { Catalog.byId[it] }
+                    SwitchListRow(
+                        title = stringResource(cat.title),
+                        checked = cat.id in Store.blockedSettings,
+                        onChange = { Store.setBlockedSetting(cat.id, it) },
+                        supporting = if (parent != null) stringResource(R.string.search_in, stringResource(parent.title)) else enforcementLevel(cat, Policy.isOwner(LocalContext.current)),
+                        icon = cat.icon,
+                    )
+                }
+            }
+        } else groups.forEach { (group, categories) ->
             SpecCard(stringResource(group.title)) {
                 categories.forEach { cat ->
                     val label = stringResource(cat.title)
-                    if (query.isBlank() || label.contains(query, true) || cat.id.contains(query, true) ||
-                        cat.keywords.any { it.contains(query, true) } ||
-                        childrenOf[cat.id].orEmpty().any { ch -> ch.keywords.any { it.contains(query, true) } }) {
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -279,7 +332,6 @@ private fun SystemComponentsScreen() {
                         }
                     }
                     RowDivider()
-                    }
                 }
             }
         }

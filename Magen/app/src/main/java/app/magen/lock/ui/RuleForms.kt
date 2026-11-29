@@ -1,5 +1,7 @@
 package app.magen.lock.ui
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
@@ -90,6 +92,8 @@ internal fun NumField(label: String, value: String, onChange: (String) -> Unit, 
         singleLine = true,
         isError = error,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        shape = RoundedCornerShape(14.dp),
+        colors = fieldColors(),
         modifier = modifier,
     )
 }
@@ -103,14 +107,24 @@ internal fun TextBox(label: String, value: String, onChange: (String) -> Unit, m
         placeholder = if (hint != null) { { Text(hint) } } else null,
         singleLine = true,
         isError = error,
+        shape = RoundedCornerShape(14.dp),
+        colors = fieldColors(),
         modifier = modifier,
     )
 }
 
+/** Soft filled fields without a heavy outline until focused. */
+@Composable
+internal fun fieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f),
+    unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+)
+
 @Composable
 internal fun SwitchRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }

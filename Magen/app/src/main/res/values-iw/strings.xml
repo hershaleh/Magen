@@ -799,5 +799,7 @@
     <string name="update_failed">לא ניתן לבדוק או להוריד. בדוק את החיבור ונסה שוב.</string>
     <string name="update_no_release">לא נמצאה גרסה שפורסמה לעדכון.</string>
     <string name="update_bad_apk">הקובץ שהורד לא עבר אימות (אפליקציה או חתימה שונות) ונמחק.</string>
+    <string name="search_results">תוצאות (%d)</string>
+    <string name="search_in">בתוך: %s</string>
 </resources>
 
