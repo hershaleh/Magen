@@ -1,5 +1,6 @@
 package app.magen.lock.ui
 
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.remember
 import androidx.compose.ui.text.style.TextAlign
@@ -281,21 +282,18 @@ private fun SystemComponentsScreen(onOpenTextRules: () -> Unit = {}) {
         Text("חסימת חלקי הגדרות", style = MaterialTheme.typography.titleLarge)
         Text("בחר קטגוריה כדי לפתוח את תתי־ההגדרות שלה. הפעלת חסימה בקטגוריה תחסום רק את המסך המרכזי שלה.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SpecCard("איך למצוא חלק מסוים בהגדרות?") {
-            Text("פתח את אפליקציית ההגדרות במכשיר, נווט למסך המבוקש וחזור למגן. אפשר גם לחפש לפי שם ההגדרה או מילת מפתח.")
-            Text("במכשירים נתמכים אפשר להפעיל את כלי הבחירה מתוך שירות הנגישות כדי לזהות את המסך הפתוח.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Text(stringResource(R.string.settings_availability_note),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedTextField(
+            value = query, onValueChange = { query = it }, placeholder = { Text("חיפוש בהגדרות") },
+            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            singleLine = true, shape = RoundedCornerShape(16.dp), colors = fieldColors(), modifier = Modifier.fillMaxWidth(),
+        )
         Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.settings_not_found_hint), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.settings_availability_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 TextButton(onClick = onOpenTextRules) { Text(stringResource(R.string.settings_open_text_rules)) }
             }
         }
-        OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("חיפוש בהגדרות") },
-            singleLine = true, modifier = Modifier.fillMaxWidth())
         if (query.isNotBlank()) {
             // A search looks through every page, including sub-settings, and lists the matches directly.
             val matches = Catalog.settings.filter { cat ->
@@ -340,6 +338,11 @@ private fun SystemComponentsScreen(onOpenTextRules: () -> Unit = {}) {
                     RowDivider()
                 }
             }
+        }
+        SpecCard("איך למצוא חלק מסוים בהגדרות?") {
+            Text("פתח את אפליקציית ההגדרות במכשיר, נווט למסך המבוקש וחזור למגן. אפשר גם לחפש לפי שם ההגדרה או מילת מפתח.")
+            Text("במכשירים נתמכים אפשר להפעיל את כלי הבחירה מתוך שירות הנגישות כדי לזהות את המסך הפתוח.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     if (selected != null) {
