@@ -359,6 +359,9 @@ class MagenUiTest {
         Store.setBlockPlay(true)
         compose.onAllNodesWithText("פריטים דורשים טיפול", substring = true)[0].assertIsDisplayed()
         compose.onAllNodes(hasClickAction() and hasText("החסימות מופעלות"))[0].performClick()
+        // Turning blocking off asks for the code again.
+        compose.await("הזן קוד כדי לכבות את החסימות").assertIsDisplayed()
+        enterPin("2468")
         compose.await("החסימות כבויות").assertIsDisplayed()
         assertFalse(Store.blockingEnabled)
         assertTrue(compose.onAllNodesWithText("פריטים דורשים טיפול").fetchSemanticsNodes().isEmpty())
