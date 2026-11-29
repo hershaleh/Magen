@@ -1,5 +1,13 @@
 package app.magen.lock.ui
 
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.background
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,7 +42,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -298,36 +305,44 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
     val ruleCount = (if (Store.blockPlay) 1 else 0) +
         (if (Store.blockApk) 1 else 0) + Store.customKeywords.size
 
+    val on = Store.blockingEnabled
     MagenScreen {
         // This switch controls user-configured blocking rules. Magen's self-protection remains independent.
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Surface(
-                onClick = { Store.updateBlockingEnabled(!Store.blockingEnabled) },
-                modifier = Modifier.size(184.dp),
-                shape = CircleShape,
-                color = if (Store.blockingEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                border = androidx.compose.foundation.BorderStroke(
-                    2.dp,
-                    if (Store.blockingEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                ),
+        Surface(
+            onClick = { Store.updateBlockingEnabled(!Store.blockingEnabled) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            color = Color.Transparent,
+        ) {
+            Box(
+                Modifier.fillMaxWidth()
+                    .background(
+                        if (on) HeroBrush
+                        else Brush.linearGradient(listOf(Color(0xFF64748B), Color(0xFF94A3B8))),
+                        RoundedCornerShape(28.dp),
+                    )
+                    .padding(22.dp),
             ) {
-                Column(
-                    Modifier.fillMaxSize().padding(18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        Icons.Filled.Shield,
-                        contentDescription = null,
-                        modifier = Modifier.size(52.dp),
-                        tint = if (Store.blockingEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        if (Store.blockingEnabled) "החסימות מופעלות" else "החסימות כבויות",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Box(
+                        Modifier.size(64.dp).background(Color.White.copy(alpha = 0.2f), CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Outlined.Shield, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp))
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            stringResource(if (on) R.string.home_on else R.string.home_off),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                        )
+                        Text(
+                            stringResource(if (on) R.string.home_on_hint else R.string.home_off_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.85f),
+                        )
+                    }
                 }
             }
         }
@@ -336,17 +351,17 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
             Surface(
                 onClick = { onNavigate(Tabs.PROTECTION) },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.errorContainer,
             ) {
                 Row(
-                    Modifier.fillMaxWidth().padding(14.dp),
+                    Modifier.fillMaxWidth().padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Outlined.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                     Text(
-                        "${problems.size} פריטים דורשים טיפול — לפתיחת הפרטים",
+                        stringResource(R.string.home_problems, problems.size),
                         modifier = Modifier.weight(1f),
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         style = MaterialTheme.typography.bodyMedium,
@@ -355,13 +370,53 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
             }
         }
 
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        Text(stringResource(R.string.home_overview), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+            HomeStat(Modifier.weight(1f), Icons.Outlined.Apps, Store.locked.size, R.string.home_stat_apps) { onNavigate(Tabs.BLOCKINGS) }
+            HomeStat(Modifier.weight(1f), Icons.Outlined.Schedule, ruleCount, R.string.home_stat_rules) { onNavigate(Tabs.TIMES) }
+            HomeStat(Modifier.weight(1f), Icons.Outlined.Tune, Store.blockedSettings.size, R.string.home_stat_settings) { onNavigate(Tabs.BLOCKINGS) }
+        }
+
+        Text(stringResource(R.string.home_quick), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        HomeAction(Icons.Outlined.Shield, R.string.home_action_protection) { onNavigate(Tabs.PROTECTION) }
+        HomeAction(Icons.Outlined.Schedule, R.string.home_action_times) { onNavigate(Tabs.TIMES) }
+        HomeAction(Icons.Outlined.Apps, R.string.home_action_apps) { onNavigate(Tabs.BLOCKINGS) }
+    }
+}
+
+@Composable
+private fun HomeStat(modifier: Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector, value: Int, @StringRes label: Int, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Text("$value", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun HomeAction(icon: androidx.compose.ui.graphics.vector.ImageVector, @StringRes label: Int, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("אפליקציות חסומות: ${Store.locked.size}", style = MaterialTheme.typography.bodyLarge)
-            Text("כללי חסימה: $ruleCount", style = MaterialTheme.typography.bodyLarge)
-            Text("חלקים חסומים בהגדרות: ${Store.blockedSettings.size}", style = MaterialTheme.typography.bodyLarge)
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

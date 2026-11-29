@@ -39,7 +39,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -152,7 +151,8 @@ fun AppsTab() {
         return
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = Sp.l)) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = Sp.l)) {
+      item {
         Spacer(Modifier.height(Sp.l))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.apps_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -213,34 +213,31 @@ fun AppsTab() {
                 )
             }
         }
+      }
         when {
-            apps == null -> Box(Modifier.fillMaxWidth().padding(Sp.xl), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+            apps == null -> item {
+                Box(Modifier.fillMaxWidth().padding(Sp.xl), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
-            apps.isEmpty() -> EmptyState(stringResource(R.string.apps_none))
-            shown.isEmpty() -> EmptyState(stringResource(R.string.apps_no_results)) {
-                OutlineButton(
-                    stringResource(R.string.apps_clear_search),
-                    onClick = {
-                        q = ""
-                        filter = FILTER_ALL
-                    },
-                )
+            apps.isEmpty() -> item { EmptyState(stringResource(R.string.apps_none)) }
+            shown.isEmpty() -> item {
+                EmptyState(stringResource(R.string.apps_no_results)) {
+                    OutlineButton(
+                        stringResource(R.string.apps_clear_search),
+                        onClick = {
+                            q = ""
+                            filter = FILTER_ALL
+                        },
+                    )
+                }
             }
-            else -> Surface(
-                Modifier.weight(1f).fillMaxWidth().padding(bottom = Sp.l),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                LazyColumn {
-                    itemsIndexed(shown, key = { _, item -> item.pkg }) { i, item ->
-                        Column {
-                            AppRow(item, showPkg = query.isNotEmpty(), onOpenDetails = { selectedPkg = item.pkg })
-                            if (i < shown.lastIndex) RowDivider()
-                        }
+            else -> {
+                itemsIndexed(shown, key = { _, item -> item.pkg }) { i, item ->
+                    Column {
+                        AppRow(item, showPkg = query.isNotEmpty(), onOpenDetails = { selectedPkg = item.pkg })
+                        if (i < shown.lastIndex) RowDivider()
                     }
                 }
+                item { Spacer(Modifier.height(Sp.xl)) }
             }
         }
     }

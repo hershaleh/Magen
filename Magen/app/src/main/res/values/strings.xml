@@ -562,5 +562,20 @@
     <string name="video_scope_except">All except the chosen apps</string>
     <string name="video_apps">Chosen apps</string>
     <string name="video_note">VideoStop recognises video player controls on screen. It can miss a player that hides them and can mistake other screens for video. It does not read web addresses or page content.</string>
+    <string name="open_menu">Open menu</string>
+    <string name="home_on">Blocking is on</string>
+    <string name="home_off">Blocking is off</string>
+    <string name="home_on_hint">Tap to pause all blocking rules</string>
+    <string name="home_off_hint">Tap to turn blocking back on</string>
+    <string name="home_problems">%d items need attention — tap for details</string>
+    <string name="home_overview">Overview</string>
+    <string name="home_stat_apps">Blocked apps</string>
+    <string name="home_stat_rules">Blocking rules</string>
+    <string name="home_stat_settings">Blocked settings</string>
+    <string name="home_quick">Quick actions</string>
+    <string name="home_action_protection">Check protection status</string>
+    <string name="home_action_times">Quotas and schedules</string>
+    <string name="home_action_apps">Choose apps to block</string>
+    <string name="open_sub_settings">Open sub-settings</string>
 </resources>
 

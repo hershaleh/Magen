@@ -1,5 +1,7 @@
 package app.magen.lock.ui
 
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material3.IconButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
@@ -31,7 +33,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -235,12 +236,11 @@ private fun ShabbatScreen() {
 private fun SystemComponentsScreen() {
     var query by rememberSaveable { mutableStateOf("") }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    val groups = Catalog.settings.groupBy { it.group }
+    val childrenOf = mapOf("network" to listOf("wifi", "mobile", "hotspot", "datausage", "privatedns", "bluetooth", "nfc", "cast", "print", "usb", "vpn"))
+    val childIds = childrenOf.values.flatten().toSet()
+    val groups = Catalog.settings.filter { it.id !in childIds }.groupBy { it.group }
     val selected = Catalog.settings.firstOrNull { it.id == selectedId }
-    val nestedIds = when (selected?.id) {
-        "network" -> setOf("wifi", "mobile", "hotspot", "datausage", "privatedns", "bluetooth", "nfc", "cast", "print", "usb", "vpn")
-        else -> emptySet()
-    }
+    val nestedIds = childrenOf[selected?.id].orEmpty().toSet()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("חסימת חלקי הגדרות", style = MaterialTheme.typography.titleLarge)
         Text("בחר קטגוריה כדי לפתוח את תתי־ההגדרות שלה. הפעלת חסימה בקטגוריה תחסום רק את המסך המרכזי שלה.",
@@ -259,18 +259,22 @@ private fun SystemComponentsScreen() {
                     if (query.isBlank() || label.contains(query, true) || cat.id.contains(query, true) ||
                         cat.keywords.any { it.contains(query, true) }) {
                     Row(
-                        Modifier.fillMaxWidth().clickable { selectedId = cat.id }.padding(vertical = 9.dp),
+                        Modifier.fillMaxWidth().padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Icon(cat.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f)) {
                             Text(label, fontWeight = FontWeight.Medium)
-                            Text(if (cat.id == "network") "תתי־הגדרות: VPN, נקודה חמה ועוד" else enforcementLevel(cat, Policy.isOwner(LocalContext.current)),
+                            Text(enforcementLevel(cat, Policy.isOwner(LocalContext.current)),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text(if (cat.id in Store.blockedSettings) "חסום" else "›",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Switch(checked = cat.id in Store.blockedSettings, onCheckedChange = { Store.setBlockedSetting(cat.id, it) })
+                        if (cat.id in childrenOf) {
+                            IconButton(onClick = { selectedId = cat.id }) {
+                                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.open_sub_settings))
+                            }
+                        }
                     }
                     RowDivider()
                     }
@@ -288,13 +292,6 @@ private fun SystemComponentsScreen() {
                     modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    SwitchListRow(
-                        title = "חסימת $label",
-                        checked = selected.id in Store.blockedSettings,
-                        onChange = { Store.setBlockedSetting(selected.id, it) },
-                        supporting = enforcementLevel(selected, Policy.isOwner(LocalContext.current)),
-                        icon = selected.icon,
-                    )
                     if (nestedIds.isNotEmpty()) {
                         Text("תתי־הגדרות", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         nestedIds.mapNotNull { id -> Catalog.settings.firstOrNull { it.id == id } }.forEach { child ->

@@ -1,10 +1,16 @@
 package app.magen.lock.ui
 
-import androidx.compose.material.icons.outlined.Schedule as OutlinedScheduleIcon
-import androidx.compose.material.icons.outlined.Shield as OutlinedShieldIcon
-import androidx.compose.material.icons.outlined.Apps as OutlinedAppsIcon
-import androidx.compose.material.icons.outlined.Home as OutlinedHomeIcon
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Home
 import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.content.Intent
@@ -90,7 +96,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -377,21 +382,24 @@ fun MainScaffold() {
     } else {
         val notificationLabel = context.getString(R.string.nav_notifications)
         val navItems = listOf(
-            Triple(Tabs.HOME, context.getString(R.string.nav_home), Icons.Filled.Home),
-            Triple(Tabs.BLOCKINGS, context.getString(R.string.nav_blockings), Icons.Filled.Apps),
-            Triple(Tabs.TIMES, context.getString(R.string.nav_times), Icons.Filled.Schedule),
-            Triple(Tabs.PROTECTION, context.getString(R.string.nav_protection), Icons.Filled.Shield),
-            Triple(notificationsTab, notificationLabel, Icons.Filled.Notifications),
-            Triple(Tabs.SETTINGS, context.getString(R.string.nav_settings), Icons.Filled.Tune),
+            Triple(Tabs.HOME, context.getString(R.string.nav_home), Icons.Outlined.Home),
+            Triple(Tabs.BLOCKINGS, context.getString(R.string.nav_blockings), Icons.Outlined.Apps),
+            Triple(Tabs.TIMES, context.getString(R.string.nav_times), Icons.Outlined.Schedule),
+            Triple(Tabs.PROTECTION, context.getString(R.string.nav_protection), Icons.Outlined.Shield),
+            Triple(notificationsTab, notificationLabel, Icons.Outlined.Notifications),
+            Triple(Tabs.SETTINGS, context.getString(R.string.nav_settings), Icons.Outlined.Tune),
         )
         BackHandler(enabled = drawerState.isOpen) {
             closeDrawer()
         }
+        CompositionLocalProvider(
+            LocalLayoutDirection provides (if (Lang.isEnglish(context)) LayoutDirection.Ltr else LayoutDirection.Rtl),
+        ) {
         ModalNavigationDrawer(
             drawerState = drawerState,
-            gesturesEnabled = true,
+            gesturesEnabled = navigationMode == 0,
             drawerContent = {
-                ModalDrawerSheet(modifier = Modifier.fillMaxWidth(0.86f)) {
+                if (navigationMode == 0) ModalDrawerSheet(modifier = Modifier.fillMaxWidth(0.86f)) {
                     Column(
                         Modifier.fillMaxSize().padding(vertical = 14.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -440,30 +448,18 @@ fun MainScaffold() {
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                if (Lang.isEnglish(context)) {
+                                if (navigationMode == 0) {
                                     IconButton(onClick = openDrawer) {
-                                        Icon(Icons.Filled.Menu, contentDescription = "Open menu")
-                                    }
-                                    ShieldBadge(32.dp)
-                                    Text(
-                                        stringResource(R.string.app_name),
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                } else {
-                                    Text(
-                                        stringResource(R.string.app_name),
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.weight(1f),
-                                        textAlign = TextAlign.End,
-                                    )
-                                    ShieldBadge(32.dp)
-                                    IconButton(onClick = openDrawer) {
-                                        Icon(Icons.Filled.Menu, contentDescription = "פתיחת תפריט")
+                                        Icon(Icons.Outlined.Menu, contentDescription = stringResource(R.string.open_menu))
                                     }
                                 }
+                                ShieldBadge(32.dp)
+                                Text(
+                                    stringResource(R.string.app_name),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.weight(1f),
+                                )
                             }
                         }
                         if (navigationMode == 2) {
@@ -525,6 +521,7 @@ fun MainScaffold() {
                     }
                 }
             }
+        }
         }
     }
 }

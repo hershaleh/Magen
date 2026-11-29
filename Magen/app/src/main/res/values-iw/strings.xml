@@ -562,5 +562,20 @@
     <string name="video_scope_except">כל האפליקציות חוץ מהנבחרות</string>
     <string name="video_apps">אפליקציות נבחרות</string>
     <string name="video_note">VideoStop מזהה בקרות של נגן וידאו על המסך. הוא עלול לפספס נגן שמסתיר אותן, ולפעמים לזהות בטעות מסך אחר כסרטון. הוא לא קורא כתובות אינטרנט או תוכן עמודים.</string>
+    <string name="open_menu">פתיחת תפריט</string>
+    <string name="home_on">החסימות מופעלות</string>
+    <string name="home_off">החסימות כבויות</string>
+    <string name="home_on_hint">הקשה משהה את כל כללי החסימה</string>
+    <string name="home_off_hint">הקשה מפעילה את החסימות מחדש</string>
+    <string name="home_problems">%d פריטים דורשים טיפול — לפתיחת הפרטים</string>
+    <string name="home_overview">סקירה</string>
+    <string name="home_stat_apps">אפליקציות חסומות</string>
+    <string name="home_stat_rules">כללי חסימה</string>
+    <string name="home_stat_settings">הגדרות חסומות</string>
+    <string name="home_quick">פעולות מהירות</string>
+    <string name="home_action_protection">בדיקת מצב ההגנה</string>
+    <string name="home_action_times">מכסות ולוחות זמנים</string>
+    <string name="home_action_apps">בחירת אפליקציות לחסימה</string>
+    <string name="open_sub_settings">פתיחת תתי־הגדרות</string>
 </resources>
 
