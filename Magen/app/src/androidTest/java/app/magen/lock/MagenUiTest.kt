@@ -524,20 +524,38 @@ class MagenUiTest {
 
         goToTab(R.string.nav_more)
         shot("spec-08-more")
-        for ((i, row) in listOf("מראה ושפה", "אבטחה וכניסה", "הרשאות והתראות הגנה", "פרטיות", "גיבוי ושחזור", "מידע על מגן", "שחרור והסרה").withIndex()) {
-            compose.await(row).performClick()
-            Thread.sleep(500)
+        val pages = listOf(
+            "מראה ושפה" to "ערכת נושא",
+            "אבטחה וכניסה" to "שינוי קוד PIN",
+            "הרשאות והתראות הגנה" to "הרשאת התראות ב־Android",
+            "פרטיות" to "אחסון מקומי",
+            "גיבוי ושחזור" to "צור גיבוי עכשיו",
+            "מידע על מגן" to "עדכון האפליקציה",
+            "שחרור והסרה" to "ביצוע",
+        )
+        for ((i, p) in pages.withIndex()) {
+            compose.await(p.first).performClick()
+            compose.await(p.second).assertIsDisplayed()
+            Thread.sleep(1000)
             shot("design-settings-${i + 1}")
             goToTab(R.string.nav_more)
+            compose.await("מידע על מגן").assertIsDisplayed()
         }
         goToTab(R.string.nav_home)
+        compose.await("פעולות מהירות").assertIsDisplayed()
+        Thread.sleep(1000)
         shot("design-home")
         goToTab(R.string.nav_protection)
+        compose.await(str(R.string.protection_title)).assertIsDisplayed()
+        Thread.sleep(1000)
         shot("design-protection")
         goToTab(NOTIFICATIONS_NAV)
+        Thread.sleep(1500)
         shot("design-notifications")
         goToTab(R.string.nav_blockings)
         compose.onNodeWithTag("blocking_tab_2").performClick()
+        compose.await("VideoStop").assertIsDisplayed()
+        Thread.sleep(1000)
         shot("design-more-blocking")
     }
 }
