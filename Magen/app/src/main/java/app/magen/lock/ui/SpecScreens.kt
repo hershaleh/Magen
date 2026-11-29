@@ -1,5 +1,6 @@
 package app.magen.lock.ui
 
+import app.magen.lock.R
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.IconButton
 import androidx.activity.compose.BackHandler
