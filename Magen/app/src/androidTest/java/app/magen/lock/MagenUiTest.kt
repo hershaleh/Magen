@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -436,9 +437,9 @@ class MagenUiTest {
         compose.onNodeWithTag("blocking_tab_1").performClick()
         compose.await("חסימת חלקי הגדרות").assertIsDisplayed()
         compose.await("איך למצוא חלק מסוים בהגדרות?").assertIsDisplayed()
-        compose.onNodeWithText(str(R.string.cat_network)).performClick()
-        compose.await("חסימת ${str(R.string.cat_network)}").assertIsDisplayed()
-        compose.onAllNodesWithText("VPN")[1].performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription(str(R.string.open_sub_settings)).performClick()
+        compose.await("תתי־הגדרות").assertIsDisplayed()
+        compose.onAllNodesWithText("VPN")[0].performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("סיום").performClick()
         compose.onNodeWithTag("blocking_back").performClick()
         compose.onNodeWithTag("blocking_tab_2").performClick()
@@ -499,8 +500,8 @@ class MagenUiTest {
         compose.onNodeWithTag("blocking_tab_1").performClick()
         compose.await("חסימת חלקי הגדרות").assertIsDisplayed()
         shot("spec-02-settings-categories")
-        compose.onNodeWithText(str(R.string.cat_network)).performClick()
-        compose.await("חסימת ${str(R.string.cat_network)}").assertIsDisplayed()
+        compose.onNodeWithContentDescription(str(R.string.open_sub_settings)).performClick()
+        compose.await("תתי־הגדרות").assertIsDisplayed()
         shot("spec-03-network-category")
         compose.onNodeWithText("סיום").performClick()
         compose.onNodeWithTag("blocking_back").performClick()
