@@ -1,5 +1,7 @@
 package app.magen.lock.ui
 
+import androidx.compose.ui.res.stringResource
+import app.magen.lock.Updater
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -395,6 +397,24 @@ private fun AboutSettings(ctx: Context) {
     }
     SettingsGroup("פרטי האפליקציה") {
         SettingsAction("מגן", "גרסה $version") {}
+        HorizontalDivider()
+        val st = Updater.state
+        val sub = when (st) {
+            is Updater.State.Idle -> stringResource(R.string.update_hint)
+            is Updater.State.Checking -> stringResource(R.string.update_checking)
+            is Updater.State.UpToDate -> stringResource(R.string.update_up_to_date)
+            is Updater.State.Available -> stringResource(R.string.update_available, st.code)
+            is Updater.State.Downloading -> stringResource(R.string.update_downloading, st.percent)
+            is Updater.State.Ready -> stringResource(R.string.update_ready)
+            is Updater.State.Failed -> stringResource(st.message)
+        }
+        SettingsAction(stringResource(R.string.update_title), sub) {
+            when (st) {
+                is Updater.State.Available -> Updater.download(ctx)
+                is Updater.State.Ready -> Updater.install(ctx)
+                else -> Updater.check(ctx)
+            }
+        }
         HorizontalDivider()
         SettingsAction("עזרה ומדריכים", "הסברים על מצב רגיל, מצב חזק והרשאות") { Session.showGuide = true }
         HorizontalDivider()

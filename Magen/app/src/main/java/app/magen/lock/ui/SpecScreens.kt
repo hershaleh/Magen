@@ -237,11 +237,9 @@ private fun ShabbatScreen() {
 private fun SystemComponentsScreen() {
     var query by rememberSaveable { mutableStateOf("") }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    val childrenOf = mapOf("network" to listOf("wifi", "mobile", "hotspot", "datausage", "privatedns", "bluetooth", "nfc", "cast", "print", "usb", "vpn"))
-    val childIds = childrenOf.values.flatten().toSet()
-    val groups = Catalog.settings.filter { it.id !in childIds }.groupBy { it.group }
+    val childrenOf = Catalog.children
+    val groups = Catalog.settings.filter { it.parent == null }.groupBy { it.group }
     val selected = Catalog.settings.firstOrNull { it.id == selectedId }
-    val nestedIds = childrenOf[selected?.id].orEmpty().toSet()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("חסימת חלקי הגדרות", style = MaterialTheme.typography.titleLarge)
         Text("בחר קטגוריה כדי לפתוח את תתי־ההגדרות שלה. הפעלת חסימה בקטגוריה תחסום רק את המסך המרכזי שלה.",
@@ -251,6 +249,8 @@ private fun SystemComponentsScreen() {
             Text("במכשירים נתמכים אפשר להפעיל את כלי הבחירה מתוך שירות הנגישות כדי לזהות את המסך הפתוח.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        Text(stringResource(R.string.settings_availability_note),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("חיפוש בהגדרות") },
             singleLine = true, modifier = Modifier.fillMaxWidth())
         groups.forEach { (group, categories) ->
@@ -258,7 +258,8 @@ private fun SystemComponentsScreen() {
                 categories.forEach { cat ->
                     val label = stringResource(cat.title)
                     if (query.isBlank() || label.contains(query, true) || cat.id.contains(query, true) ||
-                        cat.keywords.any { it.contains(query, true) }) {
+                        cat.keywords.any { it.contains(query, true) } ||
+                        childrenOf[cat.id].orEmpty().any { ch -> ch.keywords.any { it.contains(query, true) } }) {
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -271,7 +272,7 @@ private fun SystemComponentsScreen() {
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Switch(checked = cat.id in Store.blockedSettings, onCheckedChange = { Store.setBlockedSetting(cat.id, it) })
-                        if (cat.id in childrenOf) {
+                        if (childrenOf[cat.id].orEmpty().isNotEmpty()) {
                             IconButton(onClick = { selectedId = cat.id }) {
                                 Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.open_sub_settings))
                             }
@@ -293,14 +294,17 @@ private fun SystemComponentsScreen() {
                     modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (nestedIds.isNotEmpty()) {
+                    val kids = childrenOf[selected.id].orEmpty()
+                    if (kids.isNotEmpty()) {
                         Text("תתי־הגדרות", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        nestedIds.mapNotNull { id -> Catalog.settings.firstOrNull { it.id == id } }.forEach { child ->
+                        Text(stringResource(R.string.settings_availability_note),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        kids.forEach { child ->
                             SwitchListRow(
                                 title = stringResource(child.title),
                                 checked = child.id in Store.blockedSettings,
                                 onChange = { Store.setBlockedSetting(child.id, it) },
-                                supporting = "חסימה נפרדת של תת־ההגדרה",
+                                supporting = stringResource(if (child.deviceSpecific) R.string.settings_device_specific else R.string.settings_sub_separate),
                                 icon = child.icon,
                             )
                         }

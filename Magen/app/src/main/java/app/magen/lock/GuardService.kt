@@ -621,6 +621,8 @@ class GuardService : AccessibilityService() {
         if (root.packageName?.toString() !in Catalog.INSTALLERS) return
         val texts = collect(root, false).map { Catalog.norm(it) }
         val mentionsUs = texts.any { t -> Catalog.ownNames.any { t.contains(it) } }
+        // The person asked Magen to update itself a moment ago: let that one installer dialog through.
+        if (mentionsUs && Updater.windowOpen()) return
         val approval = Store.uninstallAllowed()
         if (Store.protect && !approval && mentionsUs) {
             block(R.string.blocked_self)

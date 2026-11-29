@@ -207,3 +207,25 @@ jobs:
           name: emulator-ui-video
           if-no-files-found: warn
           path: emulator-output/ui-test-video.mp4
+
+  # Publishes the verified APK as a GitHub release, so the app can update itself from Settings > About.
+  # Only for main, and only after both the build and the emulator tests passed. The tag number is the versionCode.
+  release:
+    needs: [build, emulator-tests]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: magen-debug-apk
+          path: dist
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv dist/app-debug.apk dist/Magen.apk
+          gh release create "build-${{ github.run_number }}" dist/Magen.apk \
+            --repo "${{ github.repository }}" \
+            --title "Magen build ${{ github.run_number }}" \
+            --notes "Automatic build of ${{ github.sha }}" \
+            --target "${{ github.sha }}" --latest

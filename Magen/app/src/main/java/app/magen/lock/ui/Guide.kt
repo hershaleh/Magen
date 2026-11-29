@@ -674,7 +674,7 @@ fun SettingsGroups() {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     SGroup.entries.forEach { g ->
-        val cats = Catalog.settings.filter { it.group == g }
+        val cats = Catalog.settings.filter { it.group == g && it.parent == null }
         var open by rememberSaveable(g.name) { mutableStateOf(false) }
         val active = cats.count { it.id in Store.blockedSettings }
         Card(
