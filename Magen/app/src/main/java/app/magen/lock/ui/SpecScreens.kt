@@ -205,7 +205,7 @@ fun TimesHub() {
     var selected by rememberSaveable { mutableIntStateOf(0) }
     val seenNav = remember { NavReset.tick }
     androidx.compose.runtime.LaunchedEffect(NavReset.tick) { if (NavReset.tick != seenNav) selected = 0 }
-    val labels = listOf("כל המכשיר", "קבוצות", "שבת וחגים")
+    val labels = if (app.magen.lock.ExtrasStore.communityModule) listOf("כל המכשיר", "קבוצות", "שבת וחגים") else listOf("כל המכשיר", "קבוצות")
     Column(Modifier.fillMaxSize()) {
         SegmentedTabs(labels, selected, { selected = it }, "times_tab_", Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
         Box(Modifier.weight(1f)) {

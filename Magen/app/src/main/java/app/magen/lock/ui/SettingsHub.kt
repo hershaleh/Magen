@@ -447,9 +447,24 @@ private fun AboutSettings(ctx: Context) {
         HorizontalDivider()
         SettingsAction("עזרה ומדריכים", "הסברים על מצב רגיל, מצב חזק והרשאות") { Session.showGuide = true }
         HorizontalDivider()
+        SettingsGroupSwitch()
+        HorizontalDivider()
         SettingsAction("הערשלה", "פרופיל המפתח במתמחים טופ") {
             runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://mitmachim.top/user/%D7%94%D7%A2%D7%A8%D7%A9%D7%9C%D7%94"))) }
         }
     }
 }
 
+
+/** The optional community module: off until switched on, and then it adds the Shabbat and holiday page. */
+@Composable
+private fun SettingsGroupSwitch() {
+    val on = app.magen.lock.ExtrasStore.communityModule
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("התאמות לקהילה", fontWeight = FontWeight.Medium)
+            Text("מוסיף חסימה בשבתות ובחגים לפי הלוח העברי וזמני השקיעה, בלשונית הזמנים.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = on, onCheckedChange = { app.magen.lock.ExtrasStore.setCommunityModule(it) })
+    }
+}

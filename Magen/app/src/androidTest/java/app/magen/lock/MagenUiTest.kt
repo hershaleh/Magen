@@ -455,6 +455,7 @@ class MagenUiTest {
         compose.await("הוסף זמן").assertIsDisplayed()
         compose.onNodeWithTag("times_tab_1").performClick()
         compose.await("מכסה משותפת חדשה").assertIsDisplayed()
+        compose.runOnIdle { app.magen.lock.ExtrasStore.setCommunityModule(true) }
         compose.onNodeWithTag("times_tab_2").performClick()
         compose.await("חסימה בשבתות ובחגים יהודיים").assertIsDisplayed()
 
@@ -472,6 +473,25 @@ class MagenUiTest {
      * Deliberately slow walkthrough so the CI recording is useful for a human review,
      * rather than a blur of short-lived activities from the individual tests.
      */
+    @Test
+    fun advancedToolsAreReachable() {
+        openMainScreenDirectly()
+        compose.onAllNodesWithText("כלים מתקדמים")[0].performScrollTo().performClick()
+        compose.await("סשני מיקוד").assertIsDisplayed()
+        fun open(row: String, landmark: String) {
+            compose.await(row).performClick()
+            compose.await(landmark)
+            compose.onAllNodesWithContentDescription("חזרה לכלים")[0].performClick()
+            compose.await("שותף אחריות")
+        }
+        open("סשני מיקוד", "התחל מיקוד")
+        open("מצב מחויבות", "הפעל מצב מחויבות")
+        open("חסימת אתרים", "סינון אתרים פעיל")
+        open("תנאים לפי מקום", "מקום חדש")
+        open("מפתח פיזי (NFC)", "קוד QR")
+        open("שותף אחריות", "צור קוד צימוד")
+    }
+
     @Test
     fun recordedWalkthroughShowsEveryMainArea() {
         openMainScreenDirectly()
@@ -518,6 +538,7 @@ class MagenUiTest {
         compose.onNodeWithTag("times_tab_1").performClick()
         compose.await("מכסה משותפת חדשה").assertIsDisplayed()
         shot("spec-06-shared-quotas")
+        compose.runOnIdle { app.magen.lock.ExtrasStore.setCommunityModule(true) }
         compose.onNodeWithTag("times_tab_2").performClick()
         compose.await("חסימה בשבתות ובחגים יהודיים").assertIsDisplayed()
         shot("spec-07-shabbat")
