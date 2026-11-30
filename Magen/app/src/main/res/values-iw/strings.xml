@@ -813,5 +813,6 @@
     <string name="blocked_focus">סשן מיקוד פעיל. האפליקציה הזו לא ברשימה המותרת.</string>
     <string name="blocked_place">חסום במקום הזה.</string>
     <string name="blocked_web">האתר הזה חסום.</string>
+    <string name="home_action_tools">כלים מתקדמים</string>
 </resources>
 

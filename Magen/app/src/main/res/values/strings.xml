@@ -813,5 +813,6 @@
     <string name="blocked_focus">A focus session is on. This app is not on the allowed list.</string>
     <string name="blocked_place">Blocked at this place.</string>
     <string name="blocked_web">This website is blocked.</string>
+    <string name="home_action_tools">Advanced tools</string>
 </resources>
 
