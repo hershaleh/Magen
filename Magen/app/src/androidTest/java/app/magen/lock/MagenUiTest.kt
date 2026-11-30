@@ -576,7 +576,7 @@ class MagenUiTest {
             type = "demo.shot", title = "הגנה עצמית כבתה", message = "שירות הנגישות של מגן הופסק, והחסימות אינן נאכפות.",
             technical = "demo", severity = EventSeverity.HIGH, state = EventState.UNRESOLVED,
         )
-        compose.await("לא נקראו (1)")
+        compose.await("הגנה עצמית כבתה")
         Thread.sleep(1500)
         shot("design-notifications")
         goToTab(R.string.nav_blockings)
