@@ -163,16 +163,16 @@ private fun rememberTicker(): Int {
 
 // ---- app picker ---------------------------------------------------------------------------------------
 
-private class PickApp(val pkg: String, val label: String, val icon: androidx.compose.ui.graphics.ImageBitmap)
+private class XApp(val pkg: String, val label: String, val icon: androidx.compose.ui.graphics.ImageBitmap)
 
-private fun launchableApps(ctx: Context): List<PickApp> {
+private fun xLaunchableApps(ctx: Context): List<XApp> {
     val pm = ctx.packageManager
     val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
     return pm.queryIntentActivities(intent, 0)
         .filter { it.activityInfo.packageName != ctx.packageName }
         .distinctBy { it.activityInfo.packageName }
         .mapNotNull { ri ->
-            runCatching { PickApp(ri.activityInfo.packageName, ri.loadLabel(pm).toString(), ri.loadIcon(pm).toBitmap(96, 96).asImageBitmap()) }.getOrNull()
+            runCatching { XApp(ri.activityInfo.packageName, ri.loadLabel(pm).toString(), ri.loadIcon(pm).toBitmap(96, 96).asImageBitmap()) }.getOrNull()
         }
         .sortedBy { it.label.lowercase() }
 }
@@ -181,7 +181,7 @@ private fun launchableApps(ctx: Context): List<PickApp> {
 @Composable
 private fun AppPicker(title: String, initial: Set<String>, onDone: (Set<String>) -> Unit) {
     val ctx = LocalContext.current
-    val apps by produceState<List<PickApp>?>(null) { value = withContext(Dispatchers.Default) { launchableApps(ctx) } }
+    val apps by produceState<List<XApp>?>(null) { value = withContext(Dispatchers.Default) { xLaunchableApps(ctx) } }
     var chosen by remember { mutableStateOf(initial) }
     var q by rememberSaveable { mutableStateOf("") }
     BackHandler { onDone(chosen) }
