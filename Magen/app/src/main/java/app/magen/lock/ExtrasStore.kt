@@ -117,6 +117,7 @@ object ExtrasStore {
 
     // ---- web -------------------------------------------------------------------------------------
 
+    @JvmName("applyWebEnabled")
     fun setWebEnabled(on: Boolean) { if (!on && commitmentActive()) return; webEnabled = on; sp.edit().putBoolean("webEnabled", on).apply() }
 
     fun addDomain(raw: String): Boolean {
@@ -138,6 +139,7 @@ object ExtrasStore {
         sp.edit().putStringSet("webCategories", webCategories).apply()
     }
 
+    @JvmName("applyDnsGuard")
     fun setDnsGuard(on: Boolean) {
         if (!on && commitmentActive()) return
         dnsGuard = on
@@ -254,6 +256,7 @@ object ExtrasStore {
 
     // ---- community module ------------------------------------------------------------------------
 
+    @JvmName("applyCommunityModule")
     fun setCommunityModule(on: Boolean) {
         communityModule = on
         sp.edit().putBoolean("community", on).apply()
