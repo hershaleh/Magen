@@ -30,6 +30,7 @@ object ExtrasRuntime {
     fun hasSmsPermission(ctx: Context) =
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
 
+    @android.annotation.SuppressLint("MissingPermission")
     private fun lastKnown(ctx: Context): Location? {
         if (!hasLocationPermission(ctx)) return null
         val lm = ctx.getSystemService(LocationManager::class.java) ?: return null
@@ -41,6 +42,7 @@ object ExtrasRuntime {
         return best?.takeIf { System.currentTimeMillis() - it.time < 45 * 60_000L }
     }
 
+    @android.annotation.SuppressLint("MissingPermission")
     private fun ensureUpdates(ctx: Context) {
         if (listening || !hasLocationPermission(ctx)) return
         val lm = ctx.getSystemService(LocationManager::class.java) ?: return

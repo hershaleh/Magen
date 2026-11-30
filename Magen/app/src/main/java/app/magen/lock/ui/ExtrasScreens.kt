@@ -400,6 +400,7 @@ private fun WebPage() {
 
 // ---- places --------------------------------------------------------------------------------------------
 
+@android.annotation.SuppressLint("MissingPermission")
 @Composable
 private fun PlacesPage() {
     val ctx = LocalContext.current
