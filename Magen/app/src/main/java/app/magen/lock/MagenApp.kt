@@ -7,5 +7,6 @@ class MagenApp : Application() {
         super.onCreate()
         Store.init(this)
         RuleStore.init(this)
+        ExtrasStore.init(this)
     }
 }

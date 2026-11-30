@@ -26,6 +26,16 @@ object RuleRuntime {
     private const val SAVE_EVERY_MS = 15_000L
 
     private var runner: RuleRunner? = null
+
+    @Volatile
+    private var lastTrusted = 0L
+
+    /** Trusted time in milliseconds (not moved by changing the device clock); the wall clock until a tick has run. */
+    fun trustedNow(): Long {
+        val saved = runCatching { RuleStore.loadClock().state[3] }.getOrDefault(0L)
+        val t = maxOf(lastTrusted, saved)
+        return if (t > 0L) t else System.currentTimeMillis()
+    }
     private var lastSave = 0L
 
     /** For screens: Shabbat/holiday blocking is active right now. */
@@ -62,9 +72,11 @@ object RuleRuntime {
             Health.check(ctx, wall)
             resolveOpen("accessibility_disabled", wall, "The accessibility service is running again.")
         }
+        lastTrusted = s.trustedMs
         shabbatActive = s.shabbat.active
         shabbatUnverified = r.config.shabbat.enabled && !s.shabbat.verified
-        if (RuleStore.readOnly != s.shabbat.active) RuleStore.readOnly = s.shabbat.active
+        val locked = s.shabbat.active || ExtrasStore.commitmentActive()
+        if (RuleStore.readOnly != locked) RuleStore.readOnly = locked
 
         if (s.clockChangedByMs != 0L) {
             RuleStore.record(

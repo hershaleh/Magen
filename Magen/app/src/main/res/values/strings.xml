@@ -810,5 +810,8 @@
     <string name="home_paused_until">Paused — blocking resumes automatically at %s</string>
     <string name="home_pin_title">Enter your code to turn blocking off</string>
     <string name="backup_share">Share backup</string>
+    <string name="blocked_focus">A focus session is on. This app is not on the allowed list.</string>
+    <string name="blocked_place">Blocked at this place.</string>
+    <string name="blocked_web">This website is blocked.</string>
 </resources>
 

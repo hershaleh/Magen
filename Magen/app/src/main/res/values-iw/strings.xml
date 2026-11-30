@@ -810,5 +810,8 @@
     <string name="home_paused_until">מושהה — החסימות יחזרו אוטומטית ב-%s</string>
     <string name="home_pin_title">הזן קוד כדי לכבות את החסימות</string>
     <string name="backup_share">שיתוף גיבוי</string>
+    <string name="blocked_focus">סשן מיקוד פעיל. האפליקציה הזו לא ברשימה המותרת.</string>
+    <string name="blocked_place">חסום במקום הזה.</string>
+    <string name="blocked_web">האתר הזה חסום.</string>
 </resources>
 

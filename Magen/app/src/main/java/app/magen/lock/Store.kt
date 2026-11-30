@@ -110,6 +110,7 @@ object Store {
     }
 
     fun removeKeyword(k: String) {
+        if (true && ExtrasStore.commitmentActive()) return
         if (k !in customKeywords) return
         customKeywords = customKeywords - k
         sp.edit().putStringSet("customKeywords", customKeywords).apply()
@@ -215,6 +216,7 @@ object Store {
     // ---- app locking -------------------------------------------------------------------------
 
     fun setMode(pkg: String, mode: LockMode?) {
+        if (mode == null && ExtrasStore.commitmentActive()) return
         val changed = locked[pkg] != mode
         locked = if (mode == null) locked - pkg else locked + (pkg to mode)
         if (mode != LockMode.MAIN) mainUnlocked = mainUnlocked - pkg
@@ -242,6 +244,7 @@ object Store {
 
     @JvmName("applyBlockPlay")
     fun setBlockPlay(on: Boolean) {
+        if (!on && ExtrasStore.commitmentActive()) return
         val changed = blockPlay != on
         blockPlay = on
         sp.edit().putBoolean("blockPlay", on).apply()
@@ -250,6 +253,7 @@ object Store {
 
     @JvmName("applyBlockApk")
     fun setBlockApk(on: Boolean) {
+        if (!on && ExtrasStore.commitmentActive()) return
         val changed = blockApk != on
         blockApk = on
         sp.edit().putBoolean("blockApk", on).apply()
@@ -258,6 +262,7 @@ object Store {
     }
 
     fun setBlockedSetting(id: String, on: Boolean) {
+        if (!on && ExtrasStore.commitmentActive()) return
         val changed = (id in blockedSettings) != on
         blockedSettings = if (on) blockedSettings + id else blockedSettings - id
         sp.edit().putStringSet("blockedSettings", blockedSettings).apply()
@@ -267,6 +272,7 @@ object Store {
 
     /** Turns blocking off now and back on by itself after [ms]. */
     fun pauseFor(ms: Long) {
+        if (true && ExtrasStore.commitmentActive()) return
         pausedUntil = System.currentTimeMillis() + ms
         sp.edit().putLong("pausedUntil", pausedUntil).apply()
         updateBlockingEnabled(false, keepPause = true)
@@ -281,6 +287,7 @@ object Store {
     }
 
     fun updateBlockingEnabled(on: Boolean, keepPause: Boolean = false) {
+        if (!on && !keepPause && ExtrasStore.commitmentActive()) return
         if (!keepPause && pausedUntil != 0L) {
             pausedUntil = 0L
             sp.edit().putLong("pausedUntil", 0L).apply()
@@ -295,6 +302,7 @@ object Store {
 
     @JvmName("applyProtect")
     fun setProtect(on: Boolean) {
+        if (!on && ExtrasStore.commitmentActive()) return
         val changed = protect != on
         protect = on
         sp.edit().putBoolean("protect", on).apply()
@@ -327,6 +335,7 @@ object Store {
 
     @Synchronized
     fun allowUninstall(minutes: Int) {
+        if (true && ExtrasStore.commitmentActive()) return
         val d = Deadline.start(minutes * 60_000L, System.currentTimeMillis(), SystemClock.elapsedRealtime(), bootCount)
         uninstallDeadline = d
         allowedUntil = d.wallUntil

@@ -155,6 +155,9 @@ object Session {
     /** Set to a Settings category id to open that category the next time Settings is shown. */
     var settingsTarget by mutableStateOf<String?>(null)
 
+    /** Set to a route name (for example "tools") to open that page over the tabs. */
+    var route by mutableStateOf<String?>(null)
+
     var authed by mutableStateOf(false)
     var leftAt = 0L
 
@@ -373,6 +376,13 @@ fun MainScaffold() {
         NavReset.tick++
     }
     LaunchedEffect(Unit) { SpecUiPreferences.load(context) }
+    LaunchedEffect(Session.route) {
+        Session.route?.let {
+            specRoute = it
+            legacyMore = false
+            Session.route = null
+        }
+    }
     LaunchedEffect(Session.goTab) {
         Session.goTab?.let {
             tab = it
@@ -1313,6 +1323,9 @@ fun BlockContent(@StringRes reason: Int, packageName: String? = null, onClose: (
                     if (reasonText != null) {
                         Spacer(Modifier.height(10.dp))
                         Text(reasonText, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                    }
+                    if (packageName != null && reason != R.string.blocked_shabbat) {
+                        MoreTimeSection(packageName) { onClose() }
                     }
                     Spacer(Modifier.height(14.dp))
                     Text(

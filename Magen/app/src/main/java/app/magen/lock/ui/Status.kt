@@ -403,6 +403,7 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
         HomeAction(Icons.Outlined.Shield, R.string.home_action_protection) { onNavigate(Tabs.PROTECTION) }
         HomeAction(Icons.Outlined.Schedule, R.string.home_action_times) { onNavigate(Tabs.TIMES) }
         HomeAction(Icons.Outlined.Apps, R.string.home_action_apps) { onNavigate(Tabs.BLOCKINGS) }
+        HomeAction(Icons.Outlined.Tune, R.string.home_action_tools) { Session.route = "tools" }
     }
 }
 

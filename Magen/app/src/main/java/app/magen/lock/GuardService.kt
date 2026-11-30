@@ -36,6 +36,8 @@ import androidx.core.content.ContextCompat
 import app.magen.lock.core.AppRule
 import app.magen.lock.core.BlockSource
 import app.magen.lock.core.Decision
+import app.magen.lock.core.Focus
+import app.magen.lock.core.WebFilter
 import app.magen.lock.core.VideoDetector
 import app.magen.lock.core.VideoSignals
 import app.magen.lock.core.InstallerScreen
@@ -388,6 +390,7 @@ class GuardService : AccessibilityService() {
         updateCapture(pkg, state)
 
         scanVideo(pkg)
+        runCatching { scanWeb(pkg) }
 
         val now = SystemClock.uptimeMillis()
         if (!state && now - lastScan < 250) return
@@ -473,7 +476,50 @@ class GuardService : AccessibilityService() {
             val video = pkg != null && videoPkg == pkg && SystemClock.uptimeMillis() - videoSeenAt < VIDEO_HOLD_MS
             val step = RuleRuntime.step(this, pkg, essential, video)
             RuleRuntime.notify(this, step.warnings)
-            if (pkg != null && !essential && step.decision.blocked) enforceBlock(step.decision, pkg)
+            if (pkg != null && !essential) {
+                val d = step.decision
+                val now = ExtrasStore.now()
+                when {
+                    // Shabbat is never lifted by extra time.
+                    BlockSource.SHABBAT in d.sources -> enforceBlock(d, pkg)
+                    ExtrasStore.hasExtra(pkg) -> Unit
+                    d.blocked -> enforceBlock(d, pkg)
+                    Focus.blocks(ExtrasStore.focus, now, pkg, false) -> enforceExtra(R.string.blocked_focus, pkg)
+                    ExtrasRuntime.activeRules(this).any { it.blocks(pkg, false) } -> enforceExtra(R.string.blocked_place, pkg)
+                }
+            }
+        }
+    }
+
+    private fun enforceExtra(@StringRes reason: Int, pkg: String) {
+        performGlobalAction(GLOBAL_ACTION_HOME)
+        block(reason, pkg)
+    }
+
+    private var lastWebScan = 0L
+
+    /** Reads the address bar of a browser in front and closes the page when its address is on the block list. */
+    private fun scanWeb(pkg: String) {
+        if (!ExtrasStore.webEnabled || pkg == packageName || isEssential(pkg)) return
+        val now = SystemClock.uptimeMillis()
+        if (now - lastWebScan < 400) return
+        lastWebScan = now
+        val root = rootInActiveWindow ?: return
+        if (root.packageName?.toString() != pkg) return
+        var hit = false
+        var count = 0
+        fun walk(n: AccessibilityNodeInfo, depth: Int) {
+            if (hit || count++ > 500 || depth > 22) return
+            if (WebFilter.isUrlBarId(n.viewIdResourceName) && ExtrasStore.webBlocked(n.text?.toString())) {
+                hit = true
+                return
+            }
+            for (i in 0 until n.childCount) n.getChild(i)?.let { walk(it, depth + 1) }
+        }
+        walk(root, 0)
+        if (hit && !ExtrasStore.hasExtra(pkg)) {
+            performGlobalAction(GLOBAL_ACTION_HOME)
+            block(R.string.blocked_web, pkg)
         }
     }
 

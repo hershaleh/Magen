@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.magen.lock.Bio
 import app.magen.lock.R
+import app.magen.lock.ExtrasStore
 import app.magen.lock.Store
 import kotlinx.coroutines.delay
 
@@ -231,6 +232,9 @@ fun PinGate(
             delay(1000)
             wait = Store.lockRemaining()
         }
+    }
+    if (ExtrasStore.keyHash != null) {
+        NfcKeyEffect { id -> if (ExtrasStore.keyMatches(id)) onSuccess() }
     }
     val bioOk = remember { Bio.available(ctx) }
     val useBio = allowAlt && Store.biometric && bioOk

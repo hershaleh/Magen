@@ -417,7 +417,7 @@ fun SpecRouteScreen(route: String, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         TextButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 4.dp)) { Text("חזרה") }
         Box(Modifier.weight(1f)) {
-            when (route) { "log" -> SecurityLogScreen(); "backup" -> BackupScreen(); "rules" -> RulesScreen(onClose = onBack); else -> AppSettingsScreen() }
+            when (route) { "log" -> SecurityLogScreen(); "backup" -> BackupScreen(); "rules" -> RulesScreen(onClose = onBack); "tools" -> ToolsHub(); else -> AppSettingsScreen() }
         }
     }
 }

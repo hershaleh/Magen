@@ -103,6 +103,7 @@ object EventLog {
         severity: EventSeverity = EventSeverity.LOW,
         state: EventState = EventState.RESOLVED,
     ) {
+        runCatching { ExtrasRuntime.onEvent(type, title, severity.name) }
         synchronized(lock) {
             if (app == null) return
             val now = System.currentTimeMillis()
