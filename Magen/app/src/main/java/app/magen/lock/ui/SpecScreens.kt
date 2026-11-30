@@ -157,9 +157,7 @@ fun BlockingsHub() {
     BackHandler(enabled = selected >= 0) { selected = -1 }
     if (selected >= 0) {
         Column(Modifier.fillMaxSize()) {
-            TextButton(onClick = { selected = -1 }, modifier = Modifier.padding(start = 8.dp, top = 4.dp).testTag("blocking_back")) {
-                Text("‹  חסימות")
-            }
+            BackBar(onBack = { selected = -1 }, title = labels[selected.coerceIn(0, 2)], tag = "blocking_back", description = "חזרה לחסימות")
             Box(Modifier.weight(1f)) {
                 when (selected) {
                     0 -> AppsTab()
@@ -382,7 +380,7 @@ private fun CustomRulesScreen() {
     var keyword by rememberSaveable { mutableStateOf("") }
     SpecPage("כללים מותאמים אישית", "כללים נוספים מעבר לחסימת אפליקציות ולהגדרות המערכת.") {
         SpecCard("מילות מפתח וכותרות") {
-            OutlinedTextField(value = keyword, onValueChange = { keyword = it }, label = { Text("מילת מפתח או כותרת מסך") }, modifier = Modifier.fillMaxWidth())
+            TextBox("מילת מפתח או כותרת מסך", keyword, { keyword = it }, Modifier.fillMaxWidth())
             Button(onClick = { Store.addKeyword(keyword); keyword = "" }, enabled = keyword.isNotBlank()) { Text("הוספת כלל") }
             Store.customKeywords.forEach { item ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -390,7 +388,7 @@ private fun CustomRulesScreen() {
                     TextButton(onClick = { Store.removeKeyword(item) }) { Text("הסרה") }
                 }
             }
-            Text("כלל מותאם צריך להיות ממוקד כדי שלא לחסום מסכים שאינם קשורים.")
+            Text("כלל מותאם צריך להיות ממוקד כדי שלא לחסום מסכים שאינם קשורים.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         SpecCard("VideoStop", "זיהוי מסכי וידאו ונגנים באפליקציות ובדפדפן.") {
             VideoStopEditor()
@@ -415,7 +413,7 @@ fun NotificationsCenterScreen(onOpenSettings: () -> Unit = {}) {
 fun SpecRouteScreen(route: String, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        TextButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 4.dp)) { Text("חזרה") }
+        BackBar(onBack = onBack)
         Box(Modifier.weight(1f)) {
             when (route) { "log" -> SecurityLogScreen(); "backup" -> BackupScreen(); "rules" -> RulesScreen(onClose = onBack); "tools" -> ToolsHub(); else -> AppSettingsScreen() }
         }

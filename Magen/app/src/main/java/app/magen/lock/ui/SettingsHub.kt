@@ -284,7 +284,7 @@ private fun SettingsCategoryPage(
 private fun SettingsGroup(title: String, content: @Composable () -> Unit) {
     Column {
         Text(title, modifier = Modifier.padding(start = 4.dp, bottom = 5.dp, top = 3.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface) {
+        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) { content() }
         }
     }

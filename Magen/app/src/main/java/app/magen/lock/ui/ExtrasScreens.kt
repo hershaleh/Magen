@@ -631,3 +631,20 @@ fun MoreTimeSection(pkg: String, onGranted: () -> Unit) {
         }
     }
 }
+
+/** On the home screen: shows a running focus session or commitment mode and opens the tools page. */
+@Composable
+fun ActiveToolsBanner() {
+    rememberTicker()
+    val n = ExtrasStore.now()
+    val fs = Focus.state(ExtrasStore.focus, n)
+    val lines = ArrayList<String>()
+    if (fs.phase != FocusPhase.NONE) lines += (if (fs.phase == FocusPhase.WORK) "מיקוד פעיל" else "הפסקה") + " · " + clock(fs.phaseRemainingMs)
+    if (ExtrasStore.commitmentActive()) lines += "מצב מחויבות · " + Commitment.remainingText(ExtrasStore.commitUntil, n)
+    if (lines.isEmpty()) return
+    Surface(onClick = { Session.route = "tools" }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            lines.forEach { Text(it, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSecondaryContainer) }
+        }
+    }
+}

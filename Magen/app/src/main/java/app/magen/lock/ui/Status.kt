@@ -392,8 +392,9 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
             }
         }
 
+        ActiveToolsBanner()
         Text(stringResource(R.string.home_overview), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
             HomeStat(Modifier.weight(1f), Icons.Outlined.Apps, Store.locked.size, R.string.home_stat_apps) { onNavigate(Tabs.BLOCKINGS) }
             HomeStat(Modifier.weight(1f), Icons.Outlined.Schedule, ruleCount, R.string.home_stat_rules) { onNavigate(Tabs.TIMES) }
             HomeStat(Modifier.weight(1f), Icons.Outlined.Tune, Store.blockedSettings.size, R.string.home_stat_settings) { onNavigate(Tabs.BLOCKINGS) }
@@ -411,7 +412,7 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
 private fun HomeStat(modifier: Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector, value: Int, @StringRes label: Int, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.fillMaxHeight(),
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
     ) {
