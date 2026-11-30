@@ -108,27 +108,13 @@ private fun SpecPage(title: String, subtitle: String? = null, preview: Boolean =
             Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
-        }
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
         if (preview) Text("תצוגה מקדימה: חלק מהאפשרויות עדיין אינן מחוברות למנגנון האכיפה.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
     }
 }
 @Composable
 private fun SpecCard(title: String, description: String? = null, content: @Composable () -> Unit = {}) {
-    Card(
-        Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(0.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            if (description != null) Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            content()
-        }
-    }
+    FlatSection(title, description) { content() }
 }
 @Composable
 private fun SpecToggle(title: String, detail: String? = null, initial: Boolean = false) {
@@ -154,6 +140,7 @@ fun BlockingsHub() {
     androidx.compose.runtime.LaunchedEffect(NavReset.tick) { if (NavReset.tick != seenNav) selected = -1 }
     val labels = listOf("חסימת אפליקציות", "חסימת חלקי הגדרות", "חסימות נוספות")
     val icons = listOf(Icons.Filled.Apps, Icons.Filled.Settings, Icons.Filled.Security)
+    val summaries = listOf("בחירת האפליקציות שייחסמו, ובאיזה אופן", "חסימת מסכי מערכת כמו Wi-Fi, VPN והרשאות", "חסימה לפי טקסט, ו־VideoStop לנגני וידאו")
     BackHandler(enabled = selected >= 0) { selected = -1 }
     if (selected >= 0) {
         Column(Modifier.fillMaxSize()) {
@@ -172,27 +159,8 @@ fun BlockingsHub() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             labels.forEachIndexed { i, label ->
-                Card(
-                    modifier = Modifier.fillMaxWidth().height(84.dp).clickable { selected = i }
-                        .testTag("blocking_tab_$i"),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(0.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
-                ) {
-                    Row(
-                        Modifier.fillMaxSize().padding(horizontal = 20.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        Box(Modifier.size(46.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                            Icon(icons[i], contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
-                        }
-                        Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f))
-                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+                FlatRow(icons[i], label, summaries[i], modifier = Modifier.testTag("blocking_tab_$i")) { selected = i }
+                androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             }
         }
     }
@@ -397,16 +365,12 @@ private fun CustomRulesScreen() {
 }
 @Composable
 fun NotificationsCenterScreen(onOpenSettings: () -> Unit = {}) {
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onOpenSettings) { Text("הגדרות התראות") }
-        }
-        EventLogPanel(
+    EventLogPanel(
         title = "התראות",
-        subtitle = "מרכז ההתראות והאירועים של מגן. מצב השירות מוצג בנפרד מהעדפות החסימה.",
+        subtitle = "",
         showProtectionStatus = true,
-        )
-    }
+        onOpenSettings = onOpenSettings,
+    )
 }
 
 @Composable

@@ -674,23 +674,7 @@ private fun CompactProtectionCard(
     subtitle: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(0.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            if (subtitle != null) {
-                Text(subtitle, style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Spacer(Modifier.height(4.dp))
-            content()
-        }
-    }
+    FlatSection(title, subtitle, content = content)
 }
 
 /** Sub-screen of the Protection tab: protection level, comparison, strong-mode guide, admin/owner pointers. */
@@ -734,7 +718,7 @@ private fun ReleaseStatus(ok: Boolean, text: String, extra: String?) {
     }
 }
 
-/** One way to release or remove Magen: what it does, then a single action. */
+/** One way to release or remove Magen: a list row; tapping it starts the action (which asks for confirmation). */
 @Composable
 private fun ReleaseOption(
     icon: ImageVector,
@@ -745,26 +729,10 @@ private fun ReleaseOption(
     danger: Boolean = false,
     onClick: () -> Unit,
 ) {
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                IconTile(icon)
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            }
-            Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (warn != null) Text(warn, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-            Button(
-                onClick = onClick,
-                enabled = enabled,
-                shape = RoundedCornerShape(14.dp),
-                colors = if (danger) ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error) else ButtonDefaults.buttonColors(),
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.release_do)) }
-        }
+    Column {
+        FlatRow(icon, title, desc, null, enabled = enabled, danger = danger, onClick = onClick)
+        if (warn != null) Text(warn, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 52.dp, bottom = 8.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
     }
 }
 

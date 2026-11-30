@@ -429,12 +429,10 @@ private fun HomeAction(icon: androidx.compose.ui.graphics.vector.ImageVector, @S
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = androidx.compose.ui.graphics.Color.Transparent,
     ) {
         Row(
-            Modifier.padding(16.dp),
+            Modifier.padding(vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
