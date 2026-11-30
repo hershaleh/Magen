@@ -217,7 +217,7 @@ private fun AppPicker(title: String, initial: Set<String>, onDone: (Set<String>)
 // ---- hub ------------------------------------------------------------------------------------------------
 
 @Composable
-fun ToolsHub() {
+fun ToolsHub(onExit: () -> Unit = {}) {
     var page by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler(enabled = page != null) { page = null }
     val seen = remember { NavReset.tick }
@@ -225,7 +225,7 @@ fun ToolsHub() {
     val p = page
     if (p != null) {
         Column(Modifier.fillMaxSize()) {
-            IconButton(onClick = { page = null }, Modifier.padding(start = 8.dp)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "חזרה לכלים") }
+            BackBar(onBack = { page = null }, description = "חזרה לכלים")
             Box(Modifier.weight(1f)) {
                 when (p) {
                     "focus" -> FocusPage()
@@ -240,6 +240,9 @@ fun ToolsHub() {
         }
         return
     }
+    Column(Modifier.fillMaxSize()) {
+    BackBar(onBack = onExit)
+    Box(Modifier.weight(1f)) {
     ToolPage("כלים מתקדמים", "מיקוד, מחויבות, אתרים, מקומות, מפתח פיזי ושותף אחריות.") {
         val n = ExtrasStore.now()
         val fs = Focus.state(ExtrasStore.focus, n)
@@ -250,6 +253,8 @@ fun ToolsHub() {
         ToolRow(Icons.Outlined.Contactless, "מפתח פיזי (NFC)", "תג שמחליף את הקוד, ומחזיקים אותו אצל מישהו אחר.", if (ExtrasStore.keyHash != null) "מוגדר" else null) { page = "key" }
         ToolRow(Icons.Outlined.Favorite, "שותף אחריות", "התראות ודוחות לאדם נוסף, ובקשת עוד זמן שהוא מאשר.", if (ExtrasStore.partnerPhone.isNotBlank() || ExtrasStore.partnerSecret.isNotBlank()) "מוגדר" else null) { page = "partner" }
         ToolRow(Icons.Outlined.Favorite, "אני השותף של מישהו", "אישור בקשות עוד זמן שנשלחו אליך.", null) { page = "approve" }
+    }
+    }
     }
 }
 

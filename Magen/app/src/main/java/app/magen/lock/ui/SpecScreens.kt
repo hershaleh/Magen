@@ -413,9 +413,9 @@ fun NotificationsCenterScreen(onOpenSettings: () -> Unit = {}) {
 fun SpecRouteScreen(route: String, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        BackBar(onBack = onBack)
+        if (route != "tools") BackBar(onBack = onBack)
         Box(Modifier.weight(1f)) {
-            when (route) { "log" -> SecurityLogScreen(); "backup" -> BackupScreen(); "rules" -> RulesScreen(onClose = onBack); "tools" -> ToolsHub(); else -> AppSettingsScreen() }
+            when (route) { "log" -> SecurityLogScreen(); "backup" -> BackupScreen(); "rules" -> RulesScreen(onClose = onBack); "tools" -> ToolsHub(onExit = onBack); else -> AppSettingsScreen() }
         }
     }
 }
