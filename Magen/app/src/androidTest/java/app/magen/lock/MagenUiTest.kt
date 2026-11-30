@@ -578,5 +578,25 @@ class MagenUiTest {
         compose.await("VideoStop").assertIsDisplayed()
         Thread.sleep(1000)
         shot("design-more-blocking")
+        goToTab(R.string.nav_home)
+        compose.onAllNodesWithText("כלים מתקדמים")[0].performScrollTo().performClick()
+        compose.await("סשני מיקוד").assertIsDisplayed()
+        Thread.sleep(1000)
+        shot("tools-hub")
+        for ((row, landmark, name) in listOf(
+            Triple("סשני מיקוד", "התחל מיקוד", "focus"),
+            Triple("מצב מחויבות", "הפעל מצב מחויבות", "commit"),
+            Triple("חסימת אתרים", "סינון אתרים פעיל", "web"),
+            Triple("תנאים לפי מקום", "מקום חדש", "places"),
+            Triple("מפתח פיזי (NFC)", "קוד QR", "key"),
+            Triple("שותף אחריות", "צור קוד צימוד", "partner"),
+        )) {
+            compose.await(row).performClick()
+            compose.await(landmark)
+            Thread.sleep(1000)
+            shot("tools-$name")
+            compose.onAllNodesWithContentDescription("חזרה לכלים")[0].performClick()
+            compose.await("שותף אחריות")
+        }
     }
 }
