@@ -345,6 +345,7 @@ class MagenUiTest {
 
         goToTab(NOTIFICATIONS_NAV)
         compose.await("בדיקת אירוע חוזר").performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithContentDescription("עוד")[0].performClick()
         compose.await("סמן הכול כלא נקרא").performClick()
         assertFalse(EventLog.find(event.id)?.read ?: true)
     }
@@ -552,7 +553,7 @@ class MagenUiTest {
             "פרטיות" to "אחסון מקומי",
             "גיבוי ושחזור" to "צור גיבוי עכשיו",
             "מידע על מגן" to "עדכון האפליקציה",
-            "שחרור והסרה" to "ביצוע",
+            "שחרור והסרה" to "אישור הסרה",
         )
         for ((i, p) in pages.withIndex()) {
             compose.await(p.first).performClick()
