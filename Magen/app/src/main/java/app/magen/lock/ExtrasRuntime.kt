@@ -75,10 +75,76 @@ object ExtrasRuntime {
 
     fun currentPlaceNames(): Set<String> = inside.toSet()
 
+    // ---- time guard ----------------------------------------------------------------------------
+
+    /** Forces automatic date and time on or off. Only a Device Owner may; returns whether it was applied. */
+    fun applyTimeGuard(ctx: Context, on: Boolean): Boolean = try {
+        val dpm = ctx.getSystemService(android.app.admin.DevicePolicyManager::class.java)
+        if (!dpm.isDeviceOwnerApp(ctx.packageName)) false
+        else {
+            val admin = Policy.admin(ctx)
+            if (android.os.Build.VERSION.SDK_INT >= 30) dpm.setAutoTimeEnabled(admin, on)
+            else @Suppress("DEPRECATION") dpm.setAutoTimeRequired(admin, on)
+            true
+        }
+    } catch (_: Exception) {
+        false
+    }
+
+    // ---- event notifications -------------------------------------------------------------------
+
+    private const val EVENT_CHANNEL = "magen_events"
+
+    private fun levelOf(severityName: String) = when (severityName) { "CRITICAL" -> 1; "HIGH" -> 2; "MEDIUM" -> 3; else -> 4 }
+
+    /** Creates the event channel (a no-op when it exists), so its sound and vibration can be edited in Android. */
+    fun ensureEventChannel(ctx: Context) {
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            ctx.getSystemService(android.app.NotificationManager::class.java).createNotificationChannel(
+                android.app.NotificationChannel(EVENT_CHANNEL, "אירועי הגנה", android.app.NotificationManager.IMPORTANCE_DEFAULT),
+            )
+        }
+    }
+
+    fun openChannelSettings(ctx: Context) {
+        ensureEventChannel(ctx)
+        val i = if (android.os.Build.VERSION.SDK_INT >= 26)
+            Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+                .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, EVENT_CHANNEL)
+        else Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra("android.provider.extra.APP_PACKAGE", ctx.packageName)
+        runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
+    /** Posts a system notification for an event when the chosen level allows it. */
+    private fun notifyEvent(title: String, severityName: String) {
+        val level = ExtrasStore.notifyLevel
+        if (level == 0 || levelOf(severityName) > level) return
+        val ctx = Store.app
+        runCatching {
+            val nm = androidx.core.app.NotificationManagerCompat.from(ctx)
+            if (!nm.areNotificationsEnabled()) return
+            ensureEventChannel(ctx)
+            val open = android.app.PendingIntent.getActivity(
+                ctx, 1, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            val n = androidx.core.app.NotificationCompat.Builder(ctx, EVENT_CHANNEL)
+                .setSmallIcon(R.drawable.ic_fg)
+                .setContentTitle("מגן")
+                .setContentText(title)
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build()
+            nm.notify(2000 + (title.hashCode() and 0xff), n)
+        }
+    }
+
     // ---- partner -------------------------------------------------------------------------------
 
     /** Called for every event written to the log; sends the partner a short SMS for the serious ones. */
     fun onEvent(type: String, title: String, severityName: String) {
+        runCatching { notifyEvent(title, severityName) }
         if (!ExtrasStore.partnerAlerts || ExtrasStore.partnerPhone.isBlank()) return
         val serious = severityName == "CRITICAL" || severityName == "HIGH" || type == "blocking.master" || type == "protection.self"
         if (!serious) return

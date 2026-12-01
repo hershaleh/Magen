@@ -172,8 +172,9 @@ object Store {
         } else {
             val f = sp.getInt("fails", 0) + 1
             e.putInt("fails", f)
-            if (f >= 5) {
-                val delay = minOf(30L * (1L shl minOf(f - 5, 5)), 900L)
+            val limit = ExtrasStore.maxAttempts
+            if (f >= limit) {
+                val delay = minOf(30L * (1L shl minOf(f - limit, 5)), 900L)
                 lockDeadline = Deadline.start(delay * 1000, System.currentTimeMillis(), SystemClock.elapsedRealtime(), bootCount)
             }
         }

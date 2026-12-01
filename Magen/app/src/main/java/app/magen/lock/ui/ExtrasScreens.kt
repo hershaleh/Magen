@@ -231,6 +231,8 @@ fun ToolsHub(onExit: () -> Unit = {}) {
         ToolRow(Icons.Outlined.Contactless, "מפתח פיזי (NFC)", "תג שמחליף את הקוד, ומחזיקים אותו אצל מישהו אחר.", if (ExtrasStore.keyHash != null) "מוגדר" else null) { page = "key" }
         ToolRow(Icons.Outlined.Favorite, "שותף אחריות", "התראות ודוחות לאדם נוסף, ובקשת עוד זמן שהוא מאשר.", if (ExtrasStore.partnerPhone.isNotBlank() || ExtrasStore.partnerSecret.isNotBlank()) "מוגדר" else null) { page = "partner" }
         ToolRow(Icons.Outlined.Favorite, "אני השותף של מישהו", "אישור בקשות עוד זמן שנשלחו אליך.", null) { page = "approve" }
+        GuideLink("focus", "מדריך: מיקוד ומצב מחויבות")
+        GuideLink("advanced", "מדריך: אתרים, מקומות, מפתח ושותף")
     }
     }
     }

@@ -3,6 +3,7 @@ package app.magen.lock
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -54,6 +55,26 @@ object ExtrasStore {
     var communityModule by mutableStateOf(false)
         private set
 
+    /** Keep the device's automatic date and time forced on (needs Device Owner). */
+    var timeGuard by mutableStateOf(false)
+        private set
+
+    /** Wrong codes allowed before the keypad locks: 3, 5 (default) or 10. */
+    var maxAttempts by mutableIntStateOf(5)
+        private set
+
+    /** Accent colour index (0 = Magen default). */
+    var accent by mutableIntStateOf(0)
+        private set
+
+    /** 0 = no system notifications, 1 = critical only, 2 = important and critical, 3 = everything but minor. */
+    var notifyLevel by mutableIntStateOf(2)
+        private set
+
+    /** Hide Magen from screenshots and the recent-apps preview. */
+    var secureScreen by mutableStateOf(false)
+        private set
+
     /** Package -> trusted ms until which a partner-approved extra time lasts. */
     var extraTime by mutableStateOf<Map<String, Long>>(emptyMap())
         private set
@@ -74,6 +95,11 @@ object ExtrasStore {
         partnerSecret = sp.getString("partnerSecret", "") ?: ""
         partnerAlerts = sp.getBoolean("partnerAlerts", false)
         communityModule = sp.getBoolean("community", RuleStore.config.shabbat.enabled)
+        timeGuard = sp.getBoolean("timeGuard", false)
+        maxAttempts = sp.getInt("maxAttempts", 5).let { if (it == 3 || it == 10) it else 5 }
+        accent = sp.getInt("accent", 0).coerceIn(0, 5)
+        notifyLevel = sp.getInt("notifyLevel", 2).coerceIn(0, 3)
+        secureScreen = sp.getBoolean("secureScreen", false)
         extraTime = (sp.getStringSet("extraTime", emptySet()) ?: emptySet()).mapNotNull {
             val i = it.lastIndexOf('='); if (i < 0) null else it.substring(0, i) to (it.substring(i + 1).toLongOrNull() ?: return@mapNotNull null)
         }.toMap()
@@ -253,6 +279,36 @@ object ExtrasStore {
     }
 
     fun hasExtra(pkg: String) = (extraTime[pkg] ?: 0L) > now()
+
+    // ---- other settings --------------------------------------------------------------------------
+
+    /** Turns the time guard on or off. Returns false when it could not be applied (no Device Owner) or is locked. */
+    fun setTimeGuard(ctx: Context, on: Boolean): Boolean {
+        if (!on && commitmentActive()) return false
+        if (on && !ExtrasRuntime.applyTimeGuard(ctx, true)) return false
+        if (!on) ExtrasRuntime.applyTimeGuard(ctx, false)
+        timeGuard = on
+        sp.edit().putBoolean("timeGuard", on).apply()
+        return true
+    }
+
+    /** Fewer allowed attempts is stricter; allowing more is refused during commitment mode. */
+    fun setMaxAttempts(n: Int) {
+        val v = if (n == 3 || n == 10) n else 5
+        if (v > maxAttempts && commitmentActive()) return
+        maxAttempts = v
+        sp.edit().putInt("maxAttempts", v).apply()
+    }
+
+    fun setAccent(i: Int) { accent = i.coerceIn(0, 5); sp.edit().putInt("accent", accent).apply() }
+
+    fun setNotifyLevel(i: Int) {
+        if (i < notifyLevel && commitmentActive()) return
+        notifyLevel = i.coerceIn(0, 3)
+        sp.edit().putInt("notifyLevel", notifyLevel).apply()
+    }
+
+    fun setSecureScreen(on: Boolean) { secureScreen = on; sp.edit().putBoolean("secureScreen", on).apply() }
 
     // ---- community module ------------------------------------------------------------------------
 

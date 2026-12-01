@@ -162,6 +162,7 @@ fun BlockingsHub() {
                 FlatRow(icons[i], label, summaries[i], modifier = Modifier.testTag("blocking_tab_$i")) { selected = i }
                 androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             }
+            GuideLink("blocking", "מדריך: חסימת אפליקציות והגדרות")
         }
     }
 }
@@ -216,22 +217,22 @@ internal fun SegmentedTabs(labels: List<String>, selected: Int, onSelect: (Int) 
 @Composable
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun WholeDeviceScheduleScreen() {
-    SpecPage("לוח זמנים לכל המכשיר", "זמני חסימה שחלים על כל האפליקציות המנוהלות, בנוסף ללוח הזמנים של כל אפליקציה. אפליקציות חיוניות לא נחסמות.", preview = false) { DeviceScheduleEditor() }
+    SpecPage("לוח זמנים לכל המכשיר", "זמני חסימה שחלים על כל האפליקציות המנוהלות, בנוסף ללוח הזמנים של כל אפליקציה. אפליקציות חיוניות לא נחסמות.", preview = false) { GuideLink("schedules", "מדריך: לוחות זמנים"); DeviceScheduleEditor() }
 }
 
 @Composable
 private fun GroupsManagementScreen() {
-    SpecPage("מכסות משותפות", "קבוצת אפליקציות שחולקת מכסה יומית אחת.", preview = false) { GroupsRules() }
+    SpecPage("מכסות משותפות", "קבוצת אפליקציות שחולקת מכסה יומית אחת.", preview = false) { GuideLink("quotas", "מדריך: מכסות זמן"); GroupsRules() }
 }
 
 @Composable
 private fun QuotasScreen() {
-    SpecPage("מכסות שימוש", "בחר אפליקציה כדי להגדיר מכסה יומית. השימוש נספר רק כשהאפליקציה בחזית ומתאפס בחצות המקומית.", preview = false) { AppsRules() }
+    SpecPage("מכסות שימוש", "בחר אפליקציה כדי להגדיר מכסה יומית. השימוש נספר רק כשהאפליקציה בחזית ומתאפס בחצות המקומית.", preview = false) { GuideLink("quotas", "מדריך: מכסות זמן"); AppsRules() }
 }
 @Composable
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun SchedulesScreen() {
-    SpecPage("לוחות זמנים", "בחר אפליקציה כדי להגדיר זמני חסימה שבועיים, מעבר חצות וחריגים לפי תאריך.", preview = false) { AppsRules() }
+    SpecPage("לוחות זמנים", "בחר אפליקציה כדי להגדיר זמני חסימה שבועיים, מעבר חצות וחריגים לפי תאריך.", preview = false) { GuideLink("schedules", "מדריך: לוחות זמנים"); AppsRules() }
 }
 @Composable
 private fun ShabbatScreen() {

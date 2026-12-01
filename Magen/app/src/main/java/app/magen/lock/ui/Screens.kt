@@ -88,6 +88,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Switch
+import androidx.compose.material.icons.outlined.Info
+import app.magen.lock.ExtrasStore
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -190,6 +193,9 @@ object Session {
     /** Set when the person came back from the uninstall screen without uninstalling: show the real state once. */
     var uninstallNotice by mutableStateOf(false)
     var showGuide by mutableStateOf(false)
+
+    /** The guide to open straight away (an id from the guide hub), or null for the list. */
+    var guidePage by mutableStateOf<String?>(null)
     var skipSetup by mutableStateOf(false)
     /** A freshly created recovery code that must be shown (once) before the app continues. */
     var recoveryToShow by mutableStateOf<String?>(null)
@@ -593,13 +599,6 @@ internal fun TabColumn(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 fun ProtectionTab(onOpenHome: () -> Unit) {
-    var advanced by rememberSaveable { mutableStateOf(false) }
-    val seenNav = remember { NavReset.tick }
-    androidx.compose.runtime.LaunchedEffect(NavReset.tick) { if (NavReset.tick != seenNav) advanced = false }
-    if (advanced) {
-        AdvancedProtection(onBack = { advanced = false }, onOpenHome = onOpenHome)
-        return
-    }
     val ctx = LocalContext.current
     // Read again every time the person returns from Android settings.
     val p = rememberPerms()
@@ -640,31 +639,37 @@ fun ProtectionTab(onOpenHome: () -> Unit) {
             StatusLine(selfLine(p, running), fix)
         }
 
-        CompactProtectionCard("הגנה מפני שינוי שעה ותאריך", "זיהוי ותיעוד שינויי זמן יתחברו בשלב הלוגיקה.") {
-            Text("מניעה מלאה של שינוי שעה דורשת Device Owner. שינוי שעה קדימה מעבר לאתחול אינו ניתן לאימות מלא ללא הרשאת ניהול מתאימה.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            StatusLine(ownerLine(p), fix)
+        CompactProtectionCard("הגנה מפני שינוי שעה ותאריך", "מונעת שינוי ידני של השעה והתאריך כדי לעקוף לוחות זמנים ומכסות.") {
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("שעה ותאריך אוטומטיים בלבד", fontWeight = FontWeight.Medium)
+                    Text(
+                        if (p.owner) "השעה נלקחת מהרשת, ולא ניתן לשנות אותה ידנית."
+                        else "זמין רק במצב חזק (Device Owner). בלי מצב חזק המתג כבוי, ומגן רק מזהה ומתעדת שינויי שעה.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = p.owner && ExtrasStore.timeGuard,
+                    enabled = p.owner,
+                    onCheckedChange = { on ->
+                        if (!ExtrasStore.setTimeGuard(ctx, on)) {
+                            android.widget.Toast.makeText(ctx, if (ExtrasStore.commitmentActive()) "מצב מחויבות פעיל: אי אפשר לכבות." else "לא ניתן להחיל כרגע. בדוק את מצב ההגנה.", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    },
+                )
+            }
         }
 
-        CompactProtectionCard("ניטור והתאוששות", "בדיקת הרשאות, שירות הנגישות, ניהול המכשיר ומצב האכיפה בפועל.") {
-            OutlinedButton(
-                onClick = onOpenHome,
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text("פתיחת בדיקת ההגנה") }
-        }
-
-        CompactProtectionCard(stringResource(R.string.protection_adv_title), stringResource(R.string.protection_adv_desc)) {
+        CompactProtectionCard(stringResource(R.string.protection_adv_title), "מצב ההגנה במכשיר, ומדריך להפעלת מצב חזק.") {
             StatusLine(ownerLine(p), fix)
             StatusLine(adminLine(p), fix)
-            OutlinedButton(
-                onClick = { advanced = true },
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-            ) { Text(stringResource(R.string.protection_adv_open)) }
-            TextButton(
-                onClick = { Session.showGuide = true },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.guide_open)) }
+            Spacer(Modifier.height(8.dp))
+            LevelSelector(Store.level) { Store.setLevel(it) }
+            FlatRow(Icons.Outlined.Info, "מדריך: הפעלת מצב חזק", "צעד אחר צעד, ממחשב, בכחמש דקות.") { openGuide("strong") }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            FlatRow(Icons.Outlined.Info, "מדריך: רגיל או חזק?", "מה ההבדל ומה מתאים לכם.") { openGuide("levels") }
         }
     }
 }
@@ -676,34 +681,6 @@ private fun CompactProtectionCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     FlatSection(title, subtitle, content = content)
-}
-
-/** Sub-screen of the Protection tab: protection level, comparison, strong-mode guide, admin/owner pointers. */
-@Composable
-private fun AdvancedProtection(onBack: () -> Unit, onOpenHome: () -> Unit) {
-    BackHandler(onBack = onBack)
-    TabColumn {
-        TextButton(onClick = onBack) { Text(stringResource(R.string.go_back)) }
-        Text(stringResource(R.string.protection_adv_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-
-        SectionCard(stringResource(R.string.level_title)) {
-            LevelSelector(Store.level) { Store.setLevel(it) }
-            CompareDialogLink()
-            OutlinedButton(
-                onClick = { Session.showGuide = true },
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            ) { Text(stringResource(R.string.guide_open)) }
-        }
-
-        SectionCard(stringResource(R.string.adv_perms_title), stringResource(R.string.adv_perms_desc)) {
-            OutlinedButton(
-                onClick = onOpenHome,
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-            ) { Text(stringResource(R.string.adv_perms_open)) }
-        }
-    }
 }
 
 @Composable
@@ -912,29 +889,7 @@ fun MoreTab(onChangePin: () -> Unit, onRecovery: () -> Unit, onOpenHome: () -> U
                 stringResource(R.string.approve_desc),
                 danger = true,
             ) { confirm = true }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth().clickable {
-                // Leaving to the browser counts as a trip, and a missing browser must not crash the app.
-                try {
-                    Session.trip()
-                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://mitmachim.top/user/%D7%94%D7%A2%D7%A8%D7%A9%D7%9C%D7%94")))
-                } catch (e: Exception) {
-                    Session.cancelTrip()
-                    android.widget.Toast.makeText(ctx, ctx.getString(R.string.link_open_failed), android.widget.Toast.LENGTH_LONG).show()
-                }
-            }.padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Image(
-                painter = painterResource(R.drawable.credit_hearshal),
-                contentDescription = stringResource(R.string.credit_hearshal),
-                modifier = Modifier.size(22.dp).clip(androidx.compose.foundation.shape.CircleShape),
-            )
-            Spacer(Modifier.size(6.dp))
-            Text(stringResource(R.string.credit_hearshal), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            GuideLink("release", "מדריך: שחרור והסרה")
         }
     }
 

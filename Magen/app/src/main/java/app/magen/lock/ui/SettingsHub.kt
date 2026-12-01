@@ -21,6 +21,9 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,6 +74,9 @@ import androidx.compose.ui.unit.dp
 import app.magen.lock.Bio
 import app.magen.lock.R
 import app.magen.lock.Store
+import app.magen.lock.ExtrasStore
+import app.magen.lock.ExtrasRuntime
+import app.magen.lock.EventLog
 
 private data class SettingsCategory(
     val id: String,
@@ -305,12 +311,44 @@ private fun SettingsAction(title: String, summary: String? = null, action: () ->
 @Composable
 private fun NotificationsSettings() {
     val context = LocalContext.current
-    SettingsGroup("התראות מגן") {
+    SettingsGroup("אילו אירועים יוצגו כהתראה") {
+        Text("התראה במכשיר כשמשהו קורה בהגנה", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+            listOf("כבוי", "קריטיים בלבד", "חשובים", "הכול").forEachIndexed { i, label ->
+                androidx.compose.material3.FilterChip(selected = ExtrasStore.notifyLevel == i, onClick = { ExtrasStore.setNotifyLevel(i) }, label = { Text(label) })
+            }
+        }
+        Text(
+            when (ExtrasStore.notifyLevel) {
+                0 -> "לא תתקבל התראה. האירועים ימשיכו להישמר בלשונית ההתראות."
+                1 -> "רק כשההגנה נפגעת קשות, למשל שירות הנגישות כבה."
+                2 -> "קריטיים וחשובים, כמו ניסיון הסרה או שינוי הגדרות הגנה."
+                else -> "כל האירועים מלבד הודעות מידע."
+            },
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (ExtrasStore.commitmentActive()) Text("מצב מחויבות פעיל: אי אפשר להפחית את ההתראות.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
+    SettingsGroup("צליל, רטט וחשיבות") {
+        SettingsAction("הגדרות ערוץ אירועי הגנה", "צליל, רטט ותצוגה במסך הנעילה של התראות האירועים") { ExtrasRuntime.openChannelSettings(context) }
+        HorizontalDivider()
         SettingsAction("הרשאת התראות ב־Android", "פתיחת הגדרות ההתראות של המכשיר") {
             runCatching { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }
         }
-        HorizontalDivider()
-        SettingsInfo("צליל, רטט וחשיבות", "מגן שולחת התראות על אירועי הגנה חשובים. את הצליל, הרטט והחשיבות של ההתראות קובעים בהגדרות ההתראות של Android.")
+    }
+    SettingsGroup("יומן האירועים") {
+        Text("כמה זמן לשמור אירועים שנפתרו", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+            listOf<Pair<Int?, String>>(null to "ללא הגבלה", 30 to "30 יום", 90 to "90 יום", 365 to "שנה").forEach { (days, label) ->
+                androidx.compose.material3.FilterChip(selected = EventLog.retentionDays == days, onClick = { EventLog.setRetention(days) }, label = { Text(label) })
+            }
+        }
+        Text("אירועים פתוחים נשמרים תמיד, בלי קשר להגדרה.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        HorizontalDivider(Modifier.padding(top = 8.dp))
+        SettingsAction("סמן את כל האירועים כנקראו", null) { EventLog.markAllRead() }
+    }
+    SettingsGroup("התראות לאדם נוסף") {
+        SettingsAction("שותף אחריות", "הודעת SMS לשותף כשההגנה משתנה, ודוחות") { Session.route = "tools" }
     }
 }
 
@@ -329,6 +367,22 @@ private fun AppearanceSettings() {
                 )
             }
         }
+    }
+    Spacer(Modifier.size(10.dp))
+    SettingsGroup("צבע האפליקציה") {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ACCENTS.forEachIndexed { i, a ->
+                val chosen = ExtrasStore.accent == i
+                Box(
+                    Modifier.size(44.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(a.light)
+                        .clickable { ExtrasStore.setAccent(i) },
+                    contentAlignment = Alignment.Center,
+                ) { if (chosen) Icon(androidx.compose.material.icons.Icons.Filled.Check, a.he, tint = androidx.compose.ui.graphics.Color.White) }
+            }
+        }
+        Text(ACCENTS[ExtrasStore.accent.coerceIn(0, ACCENTS.lastIndex)].he, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     Spacer(Modifier.size(10.dp))
     SettingsGroup("שפה וכיוון") {
@@ -398,18 +452,80 @@ private fun SecuritySettings(ctx: Context, onChangePin: () -> Unit, onRecovery: 
     }
     Spacer(Modifier.size(10.dp))
     SettingsGroup("הגנה מפני ניסיונות שגויים") {
-        SettingsInfo("השהיה לאחר קוד שגוי", "לאחר 5 ניסיונות שגויים: 30 שניות; ההשהיה מתארכת בהדרגה")
+        val max = ExtrasStore.maxAttempts
+        Text("כמה קודים שגויים מותרים לפני שהמקלדת ננעלת", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(3 to "3 ניסיונות", 5 to "5 (ברירת מחדל)", 10 to "10 ניסיונות").forEach { (n, label) ->
+                androidx.compose.material3.FilterChip(
+                    selected = max == n,
+                    onClick = { ExtrasStore.setMaxAttempts(n) },
+                    label = { Text(label, maxLines = 1) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        Text(
+            "אחרי המספר שבחרת המקלדת ננעלת ל־30 שניות, וכל ניסיון שגוי נוסף מכפיל את ההשהיה עד 15 דקות. ההשהיה נמדדת בשעון שאי אפשר להזיז.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (ExtrasStore.commitmentActive()) Text("מצב מחויבות פעיל: אי אפשר להגדיל את מספר הניסיונות.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
+}
+
+@Composable
+private fun InfoRow(title: String, summary: String, body: String) {
+    var show by remember { mutableStateOf(false) }
+    SettingsAction(title, summary) { show = true }
+    if (show) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { show = false },
+            title = { Text(title) },
+            text = { Text(body) },
+            confirmButton = { TextButton(onClick = { show = false }) { Text("הבנתי") } },
+        )
     }
 }
 
 @Composable
 private fun PrivacySettings() {
-    SettingsGroup("מידע ופרטיות") {
-        SettingsInfo("אחסון מקומי", "הגדרות ונתוני מגן נשמרים במכשיר")
+    var confirmClear by remember { mutableStateOf(false) }
+    SettingsGroup("פרטיות המסך") {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("הסתרת מגן מצילומי מסך", fontWeight = FontWeight.Medium)
+                Text("מגן לא תופיע בצילומי מסך ובתצוגת האפליקציות האחרונות.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Switch(checked = ExtrasStore.secureScreen, onCheckedChange = { ExtrasStore.setSecureScreen(it) })
+        }
+    }
+    SettingsGroup("הנתונים שלך") {
+        InfoRow(
+            "איפה הנתונים נשמרים", "רק במכשיר הזה",
+            "ההגדרות, הכללים ויומן האירועים נשמרים באחסון הפרטי של מגן במכשיר. אפליקציות אחרות לא יכולות לקרוא אותם. קוד הכניסה נשמר רק כחתימה מוצפנת, ולא ניתן לשחזר ממנו את הקוד.",
+        )
         HorizontalDivider()
-        SettingsInfo("שיתוף דוחות", "לפני שיתוף דוח אירועים מוצג תוכן הדוח המלא, ורק אחרי אישורך הוא נשלח.")
+        InfoRow(
+            "מה יוצא מהמכשיר", "כמעט כלום",
+            "מגן לא שולחת נתונים לשום שרת. הרשת משמשת רק לבדיקת עדכונים והורדתם מ־GitHub, ולא נשלח אליה מידע על המכשיר או על השימוש. הודעות SMS לשותף אחריות נשלחות רק אם הפעלת זאת בעצמך.",
+        )
         HorizontalDivider()
-        SettingsInfo("מה נכלל בדוח אבחון?", "אין לכלול קוד PIN, קוד שחזור או נתוני אימות סודיים")
+        InfoRow(
+            "שיתוף דוחות", "מה רואים לפני השיתוף",
+            "לפני שיתוף דוח אירועים מוצג תוכן הדוח המלא, והוא נשלח רק אחרי אישורך. אין בדוח קוד כניסה, קוד שחזור או נתוני אימות. בדוק בכל זאת שאין בו מידע אישי שאינך רוצה לחשוף.",
+        )
+        HorizontalDivider()
+        SettingsAction("גיבוי ושחזור", "גיבוי מקומי של ההגדרות, בלי קודים סודיים") { Session.settingsTarget = "backup" }
+        HorizontalDivider()
+        SettingsAction("מחיקת יומן האירועים", "מוחק את כל ההיסטוריה המקומית של האירועים") { confirmClear = true }
+    }
+    if (confirmClear) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text("מחיקת יומן האירועים?") },
+            text = { Text("כל האירועים וההיסטוריה המקומית יימחקו. לא ניתן לבטל פעולה זו.") },
+            confirmButton = { TextButton(onClick = { EventLog.clearAll(); confirmClear = false }) { Text("מחיקה", color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("ביטול") } },
+        )
     }
 }
 
@@ -440,7 +556,7 @@ private fun AboutSettings(ctx: Context) {
             }
         }
         HorizontalDivider()
-        SettingsAction("עזרה ומדריכים", "הסברים על מצב רגיל, מצב חזק והרשאות") { Session.showGuide = true }
+        SettingsAction("מדריכים", "הסברים קצרים לפי נושא: הגנה, מכסות, זמנים, כלים ועוד") { openGuide() }
         HorizontalDivider()
         SettingsGroupSwitch()
         HorizontalDivider()

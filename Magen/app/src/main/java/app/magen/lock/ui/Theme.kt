@@ -61,7 +61,21 @@ private val MagenTypography = Typography(
     labelSmall = TextStyle(fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
 )
 
-val HeroBrush = Brush.linearGradient(listOf(Color(0xFF4F46E5), Color(0xFF7C3AED), Color(0xFF0EA5A4)))
+val HeroBrush: Brush
+    get() = if (app.magen.lock.ExtrasStore.accent == 0) Brush.linearGradient(listOf(Color(0xFF4F46E5), Color(0xFF7C3AED), Color(0xFF0EA5A4)))
+    else ACCENTS[app.magen.lock.ExtrasStore.accent.coerceIn(0, ACCENTS.lastIndex)].let { Brush.linearGradient(listOf(it.light, it.dark.copy(alpha = 0.85f), it.light)) }
+
+/** Accent colours: name (Hebrew), name (English), light primary, light container, dark primary, dark container. */
+class Accent(val he: String, val en: String, val light: Color, val lightContainer: Color, val dark: Color, val darkContainer: Color)
+
+val ACCENTS = listOf(
+    Accent("סגול־אינדיגו", "Indigo", Color(0xFF4F46E5), Color(0xFFE0E7FF), Color(0xFF8B93FF), Color(0xFF2B2E63)),
+    Accent("ירוק־טורקיז", "Teal", Color(0xFF0F766E), Color(0xFFCCFBF1), Color(0xFF2DD4BF), Color(0xFF134E4A)),
+    Accent("כחול", "Blue", Color(0xFF1D4ED8), Color(0xFFDBEAFE), Color(0xFF7FA8FF), Color(0xFF1E3A8A)),
+    Accent("ירוק", "Green", Color(0xFF15803D), Color(0xFFDCFCE7), Color(0xFF4ADE80), Color(0xFF14532D)),
+    Accent("כתום", "Orange", Color(0xFFC2410C), Color(0xFFFFEDD5), Color(0xFFFB923C), Color(0xFF7C2D12)),
+    Accent("ורוד", "Rose", Color(0xFFBE185D), Color(0xFFFCE7F3), Color(0xFFF472B6), Color(0xFF831843)),
+)
 
 @Composable
 fun MagenTheme(content: @Composable () -> Unit) {
@@ -71,7 +85,10 @@ fun MagenTheme(content: @Composable () -> Unit) {
         else -> isSystemInDarkTheme()
     }
     MaterialTheme(
-        colorScheme = if (darkTheme) Dark else Light,
+        colorScheme = ACCENTS[app.magen.lock.ExtrasStore.accent.coerceIn(0, ACCENTS.lastIndex)].let { a ->
+            if (darkTheme) Dark.copy(primary = a.dark, primaryContainer = a.darkContainer, tertiary = a.dark)
+            else Light.copy(primary = a.light, primaryContainer = a.lightContainer, onPrimaryContainer = a.light.copy(alpha = 1f).let { Color(0xFF14172B) }, tertiary = a.light)
+        },
         typography = MagenTypography,
         shapes = Shapes(
             small = RoundedCornerShape(12.dp),
