@@ -308,6 +308,7 @@ private fun SettingsAction(title: String, summary: String? = null, action: () ->
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun NotificationsSettings() {
     val context = LocalContext.current
