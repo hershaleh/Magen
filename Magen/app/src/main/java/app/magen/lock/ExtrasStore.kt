@@ -293,6 +293,7 @@ object ExtrasStore {
     }
 
     /** Fewer allowed attempts is stricter; allowing more is refused during commitment mode. */
+    @JvmName("applyMaxAttempts")
     fun setMaxAttempts(n: Int) {
         val v = if (n == 3 || n == 10) n else 5
         if (v > maxAttempts && commitmentActive()) return
@@ -300,14 +301,17 @@ object ExtrasStore {
         sp.edit().putInt("maxAttempts", v).apply()
     }
 
+    @JvmName("applyAccent")
     fun setAccent(i: Int) { accent = i.coerceIn(0, 5); sp.edit().putInt("accent", accent).apply() }
 
+    @JvmName("applyNotifyLevel")
     fun setNotifyLevel(i: Int) {
         if (i < notifyLevel && commitmentActive()) return
         notifyLevel = i.coerceIn(0, 3)
         sp.edit().putInt("notifyLevel", notifyLevel).apply()
     }
 
+    @JvmName("applySecureScreen")
     fun setSecureScreen(on: Boolean) { secureScreen = on; sp.edit().putBoolean("secureScreen", on).apply() }
 
     // ---- community module ------------------------------------------------------------------------
