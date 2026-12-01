@@ -136,7 +136,10 @@ object ExtrasRuntime {
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build()
-            nm.notify(2000 + (title.hashCode() and 0xff), n)
+            try {
+                nm.notify(2000 + (title.hashCode() and 0xff), n)
+            } catch (_: SecurityException) {
+            }
         }
     }
 
