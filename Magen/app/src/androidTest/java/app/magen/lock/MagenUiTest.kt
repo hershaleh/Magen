@@ -608,15 +608,6 @@ class MagenUiTest {
         compose.await("סשני מיקוד").assertIsDisplayed()
         Thread.sleep(1000)
         shot("tools-hub")
-        compose.runOnIdle { app.magen.lock.ui.openGuide() }
-        compose.await("הסברים קצרים לפי נושא. לוחצים על נושא כדי לקרוא.")
-        Thread.sleep(800)
-        shot("guides-hub")
-        compose.await("מכסות זמן").performClick()
-        compose.await("מה זו מכסה?")
-        Thread.sleep(800)
-        shot("guides-page")
-        compose.runOnIdle { app.magen.lock.ui.Session.showGuide = false }
         for ((row, landmark, name) in listOf(
             Triple("סשני מיקוד", "התחל מיקוד", "focus"),
             Triple("מצב מחויבות", "הפעל מצב מחויבות", "commit"),
@@ -632,5 +623,14 @@ class MagenUiTest {
             compose.onAllNodesWithContentDescription("חזרה לכלים")[0].performClick()
             compose.await("שותף אחריות")
         }
+        compose.runOnIdle { app.magen.lock.ui.openGuide() }
+        compose.await("הסברים קצרים לפי נושא. לוחצים על נושא כדי לקרוא.")
+        Thread.sleep(800)
+        shot("guides-hub")
+        compose.await("מכסות זמן").performClick()
+        compose.await("מה זו מכסה?")
+        Thread.sleep(800)
+        shot("guides-page")
+        compose.runOnIdle { app.magen.lock.ui.Session.showGuide = false }
     }
 }
