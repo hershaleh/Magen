@@ -21,6 +21,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -140,7 +144,7 @@ fun CheckupHeader(onFix: (Fix) -> Unit) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         CookieShape(color = if (good) scheme.tertiaryContainer else scheme.errorContainer, size = 112.dp, spinning = false) {
             Icon(
-                if (good) androidx.compose.material.icons.Icons.Filled.CheckCircle else androidx.compose.material.icons.Icons.Filled.Warning,
+                if (good) Icons.Filled.CheckCircle else Icons.Filled.Warning,
                 contentDescription = null,
                 tint = if (good) scheme.tertiary else scheme.error,
                 modifier = Modifier.size(48.dp),
