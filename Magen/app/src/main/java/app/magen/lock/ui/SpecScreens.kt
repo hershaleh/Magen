@@ -158,8 +158,10 @@ fun BlockingsHub() {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            labels.forEachIndexed { i, label ->
-                FlatRow(icons[i], label, summaries[i], modifier = Modifier.testTag("blocking_tab_$i")) { selected = i }
+            FlatSection(null) {
+                labels.forEachIndexed { i, label ->
+                    FlatRow(icons[i], label, summaries[i], modifier = Modifier.testTag("blocking_tab_$i")) { selected = i }
+                }
             }
             GuideLink("blocking", "מדריך: חסימת אפליקציות והגדרות")
         }

@@ -223,13 +223,15 @@ fun ToolsHub(onExit: () -> Unit = {}) {
     ToolPage("כלים מתקדמים", "מיקוד, מחויבות, אתרים, מקומות, מפתח פיזי ושותף אחריות.") {
         val n = ExtrasStore.now()
         val fs = Focus.state(ExtrasStore.focus, n)
-        ToolRow(Icons.Outlined.Timer, "סשני מיקוד", "פומודורו: חוסם הכול חוץ מהרשימה המותרת.", if (fs.phase != FocusPhase.NONE) "פעיל · ${clock(fs.totalRemainingMs)}" else null) { page = "focus" }
-        ToolRow(Icons.Outlined.Lock, "מצב מחויבות", "נעילת שינויי ההגדרות עד זמן שנקבע, בלי ביטול.", if (ExtrasStore.commitmentActive()) "פעיל · ${Commitment.remainingText(ExtrasStore.commitUntil, n)}" else null) { page = "commit" }
-        ToolRow(Icons.Outlined.Language, "חסימת אתרים", "סינון כתובות בדפדפן, וסינון DNS לחיפוש בטוח.", if (ExtrasStore.webEnabled) "פעיל" else null) { page = "web" }
-        ToolRow(Icons.Outlined.Place, "תנאים לפי מקום", "כללי חסימה שחלים רק כשאתה במקום מסוים.", if (ExtrasStore.placeRules.isNotEmpty()) "${ExtrasStore.placeRules.size} כללים" else null) { page = "places" }
-        ToolRow(Icons.Outlined.Contactless, "מפתח פיזי (NFC)", "תג שמחליף את הקוד, ומחזיקים אותו אצל מישהו אחר.", if (ExtrasStore.keyHash != null) "מוגדר" else null) { page = "key" }
-        ToolRow(Icons.Outlined.Favorite, "שותף אחריות", "התראות ודוחות לאדם נוסף, ובקשת עוד זמן שהוא מאשר.", if (ExtrasStore.partnerPhone.isNotBlank() || ExtrasStore.partnerSecret.isNotBlank()) "מוגדר" else null) { page = "partner" }
-        ToolRow(Icons.Outlined.Favorite, "אני השותף של מישהו", "אישור בקשות עוד זמן שנשלחו אליך.", null) { page = "approve" }
+        FlatSection(null) {
+            ToolRow(Icons.Outlined.Timer, "סשני מיקוד", "פומודורו: חוסם הכול חוץ מהרשימה המותרת.", if (fs.phase != FocusPhase.NONE) "פעיל · ${clock(fs.totalRemainingMs)}" else null) { page = "focus" }
+            ToolRow(Icons.Outlined.Lock, "מצב מחויבות", "נעילת שינויי ההגדרות עד זמן שנקבע, בלי ביטול.", if (ExtrasStore.commitmentActive()) "פעיל · ${Commitment.remainingText(ExtrasStore.commitUntil, n)}" else null) { page = "commit" }
+            ToolRow(Icons.Outlined.Language, "חסימת אתרים", "סינון כתובות בדפדפן, וסינון DNS לחיפוש בטוח.", if (ExtrasStore.webEnabled) "פעיל" else null) { page = "web" }
+            ToolRow(Icons.Outlined.Place, "תנאים לפי מקום", "כללי חסימה שחלים רק כשאתה במקום מסוים.", if (ExtrasStore.placeRules.isNotEmpty()) "${ExtrasStore.placeRules.size} כללים" else null) { page = "places" }
+            ToolRow(Icons.Outlined.Contactless, "מפתח פיזי (NFC)", "תג שמחליף את הקוד, ומחזיקים אותו אצל מישהו אחר.", if (ExtrasStore.keyHash != null) "מוגדר" else null) { page = "key" }
+            ToolRow(Icons.Outlined.Favorite, "שותף אחריות", "התראות ודוחות לאדם נוסף, ובקשת עוד זמן שהוא מאשר.", if (ExtrasStore.partnerPhone.isNotBlank() || ExtrasStore.partnerSecret.isNotBlank()) "מוגדר" else null) { page = "partner" }
+            ToolRow(Icons.Outlined.Favorite, "אני השותף של מישהו", "אישור בקשות עוד זמן שנשלחו אליך.", null) { page = "approve" }
+        }
         GuideLink("focus", "מדריך: מיקוד ומצב מחויבות")
         GuideLink("advanced", "מדריך: אתרים, מקומות, מפתח ושותף")
     }

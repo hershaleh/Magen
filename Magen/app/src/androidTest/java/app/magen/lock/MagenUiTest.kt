@@ -508,7 +508,7 @@ class MagenUiTest {
     fun protectionAreaHasTimeGuardSwitchAndGuideLinks() {
         openMainScreenDirectly()
         goToTab(R.string.nav_protection)
-        compose.await("הגנה מפני שינוי שעה ותאריך").assertIsDisplayed()
+        compose.await("הגנה מפני שינוי שעה ותאריך").performScrollTo().assertIsDisplayed()
         compose.onAllNodesWithText("מדריך: הפעלת מצב חזק")[0].performScrollTo().assertIsDisplayed()
     }
 
