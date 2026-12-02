@@ -422,6 +422,7 @@ fun MainScaffold() {
             Triple(notificationsTab, notificationLabel, Icons.Outlined.Notifications),
             Triple(Tabs.SETTINGS, context.getString(R.string.nav_settings), Icons.Outlined.Tune),
         )
+        val primaryTabs = setOf(Tabs.HOME, Tabs.BLOCKINGS, Tabs.PROTECTION, notificationsTab)
         BackHandler(enabled = drawerState.isOpen) {
             closeDrawer()
         }
@@ -482,9 +483,17 @@ fun MainScaffold() {
                                 }
                             }
                         }
+                        if (navigationMode != 0) {
+                            Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Spacer(Modifier.weight(1f))
+                                IconButton(onClick = { go(Tabs.SETTINGS) }) {
+                                    Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.nav_settings))
+                                }
+                            }
+                        }
                         if (navigationMode == 2) {
                             NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
-                                navItems.forEach { (target, label, icon) ->
+                                navItems.filter { it.first in primaryTabs }.forEach { (target, label, icon) ->
                                     NavigationBarItem(
                                         selected = tab == target,
                                         onClick = { go(target) },
@@ -499,7 +508,7 @@ fun MainScaffold() {
                 bottomBar = {
                     if (navigationMode == 1) {
                         NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
-                            navItems.forEach { (target, label, icon) ->
+                            navItems.filter { it.first in primaryTabs }.forEach { (target, label, icon) ->
                                 NavigationBarItem(
                                     selected = tab == target,
                                     onClick = { go(target) },

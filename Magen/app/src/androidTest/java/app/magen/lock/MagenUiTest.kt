@@ -189,7 +189,19 @@ class MagenUiTest {
     }
 
     private fun goToTab(@StringRes target: Int) {
-        compose.onAllNodes(hasClickAction() and hasText(navLabel(target)))[0].performClick()
+        val label = navLabel(target)
+        val inBar = compose.onAllNodes(hasClickAction() and hasText(label)).fetchSemanticsNodes().isNotEmpty()
+        if (inBar) {
+            compose.onAllNodes(hasClickAction() and hasText(label))[0].performClick()
+        } else {
+            // Times and Settings are not in the four-item bar; they open from a tile and the gear.
+            val tab = when (target) {
+                R.string.nav_times -> app.magen.lock.ui.Tabs.TIMES
+                else -> app.magen.lock.ui.Tabs.SETTINGS
+            }
+            compose.runOnIdle { app.magen.lock.ui.Session.goTab = tab }
+        }
+        compose.waitForIdle()
     }
 
     /** All six first-class navigation destinations. */

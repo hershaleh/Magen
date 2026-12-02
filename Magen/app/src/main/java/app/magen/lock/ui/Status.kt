@@ -8,6 +8,8 @@ import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -319,38 +321,46 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
         }
         return
     }
+    val scheme = MaterialTheme.colorScheme
     MagenScreen {
-        PageTitle("מגן")
-        // This switch controls user-configured blocking rules. Magen's self-protection remains independent.
-        Surface(
-            onClick = { if (Store.blockingEnabled) pending = 1 else Store.updateBlockingEnabled(true) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(32.dp),
-            color = if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        // One big status, nothing else competing with it. Tapping it turns blocking off or on.
+        // This switch controls user-configured blocking rules; Magen's self-protection stays independent.
+        Column(
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(36.dp))
+                .clickable { if (Store.blockingEnabled) pending = 1 else Store.updateBlockingEnabled(true) }
+                .padding(top = 20.dp, bottom = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            CookieShape(
+                color = if (on) scheme.primaryContainer else scheme.surfaceContainerHigh,
+                size = 188.dp,
+                spinning = on,
+            ) {
                 Icon(
                     Icons.Outlined.Shield,
                     contentDescription = null,
-                    tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.size(44.dp),
+                    tint = if (on) scheme.primary else scheme.outline,
+                    modifier = Modifier.size(84.dp),
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        stringResource(if (on) R.string.home_on else R.string.home_off),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        if (!on && Store.pausedUntil > 0L) stringResource(
-                            R.string.home_paused_until,
-                            android.text.format.DateFormat.getTimeFormat(ctx).format(java.util.Date(Store.pausedUntil)),
-                        ) else stringResource(if (on) R.string.home_on_hint else R.string.home_off_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (on) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
+            Text(
+                stringResource(if (on) R.string.home_on else R.string.home_off),
+                style = MaterialTheme.typography.headlineSmall,
+                color = scheme.onSurface,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            Text(
+                if (!on && Store.pausedUntil > 0L) stringResource(
+                    R.string.home_paused_until,
+                    android.text.format.DateFormat.getTimeFormat(ctx).format(java.util.Date(Store.pausedUntil)),
+                ) else stringResource(if (on) R.string.home_on_hint else R.string.home_off_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = scheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
         }
 
         if (on) {
@@ -363,19 +373,19 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
             Surface(
                 onClick = { onNavigate(Tabs.PROTECTION) },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.errorContainer,
+                shape = RoundedCornerShape(28.dp),
+                color = scheme.errorContainer,
             ) {
                 Row(
-                    Modifier.fillMaxWidth().padding(16.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Icon(Icons.Outlined.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Outlined.Warning, contentDescription = null, tint = scheme.error)
                     Text(
                         stringResource(R.string.home_problems, problems.size),
                         modifier = Modifier.weight(1f),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        color = scheme.onErrorContainer,
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -383,18 +393,21 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
         }
 
         ActiveToolsBanner()
-        Text(stringResource(R.string.home_overview), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HomeStat(Modifier.weight(1f), Icons.Outlined.Apps, Store.locked.size, R.string.home_stat_apps) { onNavigate(Tabs.BLOCKINGS) }
-            HomeStat(Modifier.weight(1f), Icons.Outlined.Schedule, ruleCount, R.string.home_stat_rules) { onNavigate(Tabs.TIMES) }
-            HomeStat(Modifier.weight(1f), Icons.Outlined.Tune, Store.blockedSettings.size, R.string.home_stat_settings) { onNavigate(Tabs.BLOCKINGS) }
-        }
 
-        FlatSection(stringResource(R.string.home_quick)) {
-            HomeAction(Icons.Outlined.Shield, R.string.home_action_protection) { onNavigate(Tabs.PROTECTION) }
-            HomeAction(Icons.Outlined.Schedule, R.string.home_action_times) { onNavigate(Tabs.TIMES) }
-            HomeAction(Icons.Outlined.Apps, R.string.home_action_apps) { onNavigate(Tabs.BLOCKINGS) }
-            HomeAction(Icons.Outlined.Tune, R.string.home_action_tools) { Session.route = "tools" }
+        Text(stringResource(R.string.home_quick), style = MaterialTheme.typography.titleMedium, color = scheme.onSurface, modifier = Modifier.padding(top = 8.dp))
+        TileGrid {
+            tile { m ->
+                ActionTile(Icons.Outlined.Apps, stringResource(R.string.home_action_apps), "${Store.locked.size} ${stringResource(R.string.home_stat_apps)}", m) { onNavigate(Tabs.BLOCKINGS) }
+            }
+            tile { m ->
+                ActionTile(Icons.Outlined.Schedule, stringResource(R.string.home_action_times), "$ruleCount ${stringResource(R.string.home_stat_rules)}", m) { onNavigate(Tabs.TIMES) }
+            }
+            tile { m ->
+                ActionTile(Icons.Outlined.Shield, stringResource(R.string.home_action_protection), null, m) { onNavigate(Tabs.PROTECTION) }
+            }
+            tile { m ->
+                ActionTile(Icons.Outlined.Tune, stringResource(R.string.home_action_tools), null, m) { Session.route = "tools" }
+            }
         }
     }
 }

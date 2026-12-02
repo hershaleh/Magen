@@ -14,6 +14,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Security
@@ -157,9 +158,19 @@ fun BlockingsHub() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             PageTitle("חסימות")
-            FlatSection(null) {
+            val counts = listOf(
+                "${app.magen.lock.Store.locked.size}",
+                "${app.magen.lock.Store.blockedSettings.size}",
+                "${app.magen.lock.Store.customKeywords.size}",
+            )
+            TileGrid {
                 labels.forEachIndexed { i, label ->
-                    FlatRow(icons[i], label, summaries[i], modifier = Modifier.testTag("blocking_tab_$i")) { selected = i }
+                    tile { m ->
+                        ActionTile(icons[i], label, counts[i], m.testTag("blocking_tab_$i"), active = counts[i] != "0") { selected = i }
+                    }
+                }
+                tile { m ->
+                    ActionTile(Icons.Filled.Schedule, "זמנים ומכסות", null, m) { Session.goTab = Tabs.TIMES }
                 }
             }
             GuideLink("blocking", "מדריך: חסימת אפליקציות והגדרות")
