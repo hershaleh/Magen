@@ -1,10 +1,21 @@
 package app.magen.lock.ui
 
-import androidx.compose.material.icons.outlined.Schedule as OutlinedScheduleIcon
-import androidx.compose.material.icons.outlined.Shield as OutlinedShieldIcon
-import androidx.compose.material.icons.outlined.Apps as OutlinedAppsIcon
-import androidx.compose.material.icons.outlined.Home as OutlinedHomeIcon
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.AdminPanelSettings
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Home
 import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.content.Intent
@@ -73,9 +84,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.outlined.Info
+import app.magen.lock.ExtrasStore
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -86,11 +99,9 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -137,7 +148,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Process-wide "master code entered" flag, so it survives rotation and language changes. */
+/** Bumped whenever a main navigation item is tapped, so a section returns to its first page. */
+object NavReset {
+    var tick by mutableIntStateOf(0)
+}
+
 object Session {
+    /** Set to a Settings category id to open that category the next time Settings is shown. */
+    var settingsTarget by mutableStateOf<String?>(null)
+
+    /** Set to a route name (for example "tools") to open that page over the tabs. */
+    var route by mutableStateOf<String?>(null)
+
     var authed by mutableStateOf(false)
     var leftAt = 0L
 
@@ -169,6 +191,9 @@ object Session {
     /** Set when the person came back from the uninstall screen without uninstalling: show the real state once. */
     var uninstallNotice by mutableStateOf(false)
     var showGuide by mutableStateOf(false)
+
+    /** The guide to open straight away (an id from the guide hub), or null for the list. */
+    var guidePage by mutableStateOf<String?>(null)
     var skipSetup by mutableStateOf(false)
     /** A freshly created recovery code that must be shown (once) before the app continues. */
     var recoveryToShow by mutableStateOf<String?>(null)
@@ -349,7 +374,20 @@ fun MainScaffold() {
         }
     }
     val notificationsTab = 5
+    val go: (Int) -> Unit = { target ->
+        tab = target
+        specRoute = null
+        legacyMore = false
+        NavReset.tick++
+    }
     LaunchedEffect(Unit) { SpecUiPreferences.load(context) }
+    LaunchedEffect(Session.route) {
+        Session.route?.let {
+            specRoute = it
+            legacyMore = false
+            Session.route = null
+        }
+    }
     LaunchedEffect(Session.goTab) {
         Session.goTab?.let {
             tab = it
@@ -377,21 +415,24 @@ fun MainScaffold() {
     } else {
         val notificationLabel = context.getString(R.string.nav_notifications)
         val navItems = listOf(
-            Triple(Tabs.HOME, context.getString(R.string.nav_home), Icons.Filled.Home),
-            Triple(Tabs.BLOCKINGS, context.getString(R.string.nav_blockings), Icons.Filled.Apps),
-            Triple(Tabs.TIMES, context.getString(R.string.nav_times), Icons.Filled.Schedule),
-            Triple(Tabs.PROTECTION, context.getString(R.string.nav_protection), Icons.Filled.Shield),
-            Triple(notificationsTab, notificationLabel, Icons.Filled.Notifications),
-            Triple(Tabs.SETTINGS, context.getString(R.string.nav_settings), Icons.Filled.Tune),
+            Triple(Tabs.HOME, context.getString(R.string.nav_home), Icons.Outlined.Home),
+            Triple(Tabs.BLOCKINGS, context.getString(R.string.nav_blockings), Icons.Outlined.Apps),
+            Triple(Tabs.TIMES, context.getString(R.string.nav_times), Icons.Outlined.Schedule),
+            Triple(Tabs.PROTECTION, context.getString(R.string.nav_protection), Icons.Outlined.Shield),
+            Triple(notificationsTab, notificationLabel, Icons.Outlined.Notifications),
+            Triple(Tabs.SETTINGS, context.getString(R.string.nav_settings), Icons.Outlined.Tune),
         )
         BackHandler(enabled = drawerState.isOpen) {
             closeDrawer()
         }
+        CompositionLocalProvider(
+            LocalLayoutDirection provides (if (Lang.isEnglish(context)) LayoutDirection.Ltr else LayoutDirection.Rtl),
+        ) {
         ModalNavigationDrawer(
             drawerState = drawerState,
-            gesturesEnabled = true,
+            gesturesEnabled = navigationMode == 0,
             drawerContent = {
-                ModalDrawerSheet(modifier = Modifier.fillMaxWidth(0.86f)) {
+                if (navigationMode == 0) ModalDrawerSheet(modifier = Modifier.width(264.dp)) {
                     Column(
                         Modifier.fillMaxSize().padding(vertical = 14.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -410,7 +451,7 @@ fun MainScaffold() {
                                 icon = { Icon(icon, contentDescription = null) },
                                 selected = tab == target,
                                 onClick = {
-                                    tab = target
+                                    go(target)
                                     closeDrawer()
                                 },
                                 modifier = Modifier.padding(horizontal = 10.dp),
@@ -423,7 +464,7 @@ fun MainScaffold() {
                             label = { Text(settingsItem.second) },
                             icon = { Icon(settingsItem.third, contentDescription = null) },
                             selected = tab == Tabs.SETTINGS,
-                            onClick = { tab = Tabs.SETTINGS; closeDrawer() },
+                            onClick = { go(Tabs.SETTINGS); closeDrawer() },
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                         )
                     }
@@ -434,44 +475,19 @@ fun MainScaffold() {
                 containerColor = MaterialTheme.colorScheme.background,
                 topBar = {
                     Column(Modifier.fillMaxWidth().statusBarsPadding()) {
-                        Surface(color = MaterialTheme.colorScheme.surface) {
-                            Row(
-                                Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                if (Lang.isEnglish(context)) {
-                                    IconButton(onClick = openDrawer) {
-                                        Icon(Icons.Filled.Menu, contentDescription = "Open menu")
-                                    }
-                                    ShieldBadge(32.dp)
-                                    Text(
-                                        stringResource(R.string.app_name),
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                } else {
-                                    Text(
-                                        stringResource(R.string.app_name),
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.weight(1f),
-                                        textAlign = TextAlign.End,
-                                    )
-                                    ShieldBadge(32.dp)
-                                    IconButton(onClick = openDrawer) {
-                                        Icon(Icons.Filled.Menu, contentDescription = "פתיחת תפריט")
-                                    }
+                        if (navigationMode == 0) {
+                            Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = openDrawer) {
+                                    Icon(Icons.Outlined.Menu, contentDescription = stringResource(R.string.open_menu))
                                 }
                             }
                         }
                         if (navigationMode == 2) {
-                            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
                                 navItems.forEach { (target, label, icon) ->
                                     NavigationBarItem(
                                         selected = tab == target,
-                                        onClick = { tab = target },
+                                        onClick = { go(target) },
                                         icon = { Icon(icon, contentDescription = null) },
                                         label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                     )
@@ -482,11 +498,11 @@ fun MainScaffold() {
                 },
                 bottomBar = {
                     if (navigationMode == 1) {
-                        NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
                             navItems.forEach { (target, label, icon) ->
                                 NavigationBarItem(
                                     selected = tab == target,
-                                    onClick = { tab = target },
+                                    onClick = { go(target) },
                                     icon = { Icon(icon, contentDescription = null) },
                                     label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 )
@@ -512,19 +528,19 @@ fun MainScaffold() {
                             Tabs.BLOCKINGS -> BlockingsHub()
                             Tabs.TIMES -> TimesHub()
                             Tabs.PROTECTION -> ProtectionTab(onOpenHome = { tab = Tabs.HOME })
-                            notificationsTab -> NotificationsCenterScreen()
+                            notificationsTab -> NotificationsCenterScreen(onOpenSettings = { Session.settingsTarget = "notifications"; specRoute = null; tab = Tabs.SETTINGS })
                             else -> SettingsHub(
                                 onChangePin = { changingPin = true },
                                 onRecovery = { recoveryMode = true },
                                 onOpenHome = { tab = Tabs.HOME },
                                 onOpenProtection = { tab = Tabs.PROTECTION },
                                 onNavigate = { specRoute = it },
-                                onOpenLegacy = { legacyMore = true },
                             )
                         }
                     }
                 }
             }
+        }
         }
     }
 }
@@ -568,11 +584,6 @@ internal fun TabColumn(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 fun ProtectionTab(onOpenHome: () -> Unit) {
-    var advanced by rememberSaveable { mutableStateOf(false) }
-    if (advanced) {
-        AdvancedProtection(onBack = { advanced = false }, onOpenHome = onOpenHome)
-        return
-    }
     val ctx = LocalContext.current
     // Read again every time the person returns from Android settings.
     val p = rememberPerms()
@@ -580,7 +591,7 @@ fun ProtectionTab(onOpenHome: () -> Unit) {
     val fix: (Fix) -> Unit = { openFix(ctx, it) {} }
 
     TabColumn {
-        Text(stringResource(R.string.protection_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.protection_title), style = MaterialTheme.typography.headlineSmall)
 
         CompactProtectionCard(stringResource(R.string.grp_play), stringResource(R.string.grp_play_desc)) {
             SwitchRow(
@@ -613,31 +624,37 @@ fun ProtectionTab(onOpenHome: () -> Unit) {
             StatusLine(selfLine(p, running), fix)
         }
 
-        CompactProtectionCard("הגנה מפני שינוי שעה ותאריך", "זיהוי ותיעוד שינויי זמן יתחברו בשלב הלוגיקה.") {
-            Text("מניעה מלאה של שינוי שעה דורשת Device Owner. שינוי שעה קדימה מעבר לאתחול אינו ניתן לאימות מלא ללא הרשאת ניהול מתאימה.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            StatusLine(ownerLine(p), fix)
+        CompactProtectionCard("הגנה מפני שינוי שעה ותאריך", "מונעת שינוי ידני של השעה והתאריך כדי לעקוף לוחות זמנים ומכסות.") {
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("שעה ותאריך אוטומטיים בלבד", fontWeight = FontWeight.Medium)
+                    Text(
+                        if (p.owner) "השעה נלקחת מהרשת, ולא ניתן לשנות אותה ידנית."
+                        else "זמין רק במצב חזק (Device Owner). בלי מצב חזק המתג כבוי, ומגן רק מזהה ומתעדת שינויי שעה.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = p.owner && ExtrasStore.timeGuard,
+                    enabled = p.owner,
+                    onCheckedChange = { on ->
+                        if (!ExtrasStore.setTimeGuard(ctx, on)) {
+                            android.widget.Toast.makeText(ctx, if (ExtrasStore.commitmentActive()) "מצב מחויבות פעיל: אי אפשר לכבות." else "לא ניתן להחיל כרגע. בדוק את מצב ההגנה.", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    },
+                )
+            }
         }
 
-        CompactProtectionCard("ניטור והתאוששות", "בדיקת הרשאות, שירות הנגישות, ניהול המכשיר ומצב האכיפה בפועל.") {
-            OutlinedButton(
-                onClick = onOpenHome,
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text("פתיחת בדיקת ההגנה") }
-        }
-
-        CompactProtectionCard(stringResource(R.string.protection_adv_title), stringResource(R.string.protection_adv_desc)) {
+        CompactProtectionCard(stringResource(R.string.protection_adv_title), "מצב ההגנה במכשיר, ומדריך להפעלת מצב חזק.") {
             StatusLine(ownerLine(p), fix)
             StatusLine(adminLine(p), fix)
-            OutlinedButton(
-                onClick = { advanced = true },
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-            ) { Text(stringResource(R.string.protection_adv_open)) }
-            TextButton(
-                onClick = { Session.showGuide = true },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.guide_open)) }
+            Spacer(Modifier.height(8.dp))
+            LevelSelector(Store.level) { Store.setLevel(it) }
+            FlatRow(Icons.Outlined.Info, "מדריך: הפעלת מצב חזק", "צעד אחר צעד, ממחשב, בכחמש דקות.") { openGuide("strong") }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            FlatRow(Icons.Outlined.Info, "מדריך: רגיל או חזק?", "מה ההבדל ומה מתאים לכם.") { openGuide("levels") }
         }
     }
 }
@@ -648,48 +665,36 @@ private fun CompactProtectionCard(
     subtitle: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth(),
+    FlatSection(title, subtitle, content = content)
+}
+
+@Composable
+private fun ReleaseStatus(ok: Boolean, text: String, extra: String?) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = if (ok) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
     ) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            if (subtitle != null) {
-                Text(subtitle, style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Spacer(Modifier.height(4.dp))
-            content()
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(text, style = MaterialTheme.typography.bodyMedium)
+            if (extra != null) Text(extra, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
     }
 }
 
-/** Sub-screen of the Protection tab: protection level, comparison, strong-mode guide, admin/owner pointers. */
+/** One way to release or remove Magen: a list row; tapping it starts the action (which asks for confirmation). */
 @Composable
-private fun AdvancedProtection(onBack: () -> Unit, onOpenHome: () -> Unit) {
-    BackHandler(onBack = onBack)
-    TabColumn {
-        TextButton(onClick = onBack) { Text(stringResource(R.string.go_back)) }
-        Text(stringResource(R.string.protection_adv_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-
-        SectionCard(stringResource(R.string.level_title)) {
-            LevelSelector(Store.level) { Store.setLevel(it) }
-            CompareDialogLink()
-            OutlinedButton(
-                onClick = { Session.showGuide = true },
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            ) { Text(stringResource(R.string.guide_open)) }
-        }
-
-        SectionCard(stringResource(R.string.adv_perms_title), stringResource(R.string.adv_perms_desc)) {
-            OutlinedButton(
-                onClick = onOpenHome,
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-            ) { Text(stringResource(R.string.adv_perms_open)) }
-        }
+private fun ReleaseOption(
+    icon: ImageVector,
+    title: String,
+    desc: String,
+    warn: String? = null,
+    enabled: Boolean = true,
+    danger: Boolean = false,
+    onClick: () -> Unit,
+) {
+    Column {
+        FlatRow(icon, title, desc, null, enabled = enabled, danger = danger, onClick = onClick)
+        if (warn != null) Text(warn, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 52.dp, bottom = 8.dp))
     }
 }
 
@@ -717,7 +722,7 @@ fun MoreTab(onChangePin: () -> Unit, onRecovery: () -> Unit, onOpenHome: () -> U
 
     TabColumn {
         if (!releaseOnly) {
-        Text(stringResource(R.string.more_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.more_title), style = MaterialTheme.typography.headlineSmall)
 
         SectionCard(stringResource(R.string.more_code_title)) {
             if (Bio.available(ctx)) {
@@ -799,7 +804,7 @@ fun MoreTab(onChangePin: () -> Unit, onRecovery: () -> Unit, onOpenHome: () -> U
 
         }
 
-        Text(
+        if (!releaseOnly) Text(
             stringResource(R.string.more_release_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
@@ -833,125 +838,42 @@ fun MoreTab(onChangePin: () -> Unit, onRecovery: () -> Unit, onOpenHome: () -> U
 
         run {
             val canRelease = perms.owner && !ownerCleared
-            SectionCard(stringResource(R.string.remove_owner_section_title), stringResource(R.string.remove_owner_section_desc)) {
-                Text(
-                    stringResource(R.string.owner_versions_info, android.os.Build.VERSION.RELEASE, android.os.Build.VERSION.SDK_INT),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-                if (rootPending && perms.owner) {
-                    Text(
-                        stringResource(R.string.remove_owner_reboot_pending),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(bottom = 8.dp),
-                    )
-                }
-                if (!canRelease) {
-                    Text(
-                        stringResource(R.string.remove_owner_not_owner),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(bottom = 8.dp),
-                    )
-                }
-                Text(
-                    stringResource(R.string.rel_normal_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                if (normalBroken) {
-                    Text(
-                        stringResource(R.string.remove_owner_unavailable),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(bottom = 4.dp),
-                    )
-                    TextButton(
-                        onClick = { confirmOwner = true },
-                        enabled = canRelease,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.remove_owner_try_anyway)) }
-                } else {
-                    OutlinedButton(
-                        onClick = { confirmOwner = true },
-                        enabled = canRelease,
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                    ) { Text(stringResource(R.string.remove_owner)) }
-                }
-                Text(
-                    stringResource(R.string.rel_root_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                TextButton(
-                    onClick = { confirmRoot = true },
-                    enabled = canRelease,
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(stringResource(R.string.remove_owner_root), color = MaterialTheme.colorScheme.error) }
-                Text(
-                    stringResource(R.string.rel_keeper_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                if (android.os.Build.VERSION.SDK_INT >= 28) {
-                    OutlinedButton(
-                        onClick = { confirmKeeper = true },
-                        enabled = canRelease,
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                    ) { Text(stringResource(R.string.remove_owner_keeper)) }
-                }
-            }
-        }
-
-        SectionCard(stringResource(R.string.approve_uninstall), stringResource(R.string.approve_desc)) {
-            Button(
-                onClick = { confirm = true },
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-            ) {
-                Icon(Icons.Filled.DeleteForever, null, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.size(8.dp))
-                Text(stringResource(R.string.approve_uninstall), color = Color.White)
-            }
-        }
-
-        SectionCard(stringResource(R.string.language)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                IconTile(Icons.Filled.Language)
-                LanguagePicker(Modifier.weight(1f))
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth().clickable {
-                // Leaving to the browser counts as a trip, and a missing browser must not crash the app.
-                try {
-                    Session.trip()
-                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://mitmachim.top/user/%D7%94%D7%A2%D7%A8%D7%A9%D7%9C%D7%94")))
-                } catch (e: Exception) {
-                    Session.cancelTrip()
-                    android.widget.Toast.makeText(ctx, ctx.getString(R.string.link_open_failed), android.widget.Toast.LENGTH_LONG).show()
-                }
-            }.padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Image(
-                painter = painterResource(R.drawable.credit_hearshal),
-                contentDescription = stringResource(R.string.credit_hearshal),
-                modifier = Modifier.size(22.dp).clip(androidx.compose.foundation.shape.CircleShape),
+            ReleaseStatus(
+                ok = canRelease,
+                text = if (!canRelease) stringResource(R.string.remove_owner_not_owner)
+                else stringResource(R.string.owner_versions_info, android.os.Build.VERSION.RELEASE, android.os.Build.VERSION.SDK_INT),
+                extra = if (rootPending && perms.owner) stringResource(R.string.remove_owner_reboot_pending) else null,
             )
-            Spacer(Modifier.size(6.dp))
-            Text(stringResource(R.string.credit_hearshal), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            ReleaseOption(
+                Icons.Outlined.LockOpen,
+                stringResource(R.string.remove_owner),
+                stringResource(R.string.rel_normal_desc),
+                warn = if (normalBroken) stringResource(R.string.remove_owner_unavailable) else null,
+                enabled = canRelease,
+                danger = true,
+            ) { confirmOwner = true }
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                ReleaseOption(
+                    Icons.Outlined.SwapHoriz,
+                    stringResource(R.string.remove_owner_keeper),
+                    stringResource(R.string.rel_keeper_desc),
+                    enabled = canRelease,
+                ) { confirmKeeper = true }
+            }
+            ReleaseOption(
+                Icons.Outlined.AdminPanelSettings,
+                stringResource(R.string.remove_owner_root),
+                stringResource(R.string.rel_root_desc),
+                enabled = canRelease,
+                danger = true,
+            ) { confirmRoot = true }
+            ReleaseOption(
+                Icons.Outlined.DeleteForever,
+                stringResource(R.string.approve_uninstall),
+                stringResource(R.string.approve_desc),
+                danger = true,
+            ) { confirm = true }
+            GuideLink("release", "מדריך: שחרור והסרה")
         }
     }
 
@@ -1252,7 +1174,7 @@ fun LockContent(pkg: String, onUnlocked: () -> Unit, onOpenMain: () -> Unit, onB
 }
 
 @Composable
-fun BlockContent(@StringRes reason: Int, onClose: () -> Unit) {
+fun BlockContent(@StringRes reason: Int, packageName: String? = null, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val animate = SpecUiPreferences.shouldAnimate(ctx)
     val reasonText = remember(reason) { runCatching { ctx.getString(reason) }.getOrNull() }
@@ -1293,9 +1215,25 @@ fun BlockContent(@StringRes reason: Int, onClose: () -> Unit) {
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                     )
+                    if (packageName != null) {
+                        // The app's own icon and name as the device shows them; the technical name is the fallback.
+                        val appIcon = remember(packageName) {
+                            runCatching { ctx.packageManager.getApplicationIcon(packageName).toBitmap(160, 160).asImageBitmap() }.getOrNull()
+                        }
+                        val appName = remember(packageName) {
+                            runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(packageName, 0)).toString() }.getOrNull() ?: packageName
+                        }
+                        Spacer(Modifier.height(18.dp))
+                        if (appIcon != null) Image(appIcon, contentDescription = null, modifier = Modifier.size(64.dp))
+                        Spacer(Modifier.height(8.dp))
+                        Text(appName, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                    }
                     if (reasonText != null) {
                         Spacer(Modifier.height(10.dp))
                         Text(reasonText, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                    }
+                    if (packageName != null && reason != R.string.blocked_shabbat) {
+                        MoreTimeSection(packageName) { onClose() }
                     }
                     Spacer(Modifier.height(14.dp))
                     Text(

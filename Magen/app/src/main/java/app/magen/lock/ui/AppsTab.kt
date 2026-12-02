@@ -32,14 +32,12 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -116,7 +114,7 @@ fun AppsTab() {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refreshKey++ }
     // null while the list is still loading, so "no apps" is not shown by mistake.
     val loaded = remember { mutableStateOf<List<AppItem>?>(null) }
-    LaunchedEffect(refreshKey) {
+    LaunchedEffect(refreshKey, app.magen.lock.AppsChanged.version) {
         loaded.value = null
         loaded.value = withContext(Dispatchers.Default) { loadApps(ctx) }
     }
@@ -152,7 +150,8 @@ fun AppsTab() {
         return
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = Sp.l)) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = Sp.l)) {
+      item {
         Spacer(Modifier.height(Sp.l))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.apps_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -213,34 +212,31 @@ fun AppsTab() {
                 )
             }
         }
+      }
         when {
-            apps == null -> Box(Modifier.fillMaxWidth().padding(Sp.xl), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+            apps == null -> item {
+                Box(Modifier.fillMaxWidth().padding(Sp.xl), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
-            apps.isEmpty() -> EmptyState(stringResource(R.string.apps_none))
-            shown.isEmpty() -> EmptyState(stringResource(R.string.apps_no_results)) {
-                OutlineButton(
-                    stringResource(R.string.apps_clear_search),
-                    onClick = {
-                        q = ""
-                        filter = FILTER_ALL
-                    },
-                )
+            apps.isEmpty() -> item { EmptyState(stringResource(R.string.apps_none)) }
+            shown.isEmpty() -> item {
+                EmptyState(stringResource(R.string.apps_no_results)) {
+                    OutlineButton(
+                        stringResource(R.string.apps_clear_search),
+                        onClick = {
+                            q = ""
+                            filter = FILTER_ALL
+                        },
+                    )
+                }
             }
-            else -> Surface(
-                Modifier.weight(1f).fillMaxWidth().padding(bottom = Sp.l),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                LazyColumn {
-                    itemsIndexed(shown, key = { _, item -> item.pkg }) { i, item ->
-                        Column {
-                            AppRow(item, showPkg = query.isNotEmpty(), onOpenDetails = { selectedPkg = item.pkg })
-                            if (i < shown.lastIndex) RowDivider()
-                        }
+            else -> {
+                itemsIndexed(shown, key = { _, item -> item.pkg }) { i, item ->
+                    Column {
+                        AppRow(item, showPkg = query.isNotEmpty(), onOpenDetails = { selectedPkg = item.pkg })
+                        if (i < shown.lastIndex) RowDivider()
                     }
                 }
+                item { Spacer(Modifier.height(Sp.xl)) }
             }
         }
     }
@@ -376,13 +372,13 @@ private fun AppDetailsScreen(a: AppItem, onBack: () -> Unit) {
                             Text("מכסה אישית", style = MaterialTheme.typography.titleSmall)
                             Text("זמן שימוש יומי באפליקציה זו", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        androidx.compose.material3.Switch(checked = quota, onCheckedChange = { quota = it })
+                        Switch(checked = quota, onCheckedChange = { quota = it })
                     }
                     if (quota) {
                         Text(if (quotaMinutes == 0) "0 דקות — חסימה לכל היום" else "מכסה: $quotaMinutes דקות ביום")
                         androidx.compose.material3.Slider(value = quotaMinutes.toFloat(), onValueChange = { quotaMinutes = it.toInt() }, valueRange = 0f..360f, steps = 35)
                         Text("שימוש היום: 42 דקות · איפוס בחצות המקומית", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        androidx.compose.material3.Switch(checked = pausePersonal, onCheckedChange = { pausePersonal = it })
+                        Switch(checked = pausePersonal, onCheckedChange = { pausePersonal = it })
                         Text("השהיית המכסה האישית")
                         Text("התרעה ברירת מחדל: 5 דקות לפני סיום. כשהמכסה נגמרת — האפליקציה נחסמת מיד.", style = MaterialTheme.typography.bodySmall)
                     }
@@ -396,7 +392,7 @@ private fun AppDetailsScreen(a: AppItem, onBack: () -> Unit) {
                             Text("מכסה קבוצתית", style = MaterialTheme.typography.titleSmall)
                             Text("שיתוף מכסה עם אפליקציות נוספות", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        androidx.compose.material3.Switch(checked = group, onCheckedChange = { group = it })
+                        Switch(checked = group, onCheckedChange = { group = it })
                     }
                     if (group) {
                         listOf("רשתות חברתיות", "וידאו", "משחקים").forEachIndexed { i, label ->
@@ -417,7 +413,7 @@ private fun AppDetailsScreen(a: AppItem, onBack: () -> Unit) {
                             Text("לוח זמנים אישי", style = MaterialTheme.typography.titleSmall)
                             Text("חלונות שבהם האפליקציה מותרת", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        androidx.compose.material3.Switch(checked = schedule, onCheckedChange = { schedule = it })
+                        Switch(checked = schedule, onCheckedChange = { schedule = it })
                     }
                     if (schedule) {
                         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -434,7 +430,7 @@ private fun AppDetailsScreen(a: AppItem, onBack: () -> Unit) {
                             }
                         }
                         TextButton(onClick = {}) { Text("הוספת חלון זמן נוסף") }
-                        androidx.compose.material3.Switch(checked = false, onCheckedChange = {})
+                        Switch(checked = false, onCheckedChange = {})
                         Text("חלון זה חוצה חצות", style = MaterialTheme.typography.bodySmall)
                     }
                 }

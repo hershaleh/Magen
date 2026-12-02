@@ -1,5 +1,8 @@
 name: Build APK
 
+permissions:
+  contents: write
+
 concurrency:
   group: magen-v3-${{ github.ref }}
   cancel-in-progress: true
@@ -66,6 +69,21 @@ jobs:
             grep -E 'FAILED|error:|^e: |What went wrong|Execution failed|Could not|Lint found' -A3 validation.log | head -120 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Publishes the failure excerpt to the ci-feedback branch so it can be read without opening the run page.
+      - name: Publish failure excerpt
+        if: failure() && steps.validation.outcome == 'failure'
+        shell: bash {0}
+        run: |
+          mkdir -p "$RUNNER_TEMP/fb" && cd "$RUNNER_TEMP/fb"
+          {
+            echo "branch=${GITHUB_REF_NAME} sha=${GITHUB_SHA}"
+            grep -E 'FAILED|error:|^e: |^w: .*(Deprecat)?|What went wrong|Execution failed|Could not|Lint found|Error:' -A4 "$GITHUB_WORKSPACE/validation.log" | head -300
+          } > "failure-${GITHUB_SHA::7}.txt"
+          git init -q && git checkout -q -b ci-feedback
+          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add . && git commit -q -m "CI failure excerpt ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-feedback || true
 
       - uses: actions/upload-artifact@v4
         if: failure() && steps.validation.outcome == 'failure'
@@ -144,6 +162,37 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Publish screenshots
+        if: always()
+        shell: bash {0}
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots" && cd "$RUNNER_TEMP/shots"
+          cp "$GITHUB_WORKSPACE"/emulator-output/walkthrough-screenshots/*.png . 2>/dev/null
+          [ -f "$GITHUB_WORKSPACE/emulator-output/final-screen.png" ] && cp "$GITHUB_WORKSPACE/emulator-output/final-screen.png" .
+          ls *.png >/dev/null 2>&1 || exit 0
+          echo "sha=${GITHUB_SHA}" > INFO.txt
+          git init -q && git checkout -q -b ci-screenshots
+          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add . && git commit -q -m "Screenshots ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-screenshots || true
+
+      - name: Publish emulator excerpt
+        if: failure()
+        shell: bash {0}
+        run: |
+          mkdir -p "$RUNNER_TEMP/fb" && cd "$RUNNER_TEMP/fb"
+          {
+            echo "branch=${GITHUB_REF_NAME} sha=${GITHUB_SHA}"
+            for f in "$GITHUB_WORKSPACE"/emulator-output/instrumentation.txt; do
+              [ -f "$f" ] && grep -vE '^\s*$' "$f" | tail -150
+            done
+            ls -la "$GITHUB_WORKSPACE/emulator-output" 2>&1 | head -30
+          } > "emulator-${GITHUB_SHA::7}.txt"
+          git init -q && git checkout -q -b ci-feedback-emulator
+          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add . && git commit -q -m "Emulator excerpt ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-feedback-emulator || true
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -158,3 +207,25 @@ jobs:
           name: emulator-ui-video
           if-no-files-found: warn
           path: emulator-output/ui-test-video.mp4
+
+  # Publishes the verified APK as a GitHub release, so the app can update itself from Settings > About.
+  # Only for main, and only after both the build and the emulator tests passed. The tag number is the versionCode.
+  release:
+    needs: [build, emulator-tests]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: magen-debug-apk
+          path: dist
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv dist/app-debug.apk dist/Magen.apk
+          gh release create "build-${{ github.run_number }}" dist/Magen.apk \
+            --repo "${{ github.repository }}" \
+            --title "Magen build ${{ github.run_number }}" \
+            --notes "Automatic build of ${{ github.sha }}" \
+            --target "${{ github.sha }}" --latest

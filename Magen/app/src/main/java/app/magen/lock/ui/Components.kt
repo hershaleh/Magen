@@ -32,12 +32,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -67,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.magen.lock.Bio
 import app.magen.lock.R
+import app.magen.lock.ExtrasStore
 import app.magen.lock.Store
 import kotlinx.coroutines.delay
 
@@ -116,7 +114,7 @@ fun PinPad(
     ) {
         icon()
         Spacer(Modifier.height(20.dp))
-        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         if (subtitle != null) {
             Text(
                 subtitle,
@@ -234,6 +232,9 @@ fun PinGate(
             wait = Store.lockRemaining()
         }
     }
+    if (ExtrasStore.keyHash != null) {
+        NfcKeyEffect { id -> if (ExtrasStore.keyMatches(id)) onSuccess() }
+    }
     val bioOk = remember { Bio.available(ctx) }
     val useBio = allowAlt && Store.biometric && bioOk
     val askBio = {
@@ -295,7 +296,7 @@ fun RecoveryFlow(onCancel: () -> Unit, onDone: () -> Unit) {
         ) {
             ShieldBadge()
             Spacer(Modifier.height(20.dp))
-            Text(stringResource(R.string.recovery_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.recovery_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Text(
                 stringResource(R.string.recovery_enter_sub),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -349,7 +350,7 @@ fun RecoveryCodeScreen(code: String, onDone: () -> Unit) {
     ) {
         ShieldBadge()
         Spacer(Modifier.height(20.dp))
-        Text(stringResource(R.string.recovery_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.recovery_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(
             stringResource(R.string.recovery_show_sub),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -421,44 +422,21 @@ fun CreatePinFlow(onCancel: (() -> Unit)? = null, onDone: (String) -> Unit) {
 
 @Composable
 fun SectionCard(title: String, subtitle: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            if (subtitle != null) {
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            content()
-        }
-    }
+    FlatSection(title, subtitle, content = content)
 }
 
 @Composable
 fun IconTile(icon: ImageVector) {
-    Box(
-        Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-    }
+    Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
 }
 
 @Composable
 fun SwitchRow(icon: ImageVector, title: String, desc: String? = null, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         // One accessibility node per row, so a screen reader announces "title, description, switch, on/off".
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         IconTile(icon)
         Column(Modifier.weight(1f)) {

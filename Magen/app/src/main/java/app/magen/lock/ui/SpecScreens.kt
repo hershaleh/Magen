@@ -1,5 +1,15 @@
 package app.magen.lock.ui
 
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import app.magen.lock.R
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material3.IconButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
@@ -20,17 +30,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +50,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import app.magen.lock.Catalog
+import app.magen.lock.Policy
+import app.magen.lock.SettingsCat
 import app.magen.lock.Store
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,23 +100,19 @@ object SpecUiPreferences {
 }
 
 @Composable
-private fun SpecPage(title: String, subtitle: String? = null, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
-        Text(title, style = MaterialTheme.typography.headlineSmall)
-        if (subtitle != null) Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        content()
-        Text("תצוגה מקדימה: חלק מהאפשרויות עדיין אינן מחוברות למנגנון האכיפה.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+private fun SpecPage(title: String, subtitle: String? = null, preview: Boolean = true, content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
+        if (preview) Text("תצוגה מקדימה: חלק מהאפשרויות עדיין אינן מחוברות למנגנון האכיפה.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
     }
 }
 @Composable
 private fun SpecCard(title: String, description: String? = null, content: @Composable () -> Unit = {}) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            if (description != null) Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            content()
-        }
-    }
+    FlatSection(title, description) { content() }
 }
 @Composable
 private fun SpecToggle(title: String, detail: String? = null, initial: Boolean = false) {
@@ -128,18 +134,19 @@ private fun SpecField(label: String, initial: String = "") {
 @Composable
 fun BlockingsHub() {
     var selected by rememberSaveable { mutableIntStateOf(-1) }
+    val seenNav = remember { NavReset.tick }
+    androidx.compose.runtime.LaunchedEffect(NavReset.tick) { if (NavReset.tick != seenNav) selected = -1 }
     val labels = listOf("חסימת אפליקציות", "חסימת חלקי הגדרות", "חסימות נוספות")
     val icons = listOf(Icons.Filled.Apps, Icons.Filled.Settings, Icons.Filled.Security)
+    val summaries = listOf("בחירת האפליקציות שייחסמו, ובאיזה אופן", "חסימת מסכי מערכת כמו Wi-Fi, VPN והרשאות", "חסימה לפי טקסט, ו־VideoStop לנגני וידאו")
     BackHandler(enabled = selected >= 0) { selected = -1 }
     if (selected >= 0) {
         Column(Modifier.fillMaxSize()) {
-            TextButton(onClick = { selected = -1 }, modifier = Modifier.padding(start = 8.dp, top = 4.dp).testTag("blocking_back")) {
-                Text("‹  חסימות")
-            }
+            BackBar(onBack = { selected = -1 }, title = labels[selected.coerceIn(0, 2)], tag = "blocking_back", description = "חזרה לחסימות")
             Box(Modifier.weight(1f)) {
                 when (selected) {
                     0 -> AppsTab()
-                    1 -> SystemComponentsScreen()
+                    1 -> SystemComponentsScreen(onOpenTextRules = { selected = 2 })
                     else -> CustomRulesScreen()
                 }
             }
@@ -149,28 +156,13 @@ fun BlockingsHub() {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("חסימות", style = MaterialTheme.typography.headlineSmall)
-            labels.forEachIndexed { i, label ->
-                Card(
-                    modifier = Modifier.fillMaxWidth().height(88.dp).clickable { selected = i }
-                        .testTag("blocking_tab_$i"),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                ) {
-                    Row(
-                        Modifier.fillMaxSize().padding(horizontal = 20.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        Icon(icons[i], contentDescription = null, tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(30.dp))
-                        Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f))
-                        Text("‹", style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+            PageTitle("חסימות")
+            FlatSection(null) {
+                labels.forEachIndexed { i, label ->
+                    FlatRow(icons[i], label, summaries[i], modifier = Modifier.testTag("blocking_tab_$i")) { selected = i }
                 }
             }
+            GuideLink("blocking", "מדריך: חסימת אפליקציות והגדרות")
         }
     }
 }
@@ -178,22 +170,12 @@ fun BlockingsHub() {
 @Composable
 fun TimesHub() {
     var selected by rememberSaveable { mutableIntStateOf(0) }
-    val labels = listOf("כל המכשיר", "קבוצות", "שבת וחגים")
+    val seenNav = remember { NavReset.tick }
+    androidx.compose.runtime.LaunchedEffect(NavReset.tick) { if (NavReset.tick != seenNav) selected = 0 }
+    val labels = if (app.magen.lock.ExtrasStore.communityModule) listOf("כל המכשיר", "קבוצות", "שבת וחגים") else listOf("כל המכשיר", "קבוצות")
     Column(Modifier.fillMaxSize()) {
-        Text("זמנים", Modifier.padding(start = 16.dp, top = 12.dp, bottom = 8.dp), style = MaterialTheme.typography.headlineSmall)
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            labels.forEachIndexed { i, label ->
-                Button(
-                    onClick = { selected = i },
-                    modifier = Modifier.weight(1f).testTag("times_tab_$i"),
-                ) {
-                    Text(label, maxLines = 1, style = MaterialTheme.typography.labelMedium)
-                }
-            }
-        }
+        PageTitle("זמנים", Modifier.padding(horizontal = 16.dp))
+        SegmentedTabs(labels, selected, { selected = it }, "times_tab_", Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         Box(Modifier.weight(1f)) {
             when (selected) {
                 0 -> WholeDeviceScheduleScreen()
@@ -204,299 +186,131 @@ fun TimesHub() {
     }
 }
 
+/** A single pill-shaped control with the chosen segment filled; replaces rows of identical buttons. */
 @Composable
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-private fun WholeDeviceScheduleScreen() {
-    var enabled by rememberSaveable { mutableStateOf(false) }
-    var windowCount by rememberSaveable { mutableIntStateOf(1) }
-    var days by rememberSaveable { mutableStateOf(setOf("ראשון", "שני", "שלישי", "רביעי", "חמישי")) }
-    val allDays = listOf("ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת")
-    SpecPage("לוח זמנים לכל המכשיר", "כאן מוגדרים חלונות החסימה הכלליים בלבד. לוחות זמנים לאפליקציה או לכלל מסוים נמצאים בתוך הגדרות החסימה המתאימות.") {
-        SpecCard("הפעלת לוח הזמנים") {
-            SpecToggle("הפעלת חסימה לפי לוח זמנים", initial = enabled)
-            androidx.compose.foundation.layout.FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                allDays.forEach { day ->
-                    FilterChip(
-                        selected = day in days,
-                        onClick = { days = if (day in days) days - day else days + day },
-                        label = { Text(day) },
+internal fun SegmentedTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, tagPrefix: String, modifier: Modifier = Modifier) {
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)) {
+        Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            labels.forEachIndexed { i, label ->
+                val on = i == selected
+                Surface(
+                    onClick = { onSelect(i) },
+                    modifier = Modifier.weight(1f).testTag("$tagPrefix$i"),
+                    shape = RoundedCornerShape(50),
+                    color = if (on) MaterialTheme.colorScheme.surface else Color.Transparent,
+                    shadowElevation = if (on) 1.dp else 0.dp,
+                ) {
+                    Text(
+                        label,
+                        Modifier.padding(vertical = 10.dp),
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                        color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
         }
-        repeat(windowCount) { index ->
-            SpecCard("חלון חסימה ${index + 1}") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column(Modifier.weight(1f)) { SpecField("משעה", if (index == 0) "22:00" else "08:00") }
-                    Column(Modifier.weight(1f)) { SpecField("עד שעה", if (index == 0) "07:00" else "09:00") }
-                }
-                SpecToggle("החלון חוצה חצות")
-            }
-        }
-        SpecCard("ניהול חלונות") {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { windowCount = (windowCount + 1).coerceAtMost(5) }, enabled = windowCount < 5) { Text("הוספת חלון") }
-                TextButton(onClick = { windowCount = (windowCount - 1).coerceAtLeast(1) }, enabled = windowCount > 1) { Text("הסרת חלון") }
-            }
-        }
     }
+}
+
+@Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+private fun WholeDeviceScheduleScreen() {
+    SpecPage("לוח זמנים לכל המכשיר", "זמני חסימה שחלים על כל האפליקציות המנוהלות, בנוסף ללוח הזמנים של כל אפליקציה. אפליקציות חיוניות לא נחסמות.", preview = false) { GuideLink("schedules", "מדריך: לוחות זמנים"); DeviceScheduleEditor() }
 }
 
 @Composable
 private fun GroupsManagementScreen() {
-    var groups by rememberSaveable { mutableStateOf(listOf("קבוצה חדשה")) }
-    var selected by rememberSaveable { mutableIntStateOf(0) }
-    var newName by rememberSaveable { mutableStateOf("") }
-    SpecPage("קבוצות", "קבוצות מאפשרות להגדיר לוח זמנים משותף לאפליקציות המשויכות אליהן. מכסות אישיות וקבוצתיות מוגדרות בתוך הגדרות האפליקציות.") {
-        SpecCard("הקבוצות שלי") {
-            groups.forEachIndexed { index, name ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.material3.RadioButton(selected = selected == index, onClick = { selected = index })
-                    Text(name, Modifier.weight(1f))
-                    TextButton(onClick = {
-                        if (groups.size > 1) {
-                            groups = groups.filterIndexed { i, _ -> i != index }
-                            selected = 0
-                        }
-                    }, enabled = groups.size > 1) { Text("הסרה") }
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = newName,
-                    onValueChange = { newName = it },
-                    label = { Text("שם קבוצה חדשה") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(
-                    onClick = {
-                        groups = groups + newName.trim()
-                        selected = groups.lastIndex
-                        newName = ""
-                    },
-                    enabled = newName.isNotBlank(),
-                ) { Text("הוספה") }
-            }
-        }
-        SpecCard("לוח הזמנים של ${groups.getOrElse(selected) { "הקבוצה" }}") {
-            SpecToggle("הפעלת לוח זמנים לקבוצה")
-            Text("בחירת ימים וחלונות זמן תוגדר כאן. אפליקציה יכולה להשתייך לקבוצה אחת בלבד; מעבר קבוצה אינו מוחק שימוש קודם.")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.weight(1f)) { SpecField("משעה", "16:00") }
-                Column(Modifier.weight(1f)) { SpecField("עד שעה", "20:00") }
-            }
-            SpecToggle("החלון חוצה חצות")
-        }
-    }
+    SpecPage("מכסות משותפות", "קבוצת אפליקציות שחולקת מכסה יומית אחת.", preview = false) { GuideLink("quotas", "מדריך: מכסות זמן"); GroupsRules() }
 }
 
 @Composable
 private fun QuotasScreen() {
-    var selectedApp by rememberSaveable { mutableIntStateOf(0) }
-    var minutes by rememberSaveable { mutableIntStateOf(60) }
-    var groupMinutes by rememberSaveable { mutableIntStateOf(120) }
-    var warningMinutes by rememberSaveable { mutableIntStateOf(5) }
-    var groupSelected by rememberSaveable { mutableIntStateOf(0) }
-    val apps = listOf("דפדפן", "YouTube", "Telegram", "משחקים")
-    val groups = listOf("רשתות חברתיות", "וידאו", "משחקים")
-    SpecPage("מכסות שימוש", "מכסה אישית לכל אפליקציה ומכסה משותפת לקבוצה. השימוש נספר רק כשהאפליקציה בחזית ומתאפס בחצות המקומית.") {
-        SpecCard("בחירת אפליקציה") {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                apps.forEachIndexed { i, app -> FilterChip(selected = selectedApp == i, onClick = { selectedApp = i }, label = { Text(app) }) }
-            }
-            Text("שימוש היום: 42 דקות מתוך $minutes דקות", style = MaterialTheme.typography.bodyMedium)
-            Text("נותרו: ${(minutes - 42).coerceAtLeast(0)} דקות", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        SpecCard("מכסה אישית — ${apps[selectedApp]}", "0 דקות פירושן חסימה לכל היום. שינוי מכסה אינו מאפס שימוש שכבר נצבר.") {
-            Text(if (minutes == 0) "חסימה מלאה למשך היום" else "מכסה יומית: $minutes דקות")
-            Slider(value = minutes.toFloat(), onValueChange = { minutes = it.toInt() }, valueRange = 0f..360f, steps = 35)
-            SpecToggle("הפעלת מכסה אישית", initial = true)
-            SpecToggle("השהיית המכסה האישית")
-        }
-        SpecCard("התראה לפני סיום") {
-            Text("התראה $warningMinutes דקות לפני סיום המכסה")
-            Slider(value = warningMinutes.toFloat(), onValueChange = { warningMinutes = it.toInt() }, valueRange = 1f..30f, steps = 28)
-            Text("ברירת המחדל היא 5 דקות. כשהמכסה מסתיימת, החסימה אמורה להיכנס לתוקף מיד גם אם האפליקציה פתוחה.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        SpecCard("קבוצות מכסה") {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                groups.forEachIndexed { i, group -> FilterChip(selected = groupSelected == i, onClick = { groupSelected = i }, label = { Text(group) }) }
-            }
-            SpecField("שם הקבוצה", groups[groupSelected])
-            Text("מכסה משותפת: $groupMinutes דקות")
-            Slider(value = groupMinutes.toFloat(), onValueChange = { groupMinutes = it.toInt() }, valueRange = 0f..360f, steps = 35)
-            Text("שימוש קבוצתי היום: 86 דקות מתוך $groupMinutes", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("כל אפליקציה יכולה להשתייך לקבוצה אחת לכל היותר. אפשר להפעיל גם מכסה אישית וגם קבוצתית; אם אחת מהן מסתיימת — האפליקציה נחסמת.", style = MaterialTheme.typography.bodySmall)
-        }
-        SpecCard("שיוך אפליקציות לקבוצה") {
-            apps.forEach { app -> SpecToggle(app, "שיוך לקבוצה הנבחרת") }
-            Text("מעבר קבוצה חל מיד: שימוש קודם נשאר בקבוצה הקודמת, ושימוש חדש נספר בקבוצה החדשה.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        SpecCard("השהיות והפסקות") {
-            SpecToggle("השהיית המכסה הקבוצתית")
-            SpecToggle("הוספת הפסקה מתוזמנת")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.weight(1f)) { SpecField("התחלה", "13:00") }
-                Column(Modifier.weight(1f)) { SpecField("סיום", "14:00") }
-            }
-            Text("השהיה של מכסה אישית אינה משהה מכסה קבוצתית, ולהפך. הפסקה אינה מבטלת חסימות אחרות.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
+    SpecPage("מכסות שימוש", "בחר אפליקציה כדי להגדיר מכסה יומית. השימוש נספר רק כשהאפליקציה בחזית ומתאפס בחצות המקומית.", preview = false) { GuideLink("quotas", "מדריך: מכסות זמן"); AppsRules() }
 }
 @Composable
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun SchedulesScreen() {
-    var selectedApp by rememberSaveable { mutableIntStateOf(0) }
-    var selectedDays by rememberSaveable { mutableStateOf(setOf("ראשון", "שני", "שלישי", "רביעי", "חמישי")) }
-    var windowCount by rememberSaveable { mutableIntStateOf(1) }
-    var exceptionMode by rememberSaveable { mutableIntStateOf(0) }
-    val apps = listOf("דפדפן", "YouTube", "Telegram", "משחקים")
-    val days = listOf("ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת")
-    SpecPage("לוחות זמנים", "הגדר חלונות שבהם אפליקציה מותרת או חסומה. ניתן ליצור כמה חלונות ביום, כולל חלונות שחוצים חצות.") {
-        SpecCard("בחירת אפליקציה") {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                apps.forEachIndexed { i, app -> FilterChip(selected = selectedApp == i, onClick = { selectedApp = i }, label = { Text(app) }) }
-            }
-        }
-        SpecCard("ימים פעילים") {
-            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                days.forEach { day ->
-                    FilterChip(selected = day in selectedDays, onClick = {
-                        selectedDays = if (day in selectedDays) selectedDays - day else selectedDays + day
-                    }, label = { Text(day) })
-                }
-            }
-        }
-        repeat(windowCount) { index ->
-            SpecCard("חלון זמן ${index + 1}") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column(Modifier.weight(1f)) { SpecField("משעה", if (index == 0) "08:00" else "16:00") }
-                    Column(Modifier.weight(1f)) { SpecField("עד שעה", if (index == 0) "13:00" else "20:00") }
-                }
-                SpecToggle("חלון זה חוצה חצות", initial = false)
-                SpecToggle("חסימה בכל היום", initial = false)
-            }
-        }
-        SpecCard("ניהול חלונות") {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { windowCount = (windowCount + 1).coerceAtMost(5) }, enabled = windowCount < 5) { Text("הוספת חלון") }
-                TextButton(onClick = { windowCount = (windowCount - 1).coerceAtLeast(1) }, enabled = windowCount > 1) { Text("הסרת חלון") }
-            }
-            Text("אפשר להגדיר חלונות נפרדים לאותו יום. חלונות חופפים אינם יוצרים היתר נוסף.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        SpecCard("הפסקות וחריגים לתאריכים") {
-            SpecToggle("הוספת הפסקה קבועה")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.weight(1f)) { SpecField("תחילת הפסקה", "13:00") }
-                Column(Modifier.weight(1f)) { SpecField("סיום הפסקה", "14:00") }
-            }
-            SpecField("תאריך חריג", "DD/MM/YYYY")
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("ללא חריג", "לחסום", "לאפשר").forEachIndexed { i, label ->
-                    FilterChip(selected = exceptionMode == i, onClick = { exceptionMode = i }, label = { Text(label) })
-                }
-            }
-            Text("כאשר לוחות זמנים, חריגים או מכסות מתנגשים — החסימה גוברת. שבת וחגים מנוהלים בנפרד.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
+    SpecPage("לוחות זמנים", "בחר אפליקציה כדי להגדיר זמני חסימה שבועיים, מעבר חצות וחריגים לפי תאריך.", preview = false) { GuideLink("schedules", "מדריך: לוחות זמנים"); AppsRules() }
 }
 @Composable
 private fun ShabbatScreen() {
-    var enabled by rememberSaveable { mutableStateOf(true) }
-    var candles by rememberSaveable { mutableIntStateOf(18) }
-    var exitOffset by rememberSaveable { mutableIntStateOf(0) }
-    var locationMode by rememberSaveable { mutableIntStateOf(0) }
-    var secondDay by rememberSaveable { mutableIntStateOf(0) }
-    SpecPage("חסימה בשבתות ובחגים יהודיים", "חסימה נפרדת של האפליקציות המנוהלות בשבת ובימים טובים שבהם אסורה מלאכה. חול המועד אינו נחסם.") {
-        SpecCard("הפעלת החסימה") {
-            SpecToggle("חסימה בשבתות ובחגים יהודיים", initial = enabled)
-            Text("החסימה גוברת על מכסות, השהיות ולוחות זמנים רגילים. מגן נשארת זמינה במצב קריאה בלבד, ללא שינוי הגדרות.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        SpecCard("מיקום ומנהג") {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = locationMode == 0, onClick = { locationMode = 0 }, label = { Text("מיקום המכשיר") })
-                FilterChip(selected = locationMode == 1, onClick = { locationMode = 1 }, label = { Text("בחירה ידנית") })
-            }
-            SpecField("מדינה", "ישראל")
-            SpecField("עיר", "בחירת עיר או מיקום")
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = secondDay == 0, onClick = { secondDay = 0 }, label = { Text("יום טוב שני: כבוי") })
-                FilterChip(selected = secondDay == 1, onClick = { secondDay = 1 }, label = { Text("יום טוב שני: פעיל") })
-            }
-            Text("לוח עברי לפי מנהג ישראל. חול המועד אינו נכלל בחסימה.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        SpecCard("כניסת שבת וחג") {
-            Text("הקדמת תחילת החסימה: $candles דקות לפני השקיעה")
-            Slider(value = candles.toFloat(), onValueChange = { candles = it.toInt() }, valueRange = 0f..60f, steps = 59)
-            SpecToggle("התראה 30 דקות לפני תחילת החסימה", initial = true)
-            SpecField("תוספת ידנית לכניסה (דקות)", "0")
-        }
-        SpecCard("יציאת שבת וחג") {
-            Text("תוספת ידנית ליציאה: $exitOffset דקות")
-            Slider(value = exitOffset.toFloat(), onValueChange = { exitOffset = it.toInt() }, valueRange = -30f..90f, steps = 119)
-            SpecToggle("חישוב יציאה לפי צאת הכוכבים", initial = true)
-            SpecField("שיטת חישוב / זווית", "בחירת שיטה")
-        }
-        SpecCard("לוח שנה מקומי ועבודה ללא אינטרנט") {
-            SpecToggle("שמירת לוח עברי מחושב מראש במכשיר", initial = true)
-            Text("הלוח המקומי מאפשר אכיפה גם ללא חיבור לאינטרנט. יש להתריע מראש לפני שתוקף הכיסוי המקומי מסתיים.", style = MaterialTheme.typography.bodySmall)
-            Text("כיסוי לוח שנה לדוגמה: עד סוף 2028", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        SpecCard("במהלך שבת וחג") {
-            SpecToggle("מגן במצב קריאה בלבד", initial = true)
-            Text("אתחול במהלך החסימה אמור להחיל אותה מחדש. שינוי מיקום אינו מבטל חסימה שכבר החלה. אם לא ניתן להפעיל חסימה, יש לזהות, לנסות שוב, להתריע ולתעד — ולא להציג מצב פעיל כוזב.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
+    SpecPage("חסימה בשבתות ובחגים יהודיים", "חסימת האפליקציות המנוהלות בשבת ובימים טובים. חול המועד אינו נחסם.", preview = false) { ShabbatRules() }
 }
 @Composable
-private fun SystemComponentsScreen() {
+private fun SystemComponentsScreen(onOpenTextRules: () -> Unit = {}) {
     var query by rememberSaveable { mutableStateOf("") }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    val groups = Catalog.settings.groupBy { it.group }
+    val childrenOf = Catalog.children
+    val groups = Catalog.settings.filter { it.parent == null }.groupBy { it.group }
     val selected = Catalog.settings.firstOrNull { it.id == selectedId }
-    val nestedIds = when (selected?.id) {
-        "network" -> setOf("wifi", "mobile", "hotspot", "datausage", "privatedns", "bluetooth", "nfc", "cast", "print", "usb", "vpn")
-        else -> emptySet()
-    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("חסימת חלקי הגדרות", style = MaterialTheme.typography.titleLarge)
         Text("בחר קטגוריה כדי לפתוח את תתי־ההגדרות שלה. הפעלת חסימה בקטגוריה תחסום רק את המסך המרכזי שלה.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SpecCard("איך למצוא חלק מסוים בהגדרות?") {
-            Text("פתח את אפליקציית ההגדרות במכשיר, נווט למסך המבוקש וחזור למגן. אפשר גם לחפש לפי שם ההגדרה או מילת מפתח.")
-            Text("במכשירים נתמכים אפשר להפעיל את כלי הבחירה מתוך שירות הנגישות כדי לזהות את המסך הפתוח.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedTextField(
+            value = query, onValueChange = { query = it }, placeholder = { Text("חיפוש בהגדרות") },
+            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            singleLine = true, shape = RoundedCornerShape(16.dp), colors = fieldColors(), modifier = Modifier.fillMaxWidth(),
+        )
+        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.settings_not_found_hint), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.settings_availability_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                TextButton(onClick = onOpenTextRules) { Text(stringResource(R.string.settings_open_text_rules)) }
+            }
         }
-        OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("חיפוש בהגדרות") },
-            singleLine = true, modifier = Modifier.fillMaxWidth())
-        groups.forEach { (group, categories) ->
+        if (query.isNotBlank()) {
+            // A search looks through every page, including sub-settings, and lists the matches directly.
+            val matches = Catalog.settings.filter { cat ->
+                val label = stringResource(cat.title)
+                label.contains(query, true) || cat.id.contains(query, true) || cat.keywords.any { it.contains(query, true) }
+            }
+            SpecCard(stringResource(R.string.search_results, matches.size)) {
+                if (matches.isEmpty()) Text("לא נמצאו הגדרות מתאימות.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                matches.forEach { cat ->
+                    val parent = cat.parent?.let { Catalog.byId[it] }
+                    SwitchListRow(
+                        title = stringResource(cat.title),
+                        checked = cat.id in Store.blockedSettings,
+                        onChange = { Store.setBlockedSetting(cat.id, it) },
+                        supporting = if (parent != null) stringResource(R.string.search_in, stringResource(parent.title)) else enforcementLevel(cat, Policy.isOwner(LocalContext.current)),
+                        icon = cat.icon,
+                    )
+                }
+            }
+        } else groups.forEach { (group, categories) ->
             SpecCard(stringResource(group.title)) {
                 categories.forEach { cat ->
                     val label = stringResource(cat.title)
-                    if (query.isBlank() || label.contains(query, true) || cat.id.contains(query, true) ||
-                        cat.keywords.any { it.contains(query, true) }) {
                     Row(
-                        Modifier.fillMaxWidth().clickable { selectedId = cat.id }.padding(vertical = 9.dp),
+                        Modifier.fillMaxWidth().padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Icon(cat.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f)) {
                             Text(label, fontWeight = FontWeight.Medium)
-                            Text(if (cat.id == "network") "תתי־הגדרות: VPN, נקודה חמה ועוד" else "פתיחת אפשרויות החסימה",
+                            Text(enforcementLevel(cat, Policy.isOwner(LocalContext.current)),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text(if (cat.id in Store.blockedSettings) "חסום" else "›",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Switch(checked = cat.id in Store.blockedSettings, onCheckedChange = { Store.setBlockedSetting(cat.id, it) })
+                        if (childrenOf[cat.id].orEmpty().isNotEmpty()) {
+                            IconButton(onClick = { selectedId = cat.id }) {
+                                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.open_sub_settings))
+                            }
+                        }
                     }
                     RowDivider()
-                    }
                 }
             }
+        }
+        SpecCard("איך למצוא חלק מסוים בהגדרות?") {
+            Text("פתח את אפליקציית ההגדרות במכשיר, נווט למסך המבוקש וחזור למגן. אפשר גם לחפש לפי שם ההגדרה או מילת מפתח.")
+            Text("במכשירים נתמכים אפשר להפעיל את כלי הבחירה מתוך שירות הנגישות כדי לזהות את המסך הפתוח.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     if (selected != null) {
@@ -509,21 +323,17 @@ private fun SystemComponentsScreen() {
                     modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    SwitchListRow(
-                        title = "חסימת $label",
-                        checked = selected.id in Store.blockedSettings,
-                        onChange = { Store.setBlockedSetting(selected.id, it) },
-                        supporting = if (selected.restriction != null) "חסימה מרכזית; אינה כוללת תתי־הגדרות" else "חסימת המסך המרכזי בלבד",
-                        icon = selected.icon,
-                    )
-                    if (nestedIds.isNotEmpty()) {
+                    val kids = childrenOf[selected.id].orEmpty()
+                    if (kids.isNotEmpty()) {
                         Text("תתי־הגדרות", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        nestedIds.mapNotNull { id -> Catalog.settings.firstOrNull { it.id == id } }.forEach { child ->
+                        Text(stringResource(R.string.settings_availability_note),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        kids.forEach { child ->
                             SwitchListRow(
                                 title = stringResource(child.title),
                                 checked = child.id in Store.blockedSettings,
                                 onChange = { Store.setBlockedSetting(child.id, it) },
-                                supporting = "חסימה נפרדת של תת־ההגדרה",
+                                supporting = stringResource(if (child.deviceSpecific) R.string.settings_device_specific else R.string.settings_sub_separate),
                                 icon = child.icon,
                             )
                         }
@@ -540,7 +350,7 @@ private fun CustomRulesScreen() {
     var keyword by rememberSaveable { mutableStateOf("") }
     SpecPage("כללים מותאמים אישית", "כללים נוספים מעבר לחסימת אפליקציות ולהגדרות המערכת.") {
         SpecCard("מילות מפתח וכותרות") {
-            OutlinedTextField(value = keyword, onValueChange = { keyword = it }, label = { Text("מילת מפתח או כותרת מסך") }, modifier = Modifier.fillMaxWidth())
+            TextBox("מילת מפתח או כותרת מסך", keyword, { keyword = it }, Modifier.fillMaxWidth())
             Button(onClick = { Store.addKeyword(keyword); keyword = "" }, enabled = keyword.isNotBlank()) { Text("הוספת כלל") }
             Store.customKeywords.forEach { item ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -548,31 +358,30 @@ private fun CustomRulesScreen() {
                     TextButton(onClick = { Store.removeKeyword(item) }) { Text("הסרה") }
                 }
             }
-            Text("כלל מותאם צריך להיות ממוקד כדי שלא לחסום מסכים שאינם קשורים.")
+            Text("כלל מותאם צריך להיות ממוקד כדי שלא לחסום מסכים שאינם קשורים.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         SpecCard("VideoStop", "זיהוי מסכי וידאו ונגנים באפליקציות ובדפדפן.") {
-            SpecToggle("הפעלת VideoStop")
-            SpecField("אפליקציות להחרגה")
-            Text("VideoStop עדיין לא מחובר. זיהוי וידאו אינו מוחלט ודורש בדיקות תאימות וביצועים.")
+            VideoStopEditor()
         }
     }
 }
 @Composable
-fun NotificationsCenterScreen() {
+fun NotificationsCenterScreen(onOpenSettings: () -> Unit = {}) {
     EventLogPanel(
         title = "התראות",
-        subtitle = "מרכז ההתראות והאירועים של מגן. מצב השירות מוצג בנפרד מהעדפות החסימה.",
+        subtitle = "",
         showProtectionStatus = true,
+        onOpenSettings = onOpenSettings,
     )
 }
 
 @Composable
 fun SpecRouteScreen(route: String, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
-    Column(Modifier.fillMaxSize()) {
-        TextButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 4.dp)) { Text("חזרה") }
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        if (route != "tools") BackBar(onBack = onBack)
         Box(Modifier.weight(1f)) {
-            when (route) { "log" -> SecurityLogScreen(); "backup" -> BackupScreen(); else -> AppSettingsScreen() }
+            when (route) { "log" -> SecurityLogScreen(); "backup" -> BackupScreen(); "rules" -> RulesScreen(onClose = onBack); "tools" -> ToolsHub(onExit = onBack); else -> AppSettingsScreen() }
         }
     }
 }
@@ -586,21 +395,7 @@ private fun SecurityLogScreen() {
 }
 @Composable
 private fun BackupScreen() {
-    SpecPage("גיבוי ושחזור", "גיבוי מקומי של הגדרות מגן, ללא קודי סוד, מונים או חלונות זמן פעילים.") {
-        SpecCard("גיבוי אוטומטי") {
-            SpecToggle("יצירת גיבוי לפני עדכון או שינוי משמעותי")
-            SpecToggle("שמירת כמה גרסאות גיבוי")
-            Text("מיקום הגיבוי: אחסון מקומי במכשיר.")
-        }
-        SpecCard("גיבוי ידני") {
-            Button(onClick = {}) { Text("יצירת גיבוי עכשיו (טרם חובר)") }
-            Button(onClick = {}) { Text("ייצוא קובץ גיבוי (טרם חובר)") }
-        }
-        SpecCard("שחזור") {
-            Button(onClick = {}) { Text("בחירת קובץ לשחזור (טרם חובר)") }
-            Text("שחזור הגדרות לא יאפס את יומן האבטחה או את נתוני השימוש. תופיע אזהרה אם השחזור עלול להחליש את ההגנה.")
-        }
-    }
+    SpecPage("גיבוי ושחזור", "גיבוי מקומי של הגדרות מגן, ללא קודי סוד, מונים או חלונות זמן פעילים.", preview = false) { BackupPage() }
 }
 @Composable
 private fun AppSettingsScreen() {
@@ -637,17 +432,41 @@ private fun AppSettingsScreen() {
             }
             Text("בחירת מיקום הניווט משנה מיד את מבנה הניווט.")
         }
-        SpecCard("אבחון משאבים") {
+        SpecCard("אבחון") {
             val runtime = Runtime.getRuntime()
             val usedMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024)
             val totalMb = runtime.totalMemory() / (1024 * 1024)
+            val pm = context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
+            fun yn(b: Boolean) = if (b) "כן" else "לא"
+            Text("שירות הנגישות פעיל: ${yn(Policy.accessibilityOn(context))}")
+            Text("מנהל מכשיר: ${yn(Policy.isAdmin(context))} · Device Owner: ${yn(Policy.isOwner(context))}")
+            Text("מוחרג מחיסכון בסוללה: ${yn(pm.isIgnoringBatteryOptimizations(context.packageName))}")
             Text("זיכרון JVM בשימוש: $usedMb MB מתוך $totalMb MB")
-            Text("Android ${android.os.Build.VERSION.RELEASE} · API ${android.os.Build.VERSION.SDK_INT}")
-            Text("אלה מדדי תהליך בסיסיים בלבד; ניטור CPU, סוללה ושירותים יתחבר בהמשך.")
+            Text("Android ${android.os.Build.VERSION.RELEASE} · API ${android.os.Build.VERSION.SDK_INT} · ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
+            Text("הערכים נקראים ישירות מהמערכת ברגע פתיחת המסך.", style = MaterialTheme.typography.bodySmall)
+        }
+        SpecCard("התראות", "סימון אירועים כנקראו בעת פתיחת מסך היומן, לכל רמת חומרה.") {
+            listOf(
+                app.magen.lock.EventSeverity.CRITICAL to "קריטית",
+                app.magen.lock.EventSeverity.HIGH to "גבוהה",
+                app.magen.lock.EventSeverity.MEDIUM to "בינונית",
+                app.magen.lock.EventSeverity.LOW to "נמוכה",
+            ).forEach { (sev, label) ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("סמן כנקרא בפתיחה: $label", Modifier.weight(1f))
+                    Switch(checked = sev in app.magen.lock.EventLog.markReadOnOpen, onCheckedChange = { app.magen.lock.EventLog.setMarkReadOnOpen(sev, it) })
+                }
+            }
         }
         SpecCard("פרטיות") {
-            SpecToggle("בקשת אישור לפני שיתוף דוח אבחון")
-            Text("מגן פועלת מקומית. לא נדרש חשבון ענן או שירות בתשלום.")
+            Text("לפני שיתוף דוח אירועים מוצג תוכן הדוח המלא ורק אחרי אישורך הוא נשלח. מגן פועלת מקומית ולא נדרש חשבון ענן או שירות בתשלום.")
         }
     }
+}
+
+/** How strongly a settings category is enforced right now: by Android itself (Device Owner) or only by screen blocking. */
+private fun enforcementLevel(cat: SettingsCat, owner: Boolean): String = when {
+    cat.restriction != null && owner -> "נאכף ברמת המערכת (מצב חזק) ובנוסף בחסימת מסך"
+    cat.restriction != null -> "חסימת מסך דרך הנגישות; אכיפת מערכת זמינה רק במצב חזק"
+    else -> "חסימת מסך דרך הנגישות בלבד"
 }

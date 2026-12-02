@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -117,7 +118,7 @@ class MagenUiTest {
             val nodes = onAllNodesWithText(text).fetchSemanticsNodes()
             if (nodes.isEmpty()) return@waitUntil false
             match = onAllNodesWithText(text)[0]
-            runCatching { match.isDisplayed() }.getOrDefault(false)
+            runCatching { match.assertIsDisplayed(); true }.getOrDefault(false)
         }
         return match
     }
@@ -343,7 +344,8 @@ class MagenUiTest {
         assertTrue(EventLog.find(event.id)?.read == true)
 
         goToTab(NOTIFICATIONS_NAV)
-        compose.awaitDisplayed("בדיקת אירוע חוזר").assertIsDisplayed()
+        compose.await("בדיקת אירוע חוזר").performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithContentDescription("עוד")[0].performClick()
         compose.await("סמן הכול כלא נקרא").performClick()
         assertFalse(EventLog.find(event.id)?.read ?: true)
     }
@@ -358,6 +360,9 @@ class MagenUiTest {
         Store.setBlockPlay(true)
         compose.onAllNodesWithText("פריטים דורשים טיפול", substring = true)[0].assertIsDisplayed()
         compose.onAllNodes(hasClickAction() and hasText("החסימות מופעלות"))[0].performClick()
+        // Turning blocking off asks for the code again.
+        compose.await("הזן קוד כדי לכבות את החסימות").assertIsDisplayed()
+        enterPin("2468")
         compose.await("החסימות כבויות").assertIsDisplayed()
         assertFalse(Store.blockingEnabled)
         assertTrue(compose.onAllNodesWithText("פריטים דורשים טיפול").fetchSemanticsNodes().isEmpty())
@@ -435,10 +440,10 @@ class MagenUiTest {
         compose.await("חסימות").assertIsDisplayed()
         compose.onNodeWithTag("blocking_tab_1").performClick()
         compose.await("חסימת חלקי הגדרות").assertIsDisplayed()
-        compose.await("איך למצוא חלק מסוים בהגדרות?").assertIsDisplayed()
-        compose.onNodeWithText(str(R.string.cat_network)).performClick()
-        compose.await("חסימת ${str(R.string.cat_network)}").assertIsDisplayed()
-        compose.onAllNodesWithText("VPN")[1].performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText("לא מוצא חלק מסוים", substring = true)[0].assertIsDisplayed()
+        compose.onAllNodesWithContentDescription(str(R.string.open_sub_settings))[0].performScrollTo().performClick()
+        compose.await("תתי־הגדרות").assertIsDisplayed()
+        compose.onAllNodesWithText("VPN")[0].performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("סיום").performClick()
         compose.onNodeWithTag("blocking_back").performClick()
         compose.onNodeWithTag("blocking_tab_2").performClick()
@@ -448,28 +453,65 @@ class MagenUiTest {
         compose.await("זמנים").assertIsDisplayed()
         compose.onNodeWithTag("times_tab_0").performClick()
         compose.await("לוח זמנים לכל המכשיר").assertIsDisplayed()
-        compose.await("החלון חוצה חצות").assertIsDisplayed()
+        compose.await("הוסף זמן").assertIsDisplayed()
         compose.onNodeWithTag("times_tab_1").performClick()
-        compose.await("הקבוצות שלי").assertIsDisplayed()
+        compose.await("מכסה משותפת חדשה").assertIsDisplayed()
+        compose.runOnIdle { app.magen.lock.ExtrasStore.setCommunityModule(true) }
         compose.onNodeWithTag("times_tab_2").performClick()
-        compose.await("יום טוב שני: פעיל").assertIsDisplayed()
+        compose.await("חסימה בשבתות ובחגים יהודיים").assertIsDisplayed()
 
+        goToTab(NOTIFICATIONS_NAV)
+        compose.onAllNodesWithText("עדיין לא נרשמו אירועים.", substring = true)[0].performScrollTo().assertIsDisplayed()
         goToTab(R.string.nav_more)
-        compose.await("אבחון ויומן אירועים").performClick()
-        compose.await("יומן אירועים").performClick()
-        compose.await("יומן אבטחה").assertIsDisplayed()
-        compose.onAllNodesWithText("עדיין לא נרשמו אירועים.", substring = true)[0].assertIsDisplayed()
-        compose.await("חזרה").performClick()
-        compose.onAllNodes(hasClickAction() and hasText("הגדרות", substring = true))[0].performClick()
         compose.await("גיבוי ושחזור").performClick()
-        compose.await("פתיחת גיבוי ושחזור").performClick()
-        compose.await("בחירת קובץ לשחזור (טרם חובר)").assertIsDisplayed()
+        compose.await("צור גיבוי עכשיו").assertIsDisplayed()
+        // Tapping Settings in the navigation returns from a sub-page to the main Settings list.
+        goToTab(R.string.nav_more)
+        compose.await("מידע על מגן").assertIsDisplayed()
     }
 
     /**
      * Deliberately slow walkthrough so the CI recording is useful for a human review,
      * rather than a blur of short-lived activities from the individual tests.
      */
+    @Test
+    fun advancedToolsAreReachable() {
+        openMainScreenDirectly()
+        compose.onAllNodesWithText("כלים מתקדמים")[0].performScrollTo().performClick()
+        compose.await("סשני מיקוד").assertIsDisplayed()
+        fun open(row: String, landmark: String) {
+            compose.await(row).performClick()
+            compose.await(landmark)
+            compose.onAllNodesWithContentDescription("חזרה לכלים")[0].performClick()
+            compose.await("שותף אחריות")
+        }
+        open("סשני מיקוד", "התחל מיקוד")
+        open("מצב מחויבות", "הפעל מצב מחויבות")
+        open("חסימת אתרים", "סינון אתרים פעיל")
+        open("תנאים לפי מקום", "מקום חדש")
+        open("מפתח פיזי (NFC)", "קוד QR")
+        open("שותף אחריות", "צור קוד צימוד")
+    }
+
+    @Test
+    fun guidesAreSeparatePages() {
+        openMainScreenDirectly()
+        compose.runOnIdle { app.magen.lock.ui.openGuide() }
+        compose.await("הסברים קצרים לפי נושא. לוחצים על נושא כדי לקרוא.").assertIsDisplayed()
+        compose.await("מכסות זמן").performClick()
+        compose.await("מה זו מכסה?").assertIsDisplayed()
+        compose.onAllNodesWithContentDescription("חזרה")[0].performClick()
+        compose.await("לוחות זמנים").assertIsDisplayed()
+    }
+
+    @Test
+    fun protectionAreaHasTimeGuardSwitchAndGuideLinks() {
+        openMainScreenDirectly()
+        goToTab(R.string.nav_protection)
+        compose.await("הגנה מפני שינוי שעה ותאריך").performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText("מדריך: הפעלת מצב חזק")[0].performScrollTo().assertIsDisplayed()
+    }
+
     @Test
     fun recordedWalkthroughShowsEveryMainArea() {
         openMainScreenDirectly()
@@ -486,5 +528,109 @@ class MagenUiTest {
         instrumentation.waitForIdleSync()
         captureWalkthroughScreen("final-home")
         Thread.sleep(1200)
+
+        // The spec screens, captured under fixed names so the pictures can be reviewed without running the app.
+        fun shot(name: String) {
+            instrumentation.waitForIdleSync()
+            captureWalkthroughScreen(name)
+            Thread.sleep(600)
+        }
+        goToTab(R.string.nav_blockings)
+        compose.await("חסימות").assertIsDisplayed()
+        shot("spec-01-blockings-apps")
+        compose.onNodeWithTag("blocking_tab_1").performClick()
+        compose.await("חסימת חלקי הגדרות").assertIsDisplayed()
+        shot("spec-02-settings-categories")
+        compose.onAllNodesWithContentDescription(str(R.string.open_sub_settings))[0].performScrollTo().performClick()
+        compose.await("תתי־הגדרות").assertIsDisplayed()
+        shot("spec-03-network-category")
+        compose.onNodeWithText("סיום").performClick()
+        compose.onNodeWithTag("blocking_back").performClick()
+        compose.onNodeWithTag("blocking_tab_2").performClick()
+        compose.await("VideoStop").assertIsDisplayed()
+        shot("spec-04-videostop")
+
+        goToTab(R.string.nav_times)
+        compose.await("זמנים").assertIsDisplayed()
+        compose.onNodeWithTag("times_tab_0").performClick()
+        compose.await("הוסף זמן").assertIsDisplayed()
+        shot("spec-05-device-schedule")
+        compose.onNodeWithTag("times_tab_1").performClick()
+        compose.await("מכסה משותפת חדשה").assertIsDisplayed()
+        shot("spec-06-shared-quotas")
+        compose.runOnIdle { app.magen.lock.ExtrasStore.setCommunityModule(true) }
+        compose.onNodeWithTag("times_tab_2").performClick()
+        compose.await("חסימה בשבתות ובחגים יהודיים").assertIsDisplayed()
+        shot("spec-07-shabbat")
+
+        goToTab(R.string.nav_more)
+        shot("spec-08-more")
+        val pages = listOf(
+            "מראה ושפה" to "ערכת נושא",
+            "אבטחה וכניסה" to "שינוי קוד PIN",
+            "הרשאות והתראות הגנה" to "הרשאת התראות ב־Android",
+            "פרטיות" to "הסתרת מגן מצילומי מסך",
+            "גיבוי ושחזור" to "צור גיבוי עכשיו",
+            "מידע על מגן" to "עדכון האפליקציה",
+            "שחרור והסרה" to "אישור הסרה",
+        )
+        for ((i, p) in pages.withIndex()) {
+            compose.await(p.first).performClick()
+            compose.await(p.second).assertIsDisplayed()
+            Thread.sleep(1000)
+            shot("design-settings-${i + 1}")
+            goToTab(R.string.nav_more)
+            compose.await("מידע על מגן").assertIsDisplayed()
+        }
+        goToTab(R.string.nav_home)
+        compose.await("פעולות מהירות").assertIsDisplayed()
+        Thread.sleep(1000)
+        shot("design-home")
+        goToTab(R.string.nav_protection)
+        compose.await(str(R.string.protection_title)).assertIsDisplayed()
+        Thread.sleep(1000)
+        shot("design-protection")
+        goToTab(NOTIFICATIONS_NAV)
+        EventLog.record(
+            type = "demo.shot", title = "הגנה עצמית כבתה", message = "שירות הנגישות של מגן הופסק, והחסימות אינן נאכפות.",
+            technical = "demo", severity = EventSeverity.HIGH, state = EventState.UNRESOLVED,
+        )
+        compose.await("הגנה עצמית כבתה")
+        Thread.sleep(1500)
+        shot("design-notifications")
+        goToTab(R.string.nav_blockings)
+        compose.onNodeWithTag("blocking_tab_2").performClick()
+        compose.await("VideoStop").assertIsDisplayed()
+        Thread.sleep(1000)
+        shot("design-more-blocking")
+        goToTab(R.string.nav_home)
+        compose.onAllNodesWithText("כלים מתקדמים")[0].performScrollTo().performClick()
+        compose.await("סשני מיקוד").assertIsDisplayed()
+        Thread.sleep(1000)
+        shot("tools-hub")
+        for ((row, landmark, name) in listOf(
+            Triple("סשני מיקוד", "התחל מיקוד", "focus"),
+            Triple("מצב מחויבות", "הפעל מצב מחויבות", "commit"),
+            Triple("חסימת אתרים", "סינון אתרים פעיל", "web"),
+            Triple("תנאים לפי מקום", "מקום חדש", "places"),
+            Triple("מפתח פיזי (NFC)", "קוד QR", "key"),
+            Triple("שותף אחריות", "צור קוד צימוד", "partner"),
+        )) {
+            compose.await(row).performClick()
+            compose.await(landmark)
+            Thread.sleep(1000)
+            shot("tools-$name")
+            compose.onAllNodesWithContentDescription("חזרה לכלים")[0].performClick()
+            compose.await("שותף אחריות")
+        }
+        compose.runOnIdle { app.magen.lock.ui.openGuide() }
+        compose.await("הסברים קצרים לפי נושא. לוחצים על נושא כדי לקרוא.")
+        Thread.sleep(800)
+        shot("guides-hub")
+        compose.await("מכסות זמן").performClick()
+        compose.await("מה זו מכסה?")
+        Thread.sleep(800)
+        shot("guides-page")
+        compose.runOnIdle { app.magen.lock.ui.Session.showGuide = false }
     }
 }

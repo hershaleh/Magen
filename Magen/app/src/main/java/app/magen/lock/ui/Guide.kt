@@ -54,10 +54,8 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -310,7 +308,7 @@ fun SetupWizard() {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         ShieldBadge(72.dp)
-        Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.setup_sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
         PermissionCards(p, showOwner = Store.level == "strong")
         TextButton(onClick = { Session.skipSetup = true }, modifier = Modifier.fillMaxWidth()) {
@@ -430,7 +428,7 @@ fun LevelStep(onNext: () -> Unit) {
         Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(stringResource(R.string.level_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.level_title), style = MaterialTheme.typography.headlineSmall)
         LevelSelector(sel) { sel = it }
         CompareDialogLink()
         if (sel == "strong") {
@@ -451,121 +449,9 @@ fun LevelStep(onNext: () -> Unit) {
     }
 }
 
-// ---- strong mode guide -----------------------------------------------------------------------
-
-@Composable
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-fun GuideScreen(onClose: () -> Unit) {
-    BackHandler(onBack = onClose)
-    val clipboard = LocalClipboardManager.current
-    val copyCtx = LocalContext.current
-    val steps = listOf(
-        R.string.g1_t to R.string.g1_b,
-        R.string.g2_t to R.string.g2_b,
-        R.string.g3_t to R.string.g3_b,
-        R.string.g4_t to R.string.g4_b,
-        R.string.g5_t to R.string.g5_b,
-        R.string.g6_t to R.string.g6_b,
-    )
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.go_back)) }
-                Text(stringResource(R.string.guide_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            }
-            Text(stringResource(R.string.help_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-            SectionCard(stringResource(R.string.help_map_title)) {
-                Text(stringResource(R.string.help_map_body), style = MaterialTheme.typography.bodyMedium)
-                // Each link closes this screen and opens the tab that exists in the main menu.
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    listOf(
-                        Tabs.HOME to R.string.nav_home, Tabs.APPS to R.string.nav_apps, Tabs.PROTECTION to R.string.nav_protection,
-                        Tabs.TIMES to R.string.nav_times, Tabs.SETTINGS to R.string.nav_settings,
-                    ).forEach { (tab, label) ->
-                        TextButton(onClick = {
-                            Session.goTab = tab
-                            onClose()
-                        }) { Text(stringResource(label)) }
-                    }
-                }
-            }
-            SectionCard(stringResource(R.string.help_regular_title)) {
-                Text(stringResource(R.string.help_regular_body), style = MaterialTheme.typography.bodyMedium)
-            }
-            SectionCard(stringResource(R.string.help_status_title)) {
-                Text(stringResource(R.string.help_status_body), style = MaterialTheme.typography.bodyMedium)
-            }
-            SectionCard(stringResource(R.string.help_strong_title)) {
-                Text(stringResource(R.string.help_strong_body), style = MaterialTheme.typography.bodyMedium)
-                CompareDialogLink()
-            }
-            SectionCard(stringResource(R.string.help_release_title)) {
-                Text(stringResource(R.string.help_release_body), style = MaterialTheme.typography.bodyMedium)
-            }
-
-            Text(stringResource(R.string.guide_steps_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
-            Text(stringResource(R.string.guide_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-            steps.forEachIndexed { i, (t, b) ->
-                Card(
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Box(
-                            Modifier.size(32.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) { Text("${i + 1}", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold) }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(stringResource(t), fontWeight = FontWeight.Bold)
-                            Text(
-                                stringResource(b),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            if (i == 3 || i == 4) {
-                                val cmd = if (i == 3) "adb devices" else ADB_CMD
-                                CommandBox(cmd)
-                                TextButton(onClick = {
-                                    clipboard.setText(AnnotatedString(cmd))
-                                    toastCopied(copyCtx)
-                                }) {
-                                    Icon(Icons.Filled.ContentCopy, null, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.size(6.dp))
-                                    Text(stringResource(R.string.copy_cmd))
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            SectionCard(stringResource(R.string.guide_keeper_title)) {
-                Text(stringResource(R.string.guide_keeper_body), style = MaterialTheme.typography.bodyMedium)
-            }
-            SectionCard(stringResource(R.string.guide_trouble_title)) {
-                Text(stringResource(R.string.guide_trouble_body), style = MaterialTheme.typography.bodyMedium)
-            }
-            Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.error.copy(alpha = 0.12f)) {
-                Text(
-                    stringResource(R.string.guide_warn),
-                    color = MaterialTheme.colorScheme.error,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                )
-            }
-        }
-    }
-}
-
 /** Commands are always left-to-right, even in the Hebrew layout. */
 @Composable
-private fun CommandBox(cmd: String) {
+internal fun CommandBox(cmd: String) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
             Text(
@@ -675,7 +561,7 @@ fun SettingsGroups() {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     SGroup.entries.forEach { g ->
-        val cats = Catalog.settings.filter { it.group == g }
+        val cats = Catalog.settings.filter { it.group == g && it.parent == null }
         var open by rememberSaveable(g.name) { mutableStateOf(false) }
         val active = cats.count { it.id in Store.blockedSettings }
         Card(

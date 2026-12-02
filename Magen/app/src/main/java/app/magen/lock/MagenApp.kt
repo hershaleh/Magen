@@ -6,5 +6,7 @@ class MagenApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Store.init(this)
+        RuleStore.init(this)
+        ExtrasStore.init(this)
     }
 }

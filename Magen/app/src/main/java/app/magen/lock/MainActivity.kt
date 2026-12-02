@@ -54,6 +54,10 @@ class MainActivity : AppCompatActivity() {
         val animateUi = SpecUiPreferences.shouldAnimate(this)
         setContent {
             MagenTheme {
+                LaunchedEffect(ExtrasStore.secureScreen) {
+                    if (ExtrasStore.secureScreen) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                    else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                }
                 // Saved across rotation and language changes, so the opening screen shows once per start only.
                 var showLaunchScreen by rememberSaveable { mutableStateOf(animateUi) }
                 LaunchedEffect(Unit) {
