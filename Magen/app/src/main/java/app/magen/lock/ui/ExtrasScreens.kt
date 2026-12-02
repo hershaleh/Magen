@@ -45,13 +45,11 @@ import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -92,7 +90,7 @@ import kotlinx.coroutines.withContext
 private fun ToolPage(title: String, subtitle: String? = null, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(title, style = MaterialTheme.typography.headlineSmall)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         content()
@@ -541,7 +539,7 @@ private fun PartnerPage() {
             if (ExtrasStore.partnerSecret.isBlank()) {
                 Button(onClick = { ExtrasStore.newPairingSecret() }, modifier = Modifier.fillMaxWidth()) { Text("צור קוד צימוד") }
             } else {
-                Text(ExtrasStore.partnerSecret, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(ExtrasStore.partnerSecret, style = MaterialTheme.typography.headlineSmall)
                 OutlinedButton(onClick = { ctx.startActivity(ExtrasRuntime.shareIntent("קוד צימוד של מגן: ${ExtrasStore.partnerSecret}\nשמור אותו רק אצלך.")) }, modifier = Modifier.fillMaxWidth()) { Text("שלח לשותף") }
                 if (!ExtrasStore.commitmentActive()) TextButton(onClick = { ExtrasStore.forgetPartner(); name = ""; phone = ""; alerts = false }) { Text("הסר שותף וקוד") }
             }

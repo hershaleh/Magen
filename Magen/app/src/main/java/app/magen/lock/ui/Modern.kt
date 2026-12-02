@@ -78,14 +78,65 @@ fun FlatSection(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     val cs = androidx.compose.material3.MaterialTheme.colorScheme
-    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-        if (title != null) Text(title, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, color = cs.primary, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 2.dp))
-        if (subtitle != null) Text(subtitle, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp))
-        androidx.compose.foundation.layout.Spacer(Modifier.androidx_height(6.dp))
-        androidx.compose.material3.Surface(shape = RoundedCornerShape(28.dp), color = cs.group, modifier = Modifier.fillMaxWidth()) {
-            androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) { content() }
-        }
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+        if (title != null) Text(title, style = androidx.compose.material3.MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant, modifier = Modifier.padding(bottom = 2.dp))
+        if (subtitle != null) Text(subtitle, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
+        content()
     }
+}
+
+/** The big title at the top of a page. */
+@Composable
+fun PageTitle(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = androidx.compose.material3.MaterialTheme.typography.headlineSmall, modifier = modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp))
+}
+
+/** Same chip everywhere: a quiet tonal pill that fills with the accent tone when selected. */
+@Composable
+fun FilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shape: androidx.compose.ui.graphics.Shape? = null,
+    leadingIcon: (@Composable () -> Unit)? = null,
+) {
+    val cs = androidx.compose.material3.MaterialTheme.colorScheme
+    androidx.compose.material3.FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = label,
+        modifier = modifier,
+        enabled = enabled,
+        leadingIcon = leadingIcon,
+        shape = RoundedCornerShape(50),
+        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+            containerColor = cs.surfaceContainer,
+            selectedContainerColor = cs.secondaryContainer,
+            selectedLabelColor = cs.onSecondaryContainer,
+        ),
+        border = null,
+    )
+}
+
+/** Switch with a check mark in the thumb when on, as in Google's own apps. */
+@Composable
+fun Switch(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    androidx.compose.material3.Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier,
+        enabled = enabled,
+        thumbContent = if (checked) {
+            { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(androidx.compose.material3.SwitchDefaults.IconSize)) }
+        } else null,
+    )
 }
 
 private fun Modifier.androidx_height(h: androidx.compose.ui.unit.Dp): Modifier = this.then(Modifier.height(h))
@@ -104,18 +155,15 @@ fun FlatRow(
 ) {
     val cs = androidx.compose.material3.MaterialTheme.colorScheme
     androidx.compose.foundation.layout.Row(
-        modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(vertical = 12.dp).let { if (enabled) it else it.alpha(0.5f) },
+        modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(vertical = 14.dp).let { if (enabled) it else it.alpha(0.5f) },
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(20.dp),
     ) {
-        androidx.compose.material3.Surface(shape = RoundedCornerShape(12.dp), color = if (danger) cs.errorContainer else cs.primaryContainer.copy(alpha = 0.7f)) {
-            androidx.compose.material3.Icon(icon, null, Modifier.padding(9.dp).size(22.dp), tint = if (danger) cs.onErrorContainer else cs.primary)
-        }
+        androidx.compose.material3.Icon(icon, null, Modifier.size(24.dp), tint = if (danger) cs.error else cs.onSurfaceVariant)
         androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
             Text(title, style = androidx.compose.material3.MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = if (danger) cs.error else cs.onSurface)
             if (summary != null) Text(summary, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             if (status != null) Text(status, style = androidx.compose.material3.MaterialTheme.typography.labelMedium, color = cs.primary, fontWeight = FontWeight.SemiBold)
         }
-        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = cs.onSurfaceVariant)
     }
 }

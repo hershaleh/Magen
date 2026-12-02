@@ -304,7 +304,7 @@ fun GuideScreen(onClose: () -> Unit) {
             BackBar(onBack = { if (open != null) current = null else onClose() }, description = if (en) "Back" else "חזרה")
             if (open == null) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp)) {
-                    Text(if (en) "Guides" else "מדריכים", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(if (en) "Guides" else "מדריכים", style = MaterialTheme.typography.headlineSmall)
                     Text(
                         if (en) "Short guides by topic. Tap one to read it." else "הסברים קצרים לפי נושא. לוחצים על נושא כדי לקרוא.",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -342,7 +342,7 @@ private fun GuidePage(g: Guide, en: Boolean) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(if (en) g.title.en else g.title.he, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(if (en) g.title.en else g.title.he, style = MaterialTheme.typography.headlineSmall)
         g.blocks.forEach { b ->
             when (b) {
                 is H -> Text(if (en) b.t.en else b.t.he, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))

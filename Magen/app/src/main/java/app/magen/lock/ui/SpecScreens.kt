@@ -36,11 +36,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -158,6 +156,7 @@ fun BlockingsHub() {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            PageTitle("חסימות")
             FlatSection(null) {
                 labels.forEachIndexed { i, label ->
                     FlatRow(icons[i], label, summaries[i], modifier = Modifier.testTag("blocking_tab_$i")) { selected = i }
@@ -175,7 +174,8 @@ fun TimesHub() {
     androidx.compose.runtime.LaunchedEffect(NavReset.tick) { if (NavReset.tick != seenNav) selected = 0 }
     val labels = if (app.magen.lock.ExtrasStore.communityModule) listOf("כל המכשיר", "קבוצות", "שבת וחגים") else listOf("כל המכשיר", "קבוצות")
     Column(Modifier.fillMaxSize()) {
-        SegmentedTabs(labels, selected, { selected = it }, "times_tab_", Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
+        PageTitle("זמנים", Modifier.padding(horizontal = 16.dp))
+        SegmentedTabs(labels, selected, { selected = it }, "times_tab_", Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         Box(Modifier.weight(1f)) {
             when (selected) {
                 0 -> WholeDeviceScheduleScreen()

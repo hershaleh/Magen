@@ -308,7 +308,7 @@ fun SetupWizard() {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         ShieldBadge(72.dp)
-        Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.setup_sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
         PermissionCards(p, showOwner = Store.level == "strong")
         TextButton(onClick = { Session.skipSetup = true }, modifier = Modifier.fillMaxWidth()) {
@@ -428,7 +428,7 @@ fun LevelStep(onNext: () -> Unit) {
         Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(stringResource(R.string.level_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.level_title), style = MaterialTheme.typography.headlineSmall)
         LevelSelector(sel) { sel = it }
         CompareDialogLink()
         if (sel == "strong") {

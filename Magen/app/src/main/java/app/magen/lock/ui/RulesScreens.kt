@@ -25,7 +25,6 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
@@ -70,7 +69,7 @@ fun RulesScreen(onClose: () -> Unit) {
     BackHandler { if (page == Page.HUB) onClose() else page = Page.HUB }
     TabColumn {
         TextButton(onClick = { if (page == Page.HUB) onClose() else page = Page.HUB }) { Text(stringResource(R.string.rules_back)) }
-        Text(stringResource(R.string.rules_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.rules_title), style = MaterialTheme.typography.headlineSmall)
         if (RuleStore.readOnly) Text(stringResource(R.string.rules_readonly), color = MaterialTheme.colorScheme.error)
         when (page) {
             Page.HUB -> {

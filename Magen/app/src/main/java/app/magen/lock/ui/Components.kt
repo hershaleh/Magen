@@ -35,7 +35,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -115,7 +114,7 @@ fun PinPad(
     ) {
         icon()
         Spacer(Modifier.height(20.dp))
-        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         if (subtitle != null) {
             Text(
                 subtitle,
@@ -297,7 +296,7 @@ fun RecoveryFlow(onCancel: () -> Unit, onDone: () -> Unit) {
         ) {
             ShieldBadge()
             Spacer(Modifier.height(20.dp))
-            Text(stringResource(R.string.recovery_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.recovery_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Text(
                 stringResource(R.string.recovery_enter_sub),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -351,7 +350,7 @@ fun RecoveryCodeScreen(code: String, onDone: () -> Unit) {
     ) {
         ShieldBadge()
         Spacer(Modifier.height(20.dp))
-        Text(stringResource(R.string.recovery_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.recovery_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(
             stringResource(R.string.recovery_show_sub),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -428,21 +427,16 @@ fun SectionCard(title: String, subtitle: String? = null, content: @Composable Co
 
 @Composable
 fun IconTile(icon: ImageVector) {
-    Box(
-        Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-    }
+    Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
 }
 
 @Composable
 fun SwitchRow(icon: ImageVector, title: String, desc: String? = null, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         // One accessibility node per row, so a screen reader announces "title, description, switch, on/off".
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         IconTile(icon)
         Column(Modifier.weight(1f)) {

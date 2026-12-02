@@ -55,7 +55,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -144,7 +143,7 @@ fun SettingsHub(
     if (current == null) {
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                Text("הגדרות", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("הגדרות", style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.size(10.dp))
                 OutlinedTextField(
                     value = query,
@@ -210,26 +209,16 @@ private fun SettingsResultRow(title: String, where: String, icon: ImageVector, o
 @Composable
 private fun SettingsCategoryRow(item: SettingsCategory, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 11.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        Surface(
-            modifier = Modifier.size(42.dp),
-            shape = RoundedCornerShape(14.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer,
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(item.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-            }
-        }
-        Spacer(Modifier.width(14.dp))
+        Icon(item.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(item.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(item.title, style = MaterialTheme.typography.bodyLarge)
             Text(item.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
 }
 
 @Composable
@@ -304,8 +293,8 @@ private fun SettingsInfo(title: String, summary: String? = null) {
 
 @Composable
 private fun SettingsAction(title: String, summary: String? = null, action: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = action).padding(vertical = 10.dp)) {
-        Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+    Column(Modifier.fillMaxWidth().clickable(onClick = action).padding(vertical = 12.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
         if (summary != null) Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -318,7 +307,7 @@ private fun NotificationsSettings() {
         Text("התראה במכשיר כשמשהו קורה בהגנה", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
             listOf("כבוי", "קריטיים בלבד", "חשובים", "הכול").forEachIndexed { i, label ->
-                androidx.compose.material3.FilterChip(selected = ExtrasStore.notifyLevel == i, onClick = { ExtrasStore.setNotifyLevel(i) }, label = { Text(label) })
+                FilterChip(selected = ExtrasStore.notifyLevel == i, onClick = { ExtrasStore.setNotifyLevel(i) }, label = { Text(label) })
             }
         }
         Text(
@@ -343,7 +332,7 @@ private fun NotificationsSettings() {
         Text("כמה זמן לשמור אירועים שנפתרו", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
             listOf<Pair<Int?, String>>(null to "ללא הגבלה", 30 to "30 יום", 90 to "90 יום", 365 to "שנה").forEach { (days, label) ->
-                androidx.compose.material3.FilterChip(selected = EventLog.retentionDays == days, onClick = { EventLog.setRetention(days) }, label = { Text(label) })
+                FilterChip(selected = EventLog.retentionDays == days, onClick = { EventLog.setRetention(days) }, label = { Text(label) })
             }
         }
         Text("אירועים פתוחים נשמרים תמיד, בלי קשר להגדרה.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -362,7 +351,7 @@ private fun AppearanceSettings() {
     SettingsGroup("ערכת נושא") {
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("בהיר", "כהה", "לפי המכשיר").forEachIndexed { i, label ->
-                androidx.compose.material3.FilterChip(
+                FilterChip(
                     selected = theme == i,
                     onClick = { SpecUiPreferences.setThemeMode(context, i) },
                     label = { Text(label, maxLines = 1) },
@@ -422,7 +411,7 @@ private fun AppearanceSettings() {
         Text("מיקום הניווט", fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp))
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("סרגל תחתון" to 1, "סרגל עליון" to 2, "תפריט צד" to 0).forEach { (label, mode) ->
-                androidx.compose.material3.FilterChip(
+                FilterChip(
                     selected = SpecUiPreferences.navigationMode == mode,
                     onClick = { SpecUiPreferences.setNavigationMode(context, mode) },
                     label = { Text(label, maxLines = 1) },
@@ -469,7 +458,7 @@ private fun SecuritySettings(ctx: Context, onChangePin: () -> Unit, onRecovery: 
         Text("כמה קודים שגויים מותרים לפני שהמקלדת ננעלת", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(3 to "3 ניסיונות", 5 to "5 (ברירת מחדל)", 10 to "10 ניסיונות").forEach { (n, label) ->
-                androidx.compose.material3.FilterChip(
+                FilterChip(
                     selected = max == n,
                     onClick = { ExtrasStore.setMaxAttempts(n) },
                     label = { Text(label, maxLines = 1) },

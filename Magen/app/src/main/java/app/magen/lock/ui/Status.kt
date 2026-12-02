@@ -320,45 +320,35 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
         return
     }
     MagenScreen {
+        PageTitle("מגן")
         // This switch controls user-configured blocking rules. Magen's self-protection remains independent.
         Surface(
             onClick = { if (Store.blockingEnabled) pending = 1 else Store.updateBlockingEnabled(true) },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(36.dp),
-            color = Color.Transparent,
+            shape = RoundedCornerShape(32.dp),
+            color = if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
-            Box(
-                Modifier.fillMaxWidth()
-                    .background(
-                        if (on) HeroBrush
-                        else Brush.linearGradient(listOf(Color(0xFF64748B), Color(0xFF94A3B8))),
-                        RoundedCornerShape(36.dp),
+            Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Icon(
+                    Icons.Outlined.Shield,
+                    contentDescription = null,
+                    tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.size(44.dp),
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        stringResource(if (on) R.string.home_on else R.string.home_off),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                     )
-                    .padding(26.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Box(
-                        Modifier.size(64.dp).background(Color.White.copy(alpha = 0.2f), CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.Outlined.Shield, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp))
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            stringResource(if (on) R.string.home_on else R.string.home_off),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                        )
-                        Text(
-                            if (!on && Store.pausedUntil > 0L) stringResource(
-                                R.string.home_paused_until,
-                                android.text.format.DateFormat.getTimeFormat(ctx).format(java.util.Date(Store.pausedUntil)),
-                            ) else stringResource(if (on) R.string.home_on_hint else R.string.home_off_hint),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.85f),
-                        )
-                    }
+                    Text(
+                        if (!on && Store.pausedUntil > 0L) stringResource(
+                            R.string.home_paused_until,
+                            android.text.format.DateFormat.getTimeFormat(ctx).format(java.util.Date(Store.pausedUntil)),
+                        ) else stringResource(if (on) R.string.home_on_hint else R.string.home_off_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (on) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
@@ -366,7 +356,7 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
         if (on) {
             OutlinedButton(onClick = { pending = 2 }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_pause_hour)) }
         } else if (Store.pausedUntil > 0L) {
-            OutlinedButton(onClick = { Store.updateBlockingEnabled(true) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_resume)) }
+            Button(onClick = { Store.updateBlockingEnabled(true) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_resume)) }
         }
 
         if (problems.isNotEmpty() && hasAnyRule() && Store.blockingEnabled) {
@@ -393,8 +383,8 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
         }
 
         ActiveToolsBanner()
-        Text(stringResource(R.string.home_overview), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+        Text(stringResource(R.string.home_overview), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HomeStat(Modifier.weight(1f), Icons.Outlined.Apps, Store.locked.size, R.string.home_stat_apps) { onNavigate(Tabs.BLOCKINGS) }
             HomeStat(Modifier.weight(1f), Icons.Outlined.Schedule, ruleCount, R.string.home_stat_rules) { onNavigate(Tabs.TIMES) }
             HomeStat(Modifier.weight(1f), Icons.Outlined.Tune, Store.blockedSettings.size, R.string.home_stat_settings) { onNavigate(Tabs.BLOCKINGS) }
@@ -411,15 +401,9 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
 
 @Composable
 private fun HomeStat(modifier: Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector, value: Int, @StringRes label: Int, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.fillMaxHeight(),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.group,
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text("$value", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(20.dp), color = Color.Transparent) {
+        Column(Modifier.padding(vertical = 8.dp, horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("$value", style = MaterialTheme.typography.headlineMedium)
             Text(stringResource(label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -437,9 +421,8 @@ private fun HomeAction(icon: androidx.compose.ui.graphics.vector.ImageVector, @S
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

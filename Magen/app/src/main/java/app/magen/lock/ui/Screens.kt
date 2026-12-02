@@ -84,11 +84,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Switch
 import androidx.compose.material.icons.outlined.Info
 import app.magen.lock.ExtrasStore
 import androidx.compose.material3.MaterialTheme
@@ -477,28 +475,15 @@ fun MainScaffold() {
                 containerColor = MaterialTheme.colorScheme.background,
                 topBar = {
                     Column(Modifier.fillMaxWidth().statusBarsPadding()) {
-                        Surface(color = MaterialTheme.colorScheme.surface) {
-                            Row(
-                                Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                if (navigationMode == 0) {
-                                    IconButton(onClick = openDrawer) {
-                                        Icon(Icons.Outlined.Menu, contentDescription = stringResource(R.string.open_menu))
-                                    }
+                        if (navigationMode == 0) {
+                            Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = openDrawer) {
+                                    Icon(Icons.Outlined.Menu, contentDescription = stringResource(R.string.open_menu))
                                 }
-                                ShieldBadge(32.dp)
-                                Text(
-                                    stringResource(R.string.app_name),
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.weight(1f),
-                                )
                             }
                         }
                         if (navigationMode == 2) {
-                            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
+                            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp, modifier = Modifier.height(72.dp)) {
                                 navItems.forEach { (target, label, icon) ->
                                     NavigationBarItem(
                                         selected = tab == target,
@@ -513,7 +498,7 @@ fun MainScaffold() {
                 },
                 bottomBar = {
                     if (navigationMode == 1) {
-                        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
+                        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp, modifier = Modifier.height(72.dp)) {
                             navItems.forEach { (target, label, icon) ->
                                 NavigationBarItem(
                                     selected = tab == target,
@@ -606,7 +591,7 @@ fun ProtectionTab(onOpenHome: () -> Unit) {
     val fix: (Fix) -> Unit = { openFix(ctx, it) {} }
 
     TabColumn {
-        Text(stringResource(R.string.protection_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.protection_title), style = MaterialTheme.typography.headlineSmall)
 
         CompactProtectionCard(stringResource(R.string.grp_play), stringResource(R.string.grp_play_desc)) {
             SwitchRow(
@@ -737,7 +722,7 @@ fun MoreTab(onChangePin: () -> Unit, onRecovery: () -> Unit, onOpenHome: () -> U
 
     TabColumn {
         if (!releaseOnly) {
-        Text(stringResource(R.string.more_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.more_title), style = MaterialTheme.typography.headlineSmall)
 
         SectionCard(stringResource(R.string.more_code_title)) {
             if (Bio.available(ctx)) {
