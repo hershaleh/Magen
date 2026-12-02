@@ -307,10 +307,13 @@ class MagenUiTest {
     fun homeScreenLoadsWithAllSixNavigationAreas() {
         openMainScreenDirectly()
         compose.await(str(R.string.app_name)).assertIsDisplayed()
-        for ((label, _) in areas) {
+        // The bar holds four destinations; Settings is the gear and Times is a tile on Home.
+        for ((label, _) in areas.filter { it.first != R.string.nav_times && it.first != R.string.nav_more }) {
             compose.onAllNodes(hasClickAction() and hasText(navLabel(label)))[0].assertIsDisplayed()
         }
+        compose.onAllNodesWithContentDescription("הגדרות")[0].assertIsDisplayed()
     }
+
     @Test
     fun themeSelectionIsAppliedImmediatelyAndSaved() {
         openMainScreenDirectly()
