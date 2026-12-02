@@ -194,12 +194,12 @@ class MagenUiTest {
         if (inBar) {
             compose.onAllNodes(hasClickAction() and hasText(label))[0].performClick()
         } else {
-            // Times and Settings are not in the four-item bar; they open from a tile and the gear.
-            val tab = when (target) {
-                R.string.nav_times -> app.magen.lock.ui.Tabs.TIMES
-                else -> app.magen.lock.ui.Tabs.SETTINGS
+            // Times and Settings are not in the four-item bar: Times opens from a tile, Settings from the gear.
+            if (target == R.string.nav_times) {
+                compose.runOnIdle { app.magen.lock.ui.Session.goTab = app.magen.lock.ui.Tabs.TIMES }
+            } else {
+                compose.onAllNodesWithContentDescription("הגדרות")[0].performClick()
             }
-            compose.runOnIdle { app.magen.lock.ui.Session.goTab = tab }
         }
         compose.waitForIdle()
     }

@@ -485,6 +485,11 @@ fun MainScaffold() {
                         }
                         if (navigationMode != 0) {
                             Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    stringResource(R.string.app_name),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                )
                                 Spacer(Modifier.weight(1f))
                                 IconButton(onClick = { go(Tabs.SETTINGS) }) {
                                     Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.nav_settings))
