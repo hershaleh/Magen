@@ -814,5 +814,7 @@
     <string name="blocked_place">Blocked at this place.</string>
     <string name="blocked_web">This website is blocked.</string>
     <string name="home_action_tools">Advanced tools</string>
+    <string name="checkup_ok">Protection is on and healthy</string>
+    <string name="checkup_issues">%d things to fix</string>
 </resources>
 

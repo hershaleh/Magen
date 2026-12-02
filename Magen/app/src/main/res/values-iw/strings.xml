@@ -814,5 +814,7 @@
     <string name="blocked_place">חסום במקום הזה.</string>
     <string name="blocked_web">האתר הזה חסום.</string>
     <string name="home_action_tools">כלים מתקדמים</string>
+    <string name="checkup_ok">ההגנה פעילה ותקינה</string>
+    <string name="checkup_issues">%d דברים לתיקון</string>
 </resources>
 

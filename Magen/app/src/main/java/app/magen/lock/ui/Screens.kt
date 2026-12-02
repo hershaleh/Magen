@@ -606,6 +606,7 @@ fun ProtectionTab(onOpenHome: () -> Unit) {
 
     TabColumn {
         Text(stringResource(R.string.protection_title), style = MaterialTheme.typography.headlineSmall)
+        CheckupHeader(fix)
 
         CompactProtectionCard(stringResource(R.string.grp_play), stringResource(R.string.grp_play_desc)) {
             SwitchRow(
