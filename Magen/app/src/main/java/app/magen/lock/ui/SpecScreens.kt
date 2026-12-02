@@ -160,7 +160,6 @@ fun BlockingsHub() {
         ) {
             labels.forEachIndexed { i, label ->
                 FlatRow(icons[i], label, summaries[i], modifier = Modifier.testTag("blocking_tab_$i")) { selected = i }
-                androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             }
             GuideLink("blocking", "מדריך: חסימת אפליקציות והגדרות")
         }

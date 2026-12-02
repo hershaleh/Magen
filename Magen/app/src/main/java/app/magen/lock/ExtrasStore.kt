@@ -97,7 +97,7 @@ object ExtrasStore {
         communityModule = sp.getBoolean("community", RuleStore.config.shabbat.enabled)
         timeGuard = sp.getBoolean("timeGuard", false)
         maxAttempts = sp.getInt("maxAttempts", 5).let { if (it == 3 || it == 10) it else 5 }
-        accent = sp.getInt("accent", 0).coerceIn(0, 5)
+        accent = sp.getInt("accent", 0).coerceIn(0, 6)
         notifyLevel = sp.getInt("notifyLevel", 2).coerceIn(0, 3)
         secureScreen = sp.getBoolean("secureScreen", false)
         extraTime = (sp.getStringSet("extraTime", emptySet()) ?: emptySet()).mapNotNull {
@@ -302,7 +302,7 @@ object ExtrasStore {
     }
 
     @JvmName("applyAccent")
-    fun setAccent(i: Int) { accent = i.coerceIn(0, 5); sp.edit().putInt("accent", accent).apply() }
+    fun setAccent(i: Int) { accent = i.coerceIn(0, 6); sp.edit().putInt("accent", accent).apply() }
 
     @JvmName("applyNotifyLevel")
     fun setNotifyLevel(i: Int) {

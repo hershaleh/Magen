@@ -498,7 +498,7 @@ fun MainScaffold() {
                             }
                         }
                         if (navigationMode == 2) {
-                            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
                                 navItems.forEach { (target, label, icon) ->
                                     NavigationBarItem(
                                         selected = tab == target,
@@ -513,7 +513,7 @@ fun MainScaffold() {
                 },
                 bottomBar = {
                     if (navigationMode == 1) {
-                        NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
                             navItems.forEach { (target, label, icon) ->
                                 NavigationBarItem(
                                     selected = tab == target,
@@ -710,7 +710,6 @@ private fun ReleaseOption(
     Column {
         FlatRow(icon, title, desc, null, enabled = enabled, danger = danger, onClick = onClick)
         if (warn != null) Text(warn, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 52.dp, bottom = 8.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
     }
 }
 

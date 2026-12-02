@@ -121,7 +121,6 @@ private fun Chips(options: List<String>, selected: Int, onSelect: (Int) -> Unit)
 @Composable
 private fun ToolRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, summary: String, status: String?, onClick: () -> Unit) {
     FlatRow(icon, title, summary, status, onClick = onClick)
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 }
 
 private fun clock(ms: Long): String {

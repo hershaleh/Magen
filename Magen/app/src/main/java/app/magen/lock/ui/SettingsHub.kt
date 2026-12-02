@@ -66,6 +66,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -371,7 +373,8 @@ private fun AppearanceSettings() {
     }
     Spacer(Modifier.size(10.dp))
     SettingsGroup("צבע האפליקציה") {
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ACCENTS.forEachIndexed { i, a ->
                 val chosen = ExtrasStore.accent == i
                 Box(
@@ -382,8 +385,17 @@ private fun AppearanceSettings() {
                     contentAlignment = Alignment.Center,
                 ) { if (chosen) Icon(androidx.compose.material.icons.Icons.Filled.Check, a.he, tint = androidx.compose.ui.graphics.Color.White) }
             }
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                Box(
+                    Modifier.size(44.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(Brush.sweepGradient(listOf(Color(0xFF4285F4), Color(0xFF34A853), Color(0xFFFBBC04), Color(0xFFEA4335), Color(0xFF4285F4))))
+                        .clickable { ExtrasStore.setAccent(DYNAMIC_ACCENT) },
+                    contentAlignment = Alignment.Center,
+                ) { if (ExtrasStore.accent == DYNAMIC_ACCENT) Icon(androidx.compose.material.icons.Icons.Filled.Check, "Material You", tint = Color.White) }
+            }
         }
-        Text(ACCENTS[ExtrasStore.accent.coerceIn(0, ACCENTS.lastIndex)].he, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(if (ExtrasStore.accent == DYNAMIC_ACCENT) "לפי הטפט (Material You)" else ACCENTS[ExtrasStore.accent.coerceIn(0, ACCENTS.lastIndex)].he, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     Spacer(Modifier.size(10.dp))
     SettingsGroup("שפה וכיוון") {

@@ -77,14 +77,13 @@ fun FlatSection(
     divider: Boolean = true,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
-    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
-        if (title != null) Text(title, style = androidx.compose.material3.MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = androidx.compose.material3.MaterialTheme.colorScheme.primary)
-        if (subtitle != null) Text(subtitle, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
-        androidx.compose.foundation.layout.Spacer(Modifier.androidx_height(8.dp))
-        content()
-        if (divider) {
-            androidx.compose.foundation.layout.Spacer(Modifier.androidx_height(14.dp))
-            androidx.compose.material3.HorizontalDivider(color = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+    val cs = androidx.compose.material3.MaterialTheme.colorScheme
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+        if (title != null) Text(title, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, color = cs.primary, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 2.dp))
+        if (subtitle != null) Text(subtitle, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp))
+        androidx.compose.foundation.layout.Spacer(Modifier.androidx_height(6.dp))
+        androidx.compose.material3.Surface(shape = RoundedCornerShape(28.dp), color = cs.group, modifier = Modifier.fillMaxWidth()) {
+            androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) { content() }
         }
     }
 }

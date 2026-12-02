@@ -8,6 +8,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -50,8 +53,10 @@ private val Dark = darkColorScheme(
 )
 
 private val MagenTypography = Typography(
-    headlineSmall = TextStyle(fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold),
-    titleLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold),
+    headlineLarge = TextStyle(fontSize = 34.sp, lineHeight = 42.sp, fontWeight = FontWeight.Medium),
+    headlineMedium = TextStyle(fontSize = 30.sp, lineHeight = 38.sp, fontWeight = FontWeight.Medium),
+    headlineSmall = TextStyle(fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.Medium),
+    titleLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium),
     titleMedium = TextStyle(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
     bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 22.sp),
     bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
@@ -61,9 +66,80 @@ private val MagenTypography = Typography(
     labelSmall = TextStyle(fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
 )
 
+/** The hero gradient, taken from the current colour scheme so it follows the accent and Material You. */
 val HeroBrush: Brush
-    get() = if (app.magen.lock.ExtrasStore.accent == 0) Brush.linearGradient(listOf(Color(0xFF4F46E5), Color(0xFF7C3AED), Color(0xFF0EA5A4)))
-    else ACCENTS[app.magen.lock.ExtrasStore.accent.coerceIn(0, ACCENTS.lastIndex)].let { Brush.linearGradient(listOf(it.light, it.dark.copy(alpha = 0.85f), it.light)) }
+    @Composable get() {
+        val p = MaterialTheme.colorScheme.primary
+        return Brush.linearGradient(listOf(p, lerp(p, Color(0xFF0EA5A4), 0.45f), lerp(p, MaterialTheme.colorScheme.tertiary, 0.5f)))
+    }
+
+/** Index of the "colours from the wallpaper" choice; it exists only on Android 12 and later. */
+val DYNAMIC_ACCENT = 6
+
+/** The colour the grouped lists sit on: white-ish in light mode, a raised tone in dark mode. */
+val ColorScheme.group: Color
+    get() = if (background.luminance() > 0.5f) surfaceContainerLowest else surfaceContainerHigh
+
+private fun tonalScheme(seed: Color, container: Color, dark: Boolean): ColorScheme {
+    val white = Color.White
+    val black = Color(0xFF0B0C10)
+    return if (!dark) lightColorScheme(
+        primary = seed,
+        onPrimary = white,
+        primaryContainer = container,
+        onPrimaryContainer = lerp(seed, black, 0.7f),
+        secondary = lerp(seed, Color(0xFF475569), 0.55f),
+        onSecondary = white,
+        secondaryContainer = lerp(white, seed, 0.14f),
+        onSecondaryContainer = lerp(seed, black, 0.65f),
+        tertiary = lerp(seed, Color(0xFF0EA5A4), 0.5f),
+        tertiaryContainer = lerp(white, Color(0xFF0EA5A4), 0.16f),
+        onTertiaryContainer = Color(0xFF053B3A),
+        background = lerp(white, seed, 0.05f),
+        onBackground = Color(0xFF14172B),
+        surface = lerp(white, seed, 0.05f),
+        onSurface = Color(0xFF14172B),
+        surfaceVariant = lerp(white, seed, 0.11f),
+        onSurfaceVariant = Color(0xFF5A6078),
+        surfaceContainerLowest = white,
+        surfaceContainerLow = lerp(white, seed, 0.035f),
+        surfaceContainer = lerp(white, seed, 0.07f),
+        surfaceContainerHigh = lerp(white, seed, 0.10f),
+        surfaceContainerHighest = lerp(white, seed, 0.13f),
+        outline = Color(0xFF7A8096),
+        outlineVariant = lerp(Color(0xFFD9DCE8), seed, 0.12f),
+        error = Color(0xFFDC2626),
+        errorContainer = Color(0xFFFFE2E0),
+        onErrorContainer = Color(0xFF5C0A0A),
+    ) else darkColorScheme(
+        primary = seed,
+        onPrimary = lerp(black, seed, 0.12f),
+        primaryContainer = container,
+        onPrimaryContainer = lerp(white, seed, 0.2f),
+        secondary = lerp(seed, Color(0xFFB6BDD0), 0.5f),
+        secondaryContainer = lerp(black, seed, 0.28f),
+        onSecondaryContainer = lerp(white, seed, 0.2f),
+        tertiary = lerp(seed, Color(0xFF2DD4BF), 0.5f),
+        tertiaryContainer = lerp(black, Color(0xFF2DD4BF), 0.2f),
+        onTertiaryContainer = Color(0xFFBFF5EC),
+        background = lerp(black, seed, 0.05f),
+        onBackground = Color(0xFFE8EAF6),
+        surface = lerp(black, seed, 0.05f),
+        onSurface = Color(0xFFE8EAF6),
+        surfaceVariant = lerp(black, seed, 0.16f),
+        onSurfaceVariant = Color(0xFFA9AFC6),
+        surfaceContainerLowest = lerp(black, seed, 0.03f),
+        surfaceContainerLow = lerp(black, seed, 0.07f),
+        surfaceContainer = lerp(black, seed, 0.10f),
+        surfaceContainerHigh = lerp(black, seed, 0.14f),
+        surfaceContainerHighest = lerp(black, seed, 0.18f),
+        outline = Color(0xFF8B91A8),
+        outlineVariant = lerp(Color(0xFF2B3040), seed, 0.14f),
+        error = Color(0xFFF87171),
+        errorContainer = Color(0xFF5C1A1A),
+        onErrorContainer = Color(0xFFFFD9D6),
+    )
+}
 
 /** Accent colours: name (Hebrew), name (English), light primary, light container, dark primary, dark container. */
 class Accent(val he: String, val en: String, val light: Color, val lightContainer: Color, val dark: Color, val darkContainer: Color)
@@ -84,17 +160,24 @@ fun MagenTheme(content: @Composable () -> Unit) {
         1 -> true
         else -> isSystemInDarkTheme()
     }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val choice = app.magen.lock.ExtrasStore.accent
+    val scheme = if (choice == DYNAMIC_ACCENT && android.os.Build.VERSION.SDK_INT >= 31) {
+        val d = if (darkTheme) androidx.compose.material3.dynamicDarkColorScheme(context) else androidx.compose.material3.dynamicLightColorScheme(context)
+        d.copy(background = d.surfaceContainerLow, surface = d.surfaceContainerLow)
+    } else {
+        val a = ACCENTS[choice.coerceIn(0, ACCENTS.lastIndex)]
+        if (darkTheme) tonalScheme(a.dark, a.darkContainer, true) else tonalScheme(a.light, a.lightContainer, false)
+    }
     MaterialTheme(
-        colorScheme = ACCENTS[app.magen.lock.ExtrasStore.accent.coerceIn(0, ACCENTS.lastIndex)].let { a ->
-            if (darkTheme) Dark.copy(primary = a.dark, primaryContainer = a.darkContainer, tertiary = a.dark)
-            else Light.copy(primary = a.light, primaryContainer = a.lightContainer, onPrimaryContainer = a.light.copy(alpha = 1f).let { Color(0xFF14172B) }, tertiary = a.light)
-        },
+        colorScheme = scheme,
         typography = MagenTypography,
         shapes = Shapes(
-            small = RoundedCornerShape(12.dp),
-            medium = RoundedCornerShape(16.dp),
-            large = RoundedCornerShape(20.dp),
-            extraLarge = RoundedCornerShape(24.dp),
+            extraSmall = RoundedCornerShape(8.dp),
+            small = RoundedCornerShape(14.dp),
+            medium = RoundedCornerShape(20.dp),
+            large = RoundedCornerShape(28.dp),
+            extraLarge = RoundedCornerShape(36.dp),
         ),
         content = content,
     )

@@ -324,7 +324,7 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
         Surface(
             onClick = { if (Store.blockingEnabled) pending = 1 else Store.updateBlockingEnabled(true) },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(36.dp),
             color = Color.Transparent,
         ) {
             Box(
@@ -332,9 +332,9 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
                     .background(
                         if (on) HeroBrush
                         else Brush.linearGradient(listOf(Color(0xFF64748B), Color(0xFF94A3B8))),
-                        RoundedCornerShape(28.dp),
+                        RoundedCornerShape(36.dp),
                     )
-                    .padding(22.dp),
+                    .padding(26.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Box(
@@ -393,18 +393,19 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
         }
 
         ActiveToolsBanner()
-        Text(stringResource(R.string.home_overview), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.home_overview), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
             HomeStat(Modifier.weight(1f), Icons.Outlined.Apps, Store.locked.size, R.string.home_stat_apps) { onNavigate(Tabs.BLOCKINGS) }
             HomeStat(Modifier.weight(1f), Icons.Outlined.Schedule, ruleCount, R.string.home_stat_rules) { onNavigate(Tabs.TIMES) }
             HomeStat(Modifier.weight(1f), Icons.Outlined.Tune, Store.blockedSettings.size, R.string.home_stat_settings) { onNavigate(Tabs.BLOCKINGS) }
         }
 
-        Text(stringResource(R.string.home_quick), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        HomeAction(Icons.Outlined.Shield, R.string.home_action_protection) { onNavigate(Tabs.PROTECTION) }
-        HomeAction(Icons.Outlined.Schedule, R.string.home_action_times) { onNavigate(Tabs.TIMES) }
-        HomeAction(Icons.Outlined.Apps, R.string.home_action_apps) { onNavigate(Tabs.BLOCKINGS) }
-        HomeAction(Icons.Outlined.Tune, R.string.home_action_tools) { Session.route = "tools" }
+        FlatSection(stringResource(R.string.home_quick)) {
+            HomeAction(Icons.Outlined.Shield, R.string.home_action_protection) { onNavigate(Tabs.PROTECTION) }
+            HomeAction(Icons.Outlined.Schedule, R.string.home_action_times) { onNavigate(Tabs.TIMES) }
+            HomeAction(Icons.Outlined.Apps, R.string.home_action_apps) { onNavigate(Tabs.BLOCKINGS) }
+            HomeAction(Icons.Outlined.Tune, R.string.home_action_tools) { Session.route = "tools" }
+        }
     }
 }
 
@@ -413,10 +414,10 @@ private fun HomeStat(modifier: Modifier, icon: androidx.compose.ui.graphics.vect
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxHeight(),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.group,
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Text("$value", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(stringResource(label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
