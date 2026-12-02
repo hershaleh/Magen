@@ -483,7 +483,7 @@ fun MainScaffold() {
                             }
                         }
                         if (navigationMode == 2) {
-                            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp, modifier = Modifier.height(72.dp)) {
+                            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
                                 navItems.forEach { (target, label, icon) ->
                                     NavigationBarItem(
                                         selected = tab == target,
@@ -498,7 +498,7 @@ fun MainScaffold() {
                 },
                 bottomBar = {
                     if (navigationMode == 1) {
-                        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp, modifier = Modifier.height(72.dp)) {
+                        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
                             navItems.forEach { (target, label, icon) ->
                                 NavigationBarItem(
                                     selected = tab == target,

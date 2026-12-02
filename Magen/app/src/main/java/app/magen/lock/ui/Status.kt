@@ -494,19 +494,20 @@ fun adminLine(p: Perms): Line =
 
 @Composable
 fun StatusLine(line: Line, onFix: (Fix) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.Top) {
-        Icon(sevIcon(line.sev), stringResource(sevLabel(line.sev)), tint = sevColor(line.sev), modifier = Modifier.size(20.dp))
-        Column(Modifier.weight(1f).padding(start = 8.dp)) {
-            if (line.title != null) Text(stringResource(line.title), fontWeight = FontWeight.SemiBold)
+    val attention = line.sev == Sev.BAD || line.sev == Sev.WARN
+    Column(Modifier.fillMaxWidth().padding(start = 44.dp, bottom = 8.dp)) {
+        if (line.title != null) Text(stringResource(line.title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (attention) Icon(sevIcon(line.sev), stringResource(sevLabel(line.sev)), tint = sevColor(line.sev), modifier = Modifier.padding(top = 2.dp).size(16.dp))
             Text(
                 stringResource(line.text, *line.args.toTypedArray()),
                 style = MaterialTheme.typography.bodySmall,
-                color = if (line.sev == Sev.BAD || line.sev == Sev.WARN) sevColor(line.sev) else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (attention) sevColor(line.sev) else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            val fix = line.fix
-            if (fix != null && (line.sev == Sev.WARN || line.sev == Sev.BAD)) {
-                TextButton(onClick = { onFix(fix) }) { Text(stringResource(fixLabel(fix))) }
-            }
+        }
+        val fix = line.fix
+        if (fix != null && attention) {
+            TextButton(onClick = { onFix(fix) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp)) { Text(stringResource(fixLabel(fix))) }
         }
     }
 }
