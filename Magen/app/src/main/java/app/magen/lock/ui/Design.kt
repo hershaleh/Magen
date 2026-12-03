@@ -61,6 +61,7 @@ object Tabs {
     const val TIMES = 2
     const val PROTECTION = 3
     const val MORE = 4
+    const val NOTIFICATIONS = 5
     const val SETTINGS = MORE
 }
 

@@ -816,5 +816,15 @@
     <string name="home_action_tools">כלים מתקדמים</string>
     <string name="checkup_ok">ההגנה פעילה ותקינה</string>
     <string name="checkup_issues">%d דברים לתיקון</string>
+    <string name="dur_15">15 דקות</string>
+    <string name="dur_30">30 דקות</string>
+    <string name="dur_60">שעה</string>
+    <string name="dur_120">שעתיים</string>
+    <string name="home_dlg_off_title">כיבוי החסימות</string>
+    <string name="home_dlg_off_forever">לצמיתות, עד שאפעיל מחדש</string>
+    <string name="home_dlg_off_for">למשך %s</string>
+    <string name="home_dlg_on_title">חידוש החסימות</string>
+    <string name="home_dlg_on_in">חידוש בעוד %s</string>
+    <string name="checkup_details">הצג</string>
 </resources>
 

@@ -87,13 +87,15 @@ import kotlinx.coroutines.withContext
 // ---- shared pieces ---------------------------------------------------------------------------------
 
 @Composable
-private fun ToolPage(title: String, subtitle: String? = null, content: @Composable () -> Unit) {
+private fun ToolPage(title: String, subtitle: String? = null, guide: String? = null, guideLabel: String = "מדריך לכלי הזה", content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.headlineSmall)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         content()
+        // Each tool carries its own guide, so the general tools list stays clean.
+        if (guide != null) GuideLink(guide, guideLabel)
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -209,7 +211,7 @@ fun ToolsHub(onExit: () -> Unit = {}) {
                     "places" -> PlacesPage()
                     "key" -> KeyPage()
                     "partner" -> PartnerPage()
-                    else -> ApprovePage()
+                    else -> PartnerPage()
                 }
             }
         }
@@ -227,11 +229,8 @@ fun ToolsHub(onExit: () -> Unit = {}) {
             ToolRow(Icons.Outlined.Language, "חסימת אתרים", "סינון כתובות בדפדפן, וסינון DNS לחיפוש בטוח.", if (ExtrasStore.webEnabled) "פעיל" else null) { page = "web" }
             ToolRow(Icons.Outlined.Place, "תנאים לפי מקום", "כללי חסימה שחלים רק כשאתה במקום מסוים.", if (ExtrasStore.placeRules.isNotEmpty()) "${ExtrasStore.placeRules.size} כללים" else null) { page = "places" }
             ToolRow(Icons.Outlined.Contactless, "מפתח פיזי (NFC)", "תג שמחליף את הקוד, ומחזיקים אותו אצל מישהו אחר.", if (ExtrasStore.keyHash != null) "מוגדר" else null) { page = "key" }
-            ToolRow(Icons.Outlined.Favorite, "שותף אחריות", "התראות ודוחות לאדם נוסף, ובקשת עוד זמן שהוא מאשר.", if (ExtrasStore.partnerPhone.isNotBlank() || ExtrasStore.partnerSecret.isNotBlank()) "מוגדר" else null) { page = "partner" }
-            ToolRow(Icons.Outlined.Favorite, "אני השותף של מישהו", "אישור בקשות עוד זמן שנשלחו אליך.", null) { page = "approve" }
+            ToolRow(Icons.Outlined.Favorite, "שותף אחריות", "התראות ודוחות לאדם נוסף, ובקשת עוד זמן שהוא מאשר. כולל אישור בקשות של מי שבחר בך.", if (ExtrasStore.partnerPhone.isNotBlank() || ExtrasStore.partnerSecret.isNotBlank()) "מוגדר" else null) { page = "partner" }
         }
-        GuideLink("focus", "מדריך: מיקוד ומצב מחויבות")
-        GuideLink("advanced", "מדריך: אתרים, מקומות, מפתח ושותף")
     }
     }
     }
@@ -258,7 +257,7 @@ private fun FocusPage() {
         }
         return
     }
-    ToolPage("סשני מיקוד", "בזמן הסשן כל אפליקציה שאינה ברשימה המותרת נחסמת. אפליקציות מערכת, חיוג והמסך הראשי תמיד זמינים.") {
+    ToolPage("סשני מיקוד", "בזמן הסשן כל אפליקציה שאינה ברשימה המותרת נחסמת. אפליקציות מערכת, חיוג והמסך הראשי תמיד זמינים.", guide = "focus") {
         if (st.phase != FocusPhase.NONE) {
             ToolCard {
                 Text(if (st.phase == FocusPhase.WORK) "זמן ריכוז" else "הפסקה", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -301,7 +300,7 @@ private fun CommitPage() {
     var days by rememberSaveable { mutableIntStateOf(1) }
     var sure by rememberSaveable { mutableStateOf(false) }
     val options = listOf(1, 3, 7, 14, 30)
-    ToolPage("מצב מחויבות", "נעילת ההגדרות עד זמן שנקבע מראש. אחרי ההפעלה אין דרך לבטל או לקצר, רק להאריך.") {
+    ToolPage("מצב מחויבות", "נעילת ההגדרות עד זמן שנקבע מראש. אחרי ההפעלה אין דרך לבטל או לקצר, רק להאריך.", guide = "focus") {
         if (active) {
             ToolCard("פעיל") {
                 Text(Commitment.remainingText(ExtrasStore.commitUntil, n), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -332,7 +331,7 @@ private fun WebPage() {
     val ctx = LocalContext.current
     var domain by rememberSaveable { mutableStateOf("") }
     var bad by remember { mutableStateOf(false) }
-    ToolPage("חסימת אתרים", "מגן קוראת את שורת הכתובת בדפדפן, ובאתר חסום סוגרת את הדף.") {
+    ToolPage("חסימת אתרים", "מגן קוראת את שורת הכתובת בדפדפן, ובאתר חסום סוגרת את הדף.", guide = "advanced") {
         ToolCard {
             SwitchRow("סינון אתרים פעיל", ExtrasStore.webEnabled) { ExtrasStore.setWebEnabled(it) }
             Hint("עובד עם Chrome, Firefox, Samsung Internet, Edge, Brave, Opera ו־DuckDuckGo. דורש שירות נגישות פעיל.")
@@ -408,7 +407,7 @@ private fun PlacesPage() {
     var radius by rememberSaveable { mutableIntStateOf(1) }
     val radii = listOf(50, 100, 200, 500)
     rememberTicker()
-    ToolPage("תנאים לפי מקום", "מגדירים מקומות (בית, עבודה, בית ספר), ולכל מקום כלל חסימה שחל רק כשאתה שם.") {
+    ToolPage("תנאים לפי מקום", "מגדירים מקומות (בית, עבודה, בית ספר), ולכל מקום כלל חסימה שחל רק כשאתה שם.", guide = "advanced") {
         if (!has) {
             ToolCard("נדרשת הרשאת מיקום") {
                 Hint("המיקום נקרא רק במכשיר ולא נשלח לשום מקום. כדי שהכללים יעבדו גם כשהאפליקציה סגורה יש לבחור \"תמיד\" בהרשאת המיקום.")
@@ -492,7 +491,7 @@ private fun KeyPage() {
         if (pairing) { ExtrasStore.pairKey(id); pairing = false; testResult = "התג נשמר" }
         else if (ExtrasStore.keyHash != null) testResult = if (ExtrasStore.keyMatches(id)) "זה המפתח הנכון" else "תג אחר: לא המפתח"
     }
-    ToolPage("מפתח פיזי (NFC)", "כל תג NFC (מדבקה, מחזיק מפתחות, כרטיס) יכול לשמש כמפתח. כל מקום שמבקש קוד יקבל גם את התג.") {
+    ToolPage("מפתח פיזי (NFC)", "כל תג NFC (מדבקה, מחזיק מפתחות, כרטיס) יכול לשמש כמפתח. כל מקום שמבקש קוד יקבל גם את התג.", guide = "advanced") {
         when {
             adapter == null -> ToolCard { Hint("במכשיר הזה אין NFC.", warn = true) }
             !adapter.isEnabled -> ToolCard("NFC כבוי") {
@@ -524,7 +523,7 @@ private fun PartnerPage() {
     var perm by remember { mutableIntStateOf(0) }
     val askSms = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { perm++ }
     val smsOk = remember(perm) { ExtrasRuntime.hasSmsPermission(ctx) }
-    ToolPage("שותף אחריות", "אדם שמקבל התראות כשמשהו משתנה, ושרק הוא יכול לאשר \"עוד זמן\".") {
+    ToolPage("שותף אחריות", "אדם שמקבל התראות כשמשהו משתנה, ושרק הוא יכול לאשר \"עוד זמן\".", guide = "advanced") {
         ToolCard("פרטי השותף") {
             TextBox("שם", name, { name = it }, Modifier.fillMaxWidth())
             TextBox("טלפון", phone, { phone = it }, Modifier.fillMaxWidth())
@@ -545,6 +544,9 @@ private fun PartnerPage() {
             }
             Hint("שלח את הקוד רק לשותף, ובדרך שבטוחה. מי שיודע אותו יכול לאשר זמן נוסף.")
         }
+        ToolCard("אני השותף של מישהו", "אם מישהו אחר בחר בך כשותף: הדבק את קוד הצימוד שקיבלת ואת בקשת הזמן, וקבל קוד אישור לשלוח בחזרה.") {
+            ApproveSection()
+        }
         ToolCard("דוח") {
             val report = ExtrasRuntime.reportText()
             Text(report, style = MaterialTheme.typography.bodySmall)
@@ -560,23 +562,19 @@ private fun PartnerPage() {
 
 /** The partner's side: turns a request into the answer code. Nothing is stored. */
 @Composable
-private fun ApprovePage() {
+private fun ApproveSection() {
     val ctx = LocalContext.current
     var secret by rememberSaveable { mutableStateOf("") }
     var request by rememberSaveable { mutableStateOf("") }
     val parsed = Accountability.parseRequest(request)
-    ToolPage("אני השותף של מישהו", "הדבק את קוד הצימוד שקיבלת ואת בקשת הזמן, וקבל קוד אישור לשלוח בחזרה.") {
-        ToolCard {
-            TextBox("קוד צימוד", secret, { secret = it }, Modifier.fillMaxWidth())
-            TextBox("הבקשה שהתקבלה", request, { request = it }, Modifier.fillMaxWidth())
-            if (parsed != null && secret.replace("-", "").length >= 8) {
-                Text("בקשה: ${parsed.minutes} דקות נוספות", fontWeight = FontWeight.Medium)
-                Text(Accountability.answer(secret, parsed.nonce, parsed.minutes), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                OutlinedButton(onClick = { ctx.startActivity(ExtrasRuntime.shareIntent("קוד אישור: ${Accountability.answer(secret, parsed.nonce, parsed.minutes)}")) }, modifier = Modifier.fillMaxWidth()) { Text("שלח את הקוד") }
-                Hint("אשר רק אם אתה בטוח שמי שביקש באמת צריך את הזמן. הקוד תקף לבקשה הזו בלבד, ופעם אחת.")
-            } else Hint("ממתין לבקשה תקינה.")
-        }
-    }
+    TextBox("קוד צימוד", secret, { secret = it }, Modifier.fillMaxWidth())
+    TextBox("הבקשה שהתקבלה", request, { request = it }, Modifier.fillMaxWidth())
+    if (parsed != null && secret.replace("-", "").length >= 8) {
+        Text("בקשה: ${parsed.minutes} דקות נוספות", fontWeight = FontWeight.Medium)
+        Text(Accountability.answer(secret, parsed.nonce, parsed.minutes), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        OutlinedButton(onClick = { ctx.startActivity(ExtrasRuntime.shareIntent("קוד אישור: ${Accountability.answer(secret, parsed.nonce, parsed.minutes)}")) }, modifier = Modifier.fillMaxWidth()) { Text("שלח את הקוד") }
+        Hint("אשר רק אם אתה בטוח שמי שביקש באמת צריך את הזמן. הקוד תקף לבקשה הזו בלבד, ופעם אחת.")
+    } else Hint("ממתין לבקשה תקינה.")
 }
 
 // ---- more time (shown on the blocked screen) -------------------------------------------------------------

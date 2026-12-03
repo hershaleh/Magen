@@ -308,18 +308,51 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
         (if (Store.blockApk) 1 else 0) + Store.customKeywords.size
 
     val on = Store.blockingEnabled
-    // 1 = ask for the code before turning blocking off, 2 = before pausing it for an hour.
-    var pending by remember { mutableIntStateOf(0) }
-    if (pending != 0) {
+    // 1 = choose how to turn blocking off, 2 = choose how to bring it back.
+    var dialog by remember { mutableIntStateOf(0) }
+    // An action that waits for the code (turning blocking off, or lengthening a pause).
+    var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    if (pendingAction != null) {
         PinGate(
             title = stringResource(R.string.home_pin_title),
             subtitle = null,
-            onCancel = { pending = 0 },
+            onCancel = { pendingAction = null },
         ) {
-            if (pending == 2) Store.pauseFor(60 * 60 * 1000L) else Store.updateBlockingEnabled(false)
-            pending = 0
+            val act = pendingAction
+            pendingAction = null
+            act?.invoke()
         }
         return
+    }
+    val minute = 60_000L
+    val durations = listOf(
+        15 * minute to R.string.dur_15, 30 * minute to R.string.dur_30,
+        60 * minute to R.string.dur_60, 120 * minute to R.string.dur_120,
+    )
+    if (dialog == 1) {
+        HomeChoiceDialog(
+            title = stringResource(R.string.home_dlg_off_title),
+            onDismiss = { dialog = 0 },
+            options = listOf(stringResource(R.string.home_dlg_off_forever) to { dialog = 0; pendingAction = { Store.updateBlockingEnabled(false) }; Unit }) +
+                durations.map { (ms, label) ->
+                    stringResource(R.string.home_dlg_off_for, stringResource(label)) to { dialog = 0; pendingAction = { Store.pauseFor(ms) }; Unit }
+                },
+        )
+    } else if (dialog == 2) {
+        val left = if (Store.pausedUntil > 0L) Store.pausedUntil - System.currentTimeMillis() else Long.MAX_VALUE
+        HomeChoiceDialog(
+            title = stringResource(R.string.home_dlg_on_title),
+            onDismiss = { dialog = 0 },
+            options = listOf(stringResource(R.string.home_resume) to { dialog = 0; Store.updateBlockingEnabled(true); Unit }) +
+                durations.map { (ms, label) ->
+                    stringResource(R.string.home_dlg_on_in, stringResource(label)) to {
+                        dialog = 0
+                        // Staying off for longer than a pause already running needs the code; anything shorter does not.
+                        if (ms > left) pendingAction = { Store.pauseFor(ms) } else Store.pauseFor(ms)
+                        Unit
+                    }
+                },
+        )
     }
     val scheme = MaterialTheme.colorScheme
     MagenScreen {
@@ -328,7 +361,7 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
         Column(
             Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(36.dp))
-                .clickable { if (Store.blockingEnabled) pending = 1 else Store.updateBlockingEnabled(true) }
+                .clickable { dialog = if (Store.blockingEnabled) 1 else 2 }
                 .padding(top = 20.dp, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -363,15 +396,9 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
             )
         }
 
-        if (on) {
-            OutlinedButton(onClick = { pending = 2 }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_pause_hour)) }
-        } else if (Store.pausedUntil > 0L) {
-            Button(onClick = { Store.updateBlockingEnabled(true) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_resume)) }
-        }
-
         if (problems.isNotEmpty() && hasAnyRule() && Store.blockingEnabled) {
             Surface(
-                onClick = { onNavigate(Tabs.PROTECTION) },
+                onClick = { onNavigate(Tabs.NOTIFICATIONS) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(28.dp),
                 color = scheme.errorContainer,
@@ -397,7 +424,7 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
         Text(stringResource(R.string.home_quick), style = MaterialTheme.typography.titleMedium, color = scheme.onSurface, modifier = Modifier.padding(top = 8.dp))
         TileGrid {
             tile { m ->
-                ActionTile(Icons.Outlined.Apps, stringResource(R.string.home_action_apps), "${Store.locked.size} ${stringResource(R.string.home_stat_apps)}", m) { onNavigate(Tabs.BLOCKINGS) }
+                ActionTile(Icons.Outlined.Apps, stringResource(R.string.home_action_apps), "${Store.locked.size} ${stringResource(R.string.home_stat_apps)}", m) { Session.blockingsTarget = 0; onNavigate(Tabs.BLOCKINGS) }
             }
             tile { m ->
                 ActionTile(Icons.Outlined.Schedule, stringResource(R.string.home_action_times), "$ruleCount ${stringResource(R.string.home_stat_rules)}", m) { onNavigate(Tabs.TIMES) }
@@ -523,4 +550,26 @@ fun StatusLine(line: Line, onFix: (Fix) -> Unit) {
             TextButton(onClick = { onFix(fix) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp)) { Text(stringResource(fixLabel(fix))) }
         }
     }
+}
+
+/** A small dialog with one tappable line per choice. */
+@Composable
+private fun HomeChoiceDialog(title: String, onDismiss: () -> Unit, options: List<Pair<String, () -> Unit>>) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column {
+                options.forEach { (label, act) ->
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = act).padding(horizontal = 8.dp, vertical = 14.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }

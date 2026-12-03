@@ -157,6 +157,9 @@ object Session {
     /** Set to a Settings category id to open that category the next time Settings is shown. */
     var settingsTarget by mutableStateOf<String?>(null)
 
+    /** Set to a Blockings sub-page index to open it directly (0 = apps). */
+    var blockingsTarget by mutableStateOf<Int?>(null)
+
     /** Set to a route name (for example "tools") to open that page over the tabs. */
     var route by mutableStateOf<String?>(null)
 
@@ -228,6 +231,7 @@ fun Root() {
     val perms = rememberPerms()
     val needsSetup = !perms.acc || !perms.admin || (Store.level == "strong" && !perms.owner)
     val recovery = Session.recoveryToShow
+    val mainState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         when {
             recovery != null -> RecoveryCodeScreen(recovery) {
@@ -241,7 +245,8 @@ fun Root() {
                 Session.authed = true
             }
             needsSetup && !Session.skipSetup -> SetupWizard()
-            else -> MainScaffold()
+            // Keep the main screens' saved state while a guide is open, so Back returns to the exact page.
+            else -> mainState.SaveableStateProvider("main") { MainScaffold() }
         }
         if (Session.uninstallNotice && Session.authed) UninstallCancelledDialog()
     }
@@ -315,7 +320,8 @@ fun Onboarding() {
             ) { Text(stringResource(R.string.start)) }
         }
     } else if (step == 1) {
-        LevelStep { step = 2 }
+        // No choice of protection level: ordinary device management is required, strong mode is optional (see the guide).
+        androidx.compose.runtime.LaunchedEffect(Unit) { step = 2 }
     } else {
         CreatePinFlow {
             Store.setPin(it)
@@ -418,11 +424,10 @@ fun MainScaffold() {
             Triple(Tabs.HOME, context.getString(R.string.nav_home), Icons.Outlined.Home),
             Triple(Tabs.BLOCKINGS, context.getString(R.string.nav_blockings), Icons.Outlined.Apps),
             Triple(Tabs.TIMES, context.getString(R.string.nav_times), Icons.Outlined.Schedule),
-            Triple(Tabs.PROTECTION, context.getString(R.string.nav_protection), Icons.Outlined.Shield),
             Triple(notificationsTab, notificationLabel, Icons.Outlined.Notifications),
             Triple(Tabs.SETTINGS, context.getString(R.string.nav_settings), Icons.Outlined.Tune),
         )
-        val primaryTabs = setOf(Tabs.HOME, Tabs.BLOCKINGS, Tabs.PROTECTION, notificationsTab)
+        val primaryTabs = setOf(Tabs.HOME, Tabs.BLOCKINGS, notificationsTab)
         BackHandler(enabled = drawerState.isOpen) {
             closeDrawer()
         }
@@ -541,7 +546,8 @@ fun MainScaffold() {
                             Tabs.HOME -> HomeTab(onNavigate = { tab = it })
                             Tabs.BLOCKINGS -> BlockingsHub()
                             Tabs.TIMES -> TimesHub()
-                            Tabs.PROTECTION -> ProtectionTab(onOpenHome = { tab = Tabs.HOME })
+                            // Protection now lives inside Settings; old links to it land there.
+                            Tabs.PROTECTION -> androidx.compose.runtime.LaunchedEffect(Unit) { Session.settingsTarget = "protection"; tab = Tabs.SETTINGS }
                             notificationsTab -> NotificationsCenterScreen(onOpenSettings = { Session.settingsTarget = "notifications"; specRoute = null; tab = Tabs.SETTINGS })
                             else -> SettingsHub(
                                 onChangePin = { changingPin = true },
@@ -605,44 +611,21 @@ fun ProtectionTab(onOpenHome: () -> Unit) {
     val fix: (Fix) -> Unit = { openFix(ctx, it) {} }
 
     TabColumn {
-        Text(stringResource(R.string.protection_title), style = MaterialTheme.typography.headlineSmall)
-        CheckupHeader(fix)
+        // Only a one-line warning here; the details of what needs fixing live in Notifications.
+        IssuesBanner(onOpen = { Session.goTab = Tabs.NOTIFICATIONS })
 
-        CompactProtectionCard(stringResource(R.string.grp_play), stringResource(R.string.grp_play_desc)) {
-            SwitchRow(
-                Icons.Filled.Storefront,
-                stringResource(R.string.rule_play),
-                stringResource(R.string.rule_play_desc),
-                Store.blockPlay,
-            ) { Store.setBlockPlay(it) }
+        // One continuous list: each switch carries its own explanation instead of a heading above it.
+        FlatSection(null) {
+            SwitchRow(Icons.Filled.Storefront, stringResource(R.string.rule_play), stringResource(R.string.rule_play_desc), Store.blockPlay) { Store.setBlockPlay(it) }
             StatusLine(playLine(running), fix)
-        }
-
-        CompactProtectionCard(stringResource(R.string.grp_apk), stringResource(R.string.grp_apk_desc)) {
-            SwitchRow(
-                Icons.Filled.Android,
-                stringResource(R.string.rule_apk),
-                stringResource(R.string.rule_apk_desc),
-                Store.blockApk,
-            ) { Store.setBlockApk(it) }
+            SwitchRow(Icons.Filled.Android, stringResource(R.string.rule_apk), stringResource(R.string.rule_apk_desc), Store.blockApk) { Store.setBlockApk(it) }
             StatusLine(apkLine(ctx, p, running), fix)
-        }
-
-
-        CompactProtectionCard(stringResource(R.string.grp_self), stringResource(R.string.grp_self_desc)) {
-            SwitchRow(
-                Icons.Filled.Security,
-                stringResource(R.string.protect_title),
-                stringResource(R.string.protect_desc),
-                Store.protect,
-            ) { Store.setProtect(it) }
+            SwitchRow(Icons.Filled.Security, stringResource(R.string.protect_title), stringResource(R.string.protect_desc), Store.protect) { Store.setProtect(it) }
             StatusLine(selfLine(p, running), fix)
-        }
-
-        CompactProtectionCard("הגנה מפני שינוי שעה ותאריך", "מונעת שינוי ידני של השעה והתאריך כדי לעקוף לוחות זמנים ומכסות.") {
-            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                IconTile(Icons.Filled.Schedule)
                 Column(Modifier.weight(1f)) {
-                    Text("שעה ותאריך אוטומטיים בלבד", fontWeight = FontWeight.Medium)
+                    Text("הגנה מפני שינוי שעה ותאריך", fontWeight = FontWeight.Medium)
                     Text(
                         if (p.owner) "השעה נלקחת מהרשת, ולא ניתן לשנות אותה ידנית."
                         else "זמין רק במצב חזק (Device Owner). בלי מצב חזק המתג כבוי, ומגן רק מזהה ומתעדת שינויי שעה.",
@@ -662,14 +645,11 @@ fun ProtectionTab(onOpenHome: () -> Unit) {
             }
         }
 
-        CompactProtectionCard(stringResource(R.string.protection_adv_title), "מצב ההגנה במכשיר, ומדריך להפעלת מצב חזק.") {
+        // No choice between "regular" and "strong": ordinary device management is required, strong mode is optional.
+        FlatSection(stringResource(R.string.protection_adv_title), "ניהול מכשיר הוא תנאי להגנה. מצב חזק (Device Owner) הוא שכבה נוספת, והפעלתו דורשת את הצעדים שבמדריך.") {
             StatusLine(ownerLine(p), fix)
             StatusLine(adminLine(p), fix)
-            Spacer(Modifier.height(8.dp))
-            LevelSelector(Store.level) { Store.setLevel(it) }
             FlatRow(Icons.Outlined.Info, "מדריך: הפעלת מצב חזק", "צעד אחר צעד, ממחשב, בכחמש דקות.") { openGuide("strong") }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-            FlatRow(Icons.Outlined.Info, "מדריך: רגיל או חזק?", "מה ההבדל ומה מתאים לכם.") { openGuide("levels") }
         }
     }
 }

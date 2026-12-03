@@ -129,45 +129,47 @@ interface TileGridScope {
     fun tile(block: @Composable (Modifier) -> Unit)
 }
 
-/** A "Security checkup" header: one status shape, and a row with a fix button for each thing that needs attention. */
+/** The things that need fixing right now: warnings and problems from the health check. */
 @Composable
-fun CheckupHeader(onFix: (Fix) -> Unit) {
+private fun rememberIssues(): List<Check> {
     val ctx = LocalContext.current
     var tick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { tick++ }
     val health = androidx.compose.runtime.remember(
         tick, app.magen.lock.Store.blockPlay, app.magen.lock.Store.blockApk, app.magen.lock.Store.protect, app.magen.lock.Store.blockingEnabled,
     ) { computeHealth(ctx) }
-    val issues = health.checks.filter { it.sev == Sev.WARN || it.sev == Sev.BAD }
+    return health.checks.filter { it.sev == Sev.WARN || it.sev == Sev.BAD }
+}
+
+/** A single quiet line that says something needs attention and opens Notifications, where the details are. Hidden when all is well. */
+@Composable
+fun IssuesBanner(onOpen: () -> Unit) {
+    val issues = rememberIssues()
+    if (issues.isEmpty()) return
     val scheme = MaterialTheme.colorScheme
-    val good = issues.isEmpty()
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        CookieShape(color = if (good) scheme.tertiaryContainer else scheme.errorContainer, size = 112.dp, spinning = false) {
-            Icon(
-                if (good) Icons.Filled.CheckCircle else Icons.Filled.Warning,
-                contentDescription = null,
-                tint = if (good) scheme.tertiary else scheme.error,
-                modifier = Modifier.size(48.dp),
-            )
+    Surface(onClick = onOpen, shape = RoundedCornerShape(20.dp), color = scheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Filled.Warning, contentDescription = null, tint = scheme.error, modifier = Modifier.size(20.dp))
+            Text(androidx.compose.ui.res.stringResource(app.magen.lock.R.string.checkup_issues, issues.size), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = scheme.onErrorContainer)
+            Text(androidx.compose.ui.res.stringResource(app.magen.lock.R.string.checkup_details), style = MaterialTheme.typography.labelLarge, color = scheme.onErrorContainer)
         }
-        Text(
-            if (good) androidx.compose.ui.res.stringResource(app.magen.lock.R.string.checkup_ok)
-            else androidx.compose.ui.res.stringResource(app.magen.lock.R.string.checkup_issues, issues.size),
-            style = MaterialTheme.typography.titleLarge,
-            color = scheme.onSurface,
-        )
     }
-    issues.forEach { c ->
-        Surface(shape = RoundedCornerShape(24.dp), color = scheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(androidx.compose.ui.res.stringResource(c.title), style = MaterialTheme.typography.titleMedium, color = scheme.onSurface)
-                Text(
-                    androidx.compose.ui.res.stringResource(c.detail, *c.args.toTypedArray()),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = scheme.onSurfaceVariant,
-                )
-                c.fix?.let { f ->
-                    androidx.compose.material3.TextButton(onClick = { onFix(f) }) { Text(androidx.compose.ui.res.stringResource(fixLabel(f))) }
+}
+
+/** The full list for the Notifications screen: what needs fixing, why, and a button that fixes it. */
+@Composable
+fun IssuesList(onFix: (Fix) -> Unit) {
+    val issues = rememberIssues()
+    if (issues.isEmpty()) return
+    val scheme = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(androidx.compose.ui.res.stringResource(app.magen.lock.R.string.checkup_issues, issues.size), style = MaterialTheme.typography.titleMedium, color = scheme.onSurface)
+        issues.forEach { c ->
+            Surface(shape = RoundedCornerShape(20.dp), color = scheme.errorContainer.copy(alpha = 0.55f), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(androidx.compose.ui.res.stringResource(c.title), style = MaterialTheme.typography.titleSmall, color = scheme.onSurface)
+                    Text(androidx.compose.ui.res.stringResource(c.detail, *c.args.toTypedArray()), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                    c.fix?.let { f -> androidx.compose.material3.TextButton(onClick = { onFix(f) }) { Text(androidx.compose.ui.res.stringResource(fixLabel(f))) } }
                 }
             }
         }

@@ -10,6 +10,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -104,21 +105,72 @@ fun FilterChip(
     leadingIcon: (@Composable () -> Unit)? = null,
 ) {
     val cs = androidx.compose.material3.MaterialTheme.colorScheme
+    val tick: @Composable () -> Unit = {
+        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+    }
     androidx.compose.material3.FilterChip(
         selected = selected,
         onClick = onClick,
         label = label,
         modifier = modifier,
         enabled = enabled,
-        leadingIcon = leadingIcon,
-        shape = RoundedCornerShape(50),
+        leadingIcon = leadingIcon ?: (if (selected) tick else null),
+        // Google's own filter chips: a small rounded rectangle with a hairline, filled and ticked when chosen.
+        shape = RoundedCornerShape(8.dp),
         colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-            containerColor = cs.surfaceContainer,
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
             selectedContainerColor = cs.secondaryContainer,
             selectedLabelColor = cs.onSecondaryContainer,
+            selectedLeadingIconColor = cs.onSecondaryContainer,
         ),
-        border = null,
+        border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(
+            enabled = enabled,
+            selected = selected,
+            borderColor = cs.outlineVariant,
+            selectedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+        ),
     )
+}
+
+/**
+ * A single choice from a short list, shown as an outlined field that opens a menu (as in Google's apps),
+ * instead of a row of pills.
+ */
+@Composable
+fun ChoiceDropdown(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val cs = androidx.compose.material3.MaterialTheme.colorScheme
+    androidx.compose.foundation.layout.Box(modifier) {
+        androidx.compose.material3.OutlinedButton(
+            onClick = { open = true },
+            enabled = enabled,
+            shape = RoundedCornerShape(8.dp),
+            border = BorderStroke(1.dp, cs.outline),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = cs.onSurface),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(options.getOrElse(selected) { "" }, Modifier.weight(1f))
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.ArrowDropDown, contentDescription = null)
+        }
+        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            options.forEachIndexed { i, label ->
+                val check: @Composable () -> Unit = {
+                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(label) },
+                    onClick = { open = false; onSelect(i) },
+                    trailingIcon = if (i == selected) check else null,
+                )
+            }
+        }
+    }
 }
 
 /** Switch with a check mark in the thumb when on, as in Google's own apps. */

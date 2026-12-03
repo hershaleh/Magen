@@ -137,6 +137,9 @@ fun BlockingsHub() {
     var selected by rememberSaveable { mutableIntStateOf(-1) }
     val seenNav = remember { NavReset.tick }
     androidx.compose.runtime.LaunchedEffect(NavReset.tick) { if (NavReset.tick != seenNav) selected = -1 }
+    androidx.compose.runtime.LaunchedEffect(Session.blockingsTarget) {
+        Session.blockingsTarget?.let { selected = it; Session.blockingsTarget = null }
+    }
     val labels = listOf("חסימת אפליקציות", "חסימת חלקי הגדרות", "חסימות נוספות")
     val icons = listOf(Icons.Filled.Apps, Icons.Filled.Settings, Icons.Filled.Security)
     val summaries = listOf("בחירת האפליקציות שייחסמו, ובאיזה אופן", "חסימת מסכי מערכת כמו Wi-Fi, VPN והרשאות", "חסימה לפי טקסט, ו־VideoStop לנגני וידאו")

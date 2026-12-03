@@ -156,6 +156,8 @@ fun EventLogPanel(title: String, subtitle: String, showProtectionStatus: Boolean
                     Text(if (running) "שירות ההגנה פועל" else "שירות ההגנה אינו פועל", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            // What needs fixing is listed here (the Protection settings only show a one-line pointer).
+            item { Box(Modifier.padding(bottom = 10.dp)) { IssuesList { f -> openFix(context, f) {} } } }
         }
         if (searching) {
             item {
@@ -163,11 +165,8 @@ fun EventLogPanel(title: String, subtitle: String, showProtectionStatus: Boolean
             }
         }
         item {
-            Row(Modifier.fillMaxWidth().horizontalScrollCompat(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("הכול", if (unread > 0) "לא נקראו ($unread)" else "לא נקראו", "דורש טיפול", "חשובים").forEachIndexed { i, label ->
-                    FilterChip(selected = filter == i, onClick = { filter = i }, label = { Text(label, maxLines = 1) })
-                }
-            }
+            val filterLabels = listOf("הכול", if (unread > 0) "לא נקראו ($unread)" else "לא נקראו", "דורש טיפול", "חשובים")
+            ChoiceDropdown(filterLabels, filter, { filter = it }, Modifier.fillMaxWidth(0.6f))
             Spacer(Modifier.height(6.dp))
         }
         if (shown.isEmpty()) {

@@ -296,12 +296,15 @@ fun GuideLink(id: String, label: String = "איך זה עובד? מדריך") {
 fun GuideScreen(onClose: () -> Unit) {
     val en = Lang.isEnglish(LocalContext.current)
     var current by rememberSaveable { mutableStateOf(Session.guidePage) }
+    // A guide opened from a screen returns to that screen; only a guide picked from the hub returns to the hub.
+    val direct = rememberSaveable { Session.guidePage != null }
     LaunchedEffectConsume()
     val open = GUIDES.firstOrNull { it.id == current }
-    BackHandler { if (open != null) current = null else onClose() }
+    val back: () -> Unit = { if (open != null && !direct) current = null else onClose() }
+    BackHandler(onBack = back)
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
-            BackBar(onBack = { if (open != null) current = null else onClose() }, description = if (en) "Back" else "חזרה")
+            BackBar(onBack = back, description = if (en) "Back" else "חזרה")
             if (open == null) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp)) {
                     Text(if (en) "Guides" else "מדריכים", style = MaterialTheme.typography.headlineSmall)

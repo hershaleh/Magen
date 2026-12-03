@@ -190,6 +190,14 @@ class MagenUiTest {
 
     private fun goToTab(@StringRes target: Int) {
         val label = navLabel(target)
+        if (target == R.string.nav_protection) {
+            // Protection lives in Settings now: open the gear, then the Protection row.
+            compose.onAllNodesWithContentDescription("הגדרות")[0].performClick()
+            compose.await("הגנה")
+            compose.onAllNodes(hasClickAction() and hasText("הגנה"))[0].performClick()
+            compose.waitForIdle()
+            return
+        }
         val inBar = compose.onAllNodes(hasClickAction() and hasText(label)).fetchSemanticsNodes().isNotEmpty()
         if (inBar) {
             compose.onAllNodes(hasClickAction() and hasText(label))[0].performClick()
@@ -237,9 +245,7 @@ class MagenUiTest {
     fun firstRunCreatesACodeAndReachesTheHomeScreen() {
         launch()
         clickButton(R.string.start)
-        compose.await(str(R.string.level_title))
-        clickButton(R.string.btn_continue)
-
+        // There is no protection-level step any more: the code is created right after the welcome screen.
         compose.await(str(R.string.create_pin))
         enterPin("1357")
         compose.await(str(R.string.confirm_pin))
@@ -263,9 +269,7 @@ class MagenUiTest {
     fun mismatchedConfirmationOfTheCodeIsRejectedAndStartsOver() {
         launch()
         clickButton(R.string.start)
-        compose.await(str(R.string.level_title))
-        clickButton(R.string.btn_continue)
-
+        // There is no protection-level step any more: the code is created right after the welcome screen.
         compose.await(str(R.string.create_pin))
         enterPin("1357")
         compose.await(str(R.string.confirm_pin))
@@ -308,7 +312,7 @@ class MagenUiTest {
         openMainScreenDirectly()
         compose.await(str(R.string.app_name)).assertIsDisplayed()
         // The bar holds four destinations; Settings is the gear and Times is a tile on Home.
-        for ((label, _) in areas.filter { it.first != R.string.nav_times && it.first != R.string.nav_more }) {
+        for ((label, _) in areas.filter { it.first != R.string.nav_times && it.first != R.string.nav_more && it.first != R.string.nav_protection }) {
             compose.onAllNodes(hasClickAction() and hasText(navLabel(label)))[0].assertIsDisplayed()
         }
         compose.onAllNodesWithContentDescription("הגדרות")[0].assertIsDisplayed()
@@ -375,7 +379,8 @@ class MagenUiTest {
         Store.setBlockPlay(true)
         compose.onAllNodesWithText("פריטים דורשים טיפול", substring = true)[0].assertIsDisplayed()
         compose.onAllNodes(hasClickAction() and hasText("החסימות מופעלות"))[0].performClick()
-        // Turning blocking off asks for the code again.
+        // The big shape opens a choice: off for good or for a while. Either asks for the code.
+        compose.await("לצמיתות, עד שאפעיל מחדש").performClick()
         compose.await("הזן קוד כדי לכבות את החסימות").assertIsDisplayed()
         enterPin("2468")
         compose.await("החסימות כבויות").assertIsDisplayed()
@@ -383,6 +388,7 @@ class MagenUiTest {
         assertTrue(compose.onAllNodesWithText("פריטים דורשים טיפול").fetchSemanticsNodes().isEmpty())
 
         compose.onAllNodes(hasClickAction() and hasText("החסימות כבויות"))[0].performClick()
+        compose.await("חידוש מיידי").performClick()
         compose.await("החסימות מופעלות").assertIsDisplayed()
         assertTrue(Store.blockingEnabled)
         compose.waitUntil(20_000) {

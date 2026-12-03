@@ -816,5 +816,15 @@
     <string name="home_action_tools">Advanced tools</string>
     <string name="checkup_ok">Protection is on and healthy</string>
     <string name="checkup_issues">%d things to fix</string>
+    <string name="dur_15">15 minutes</string>
+    <string name="dur_30">30 minutes</string>
+    <string name="dur_60">1 hour</string>
+    <string name="dur_120">2 hours</string>
+    <string name="home_dlg_off_title">Turn blocking off</string>
+    <string name="home_dlg_off_forever">Permanently, until I turn it on</string>
+    <string name="home_dlg_off_for">For %s</string>
+    <string name="home_dlg_on_title">Resume blocking</string>
+    <string name="home_dlg_on_in">Resume in %s</string>
+    <string name="checkup_details">Details</string>
 </resources>
 

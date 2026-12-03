@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Backup
@@ -90,6 +91,11 @@ private data class SettingsCategory(
 private data class SettingEntry(val category: String, val title: String, val summary: String = "")
 
 private val ENTRIES = listOf(
+    SettingEntry("protection", "חסימת התקנת אפליקציות חדשות", "חנות Google Play"),
+    SettingEntry("protection", "חסימת התקנה מקובצי APK"),
+    SettingEntry("protection", "הגנה מפני הסרת מגן"),
+    SettingEntry("protection", "הגנה מפני שינוי שעה ותאריך"),
+    SettingEntry("protection", "מצב חזק", "Device Owner"),
     SettingEntry("appearance", "ערכת נושא", "בהיר, כהה או לפי הגדרות המכשיר"),
     SettingEntry("appearance", "שפת האפליקציה", "החלפה מיידית בין עברית לאנגלית"),
     SettingEntry("appearance", "הפעלת אנימציות"),
@@ -127,6 +133,7 @@ fun SettingsHub(
     }
     val categories = remember {
         listOf(
+            SettingsCategory("protection", "הגנה", "חסימת התקנות, הגנה עצמית ומצב חזק", Icons.Outlined.Shield),
             SettingsCategory("appearance", "מראה ושפה", "ערכת נושא, שפה, כיוון כתיבה והנפשות", Icons.Outlined.Palette),
             SettingsCategory("security", "אבטחה וכניסה", "קוד אישי, שחזור וזיהוי ביומטרי", Icons.Outlined.Lock),
             SettingsCategory("notifications", "התראות", "הרשאות והתראות הגנה", Icons.Outlined.Notifications),
@@ -137,13 +144,19 @@ fun SettingsHub(
         )
     }
     BackHandler(enabled = selected != null) { selected = null }
+    BackHandler(enabled = selected == null, onBack = onOpenHome)
 
     val english = isEnglishUi()
     val current = categories.firstOrNull { it.id == selected }
     if (current == null) {
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                Text("הגדרות", style = MaterialTheme.typography.headlineSmall)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.IconButton(onClick = onOpenHome) {
+                        androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "חזרה")
+                    }
+                    Text("הגדרות", style = MaterialTheme.typography.headlineSmall)
+                }
                 Spacer(Modifier.size(10.dp))
                 OutlinedTextField(
                     value = query,
@@ -253,6 +266,7 @@ private fun SettingsCategoryPage(
                     onOpenProtection = onOpenProtection,
                     onNavigate = onNavigate,
                 )
+                "protection" -> ProtectionTab(onOpenHome = onOpenHome)
                 "backup" -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("גיבוי מקומי של הגדרות מגן, ללא קודי סוד, מונים או חלונות זמן פעילים.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     BackupPage()
@@ -305,11 +319,7 @@ private fun NotificationsSettings() {
     val context = LocalContext.current
     SettingsGroup("אילו אירועים יוצגו כהתראה") {
         Text("התראה במכשיר כשמשהו קורה בהגנה", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-            listOf("כבוי", "קריטיים בלבד", "חשובים", "הכול").forEachIndexed { i, label ->
-                FilterChip(selected = ExtrasStore.notifyLevel == i, onClick = { ExtrasStore.setNotifyLevel(i) }, label = { Text(label) })
-            }
-        }
+        ChoiceDropdown(listOf("כבוי", "קריטיים בלבד", "חשובים", "הכול"), ExtrasStore.notifyLevel, { ExtrasStore.setNotifyLevel(it) }, Modifier.fillMaxWidth().padding(vertical = 8.dp))
         Text(
             when (ExtrasStore.notifyLevel) {
                 0 -> "לא תתקבל התראה. האירועים ימשיכו להישמר בלשונית ההתראות."
@@ -330,11 +340,8 @@ private fun NotificationsSettings() {
     }
     SettingsGroup("יומן האירועים") {
         Text("כמה זמן לשמור אירועים שנפתרו", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-            listOf<Pair<Int?, String>>(null to "ללא הגבלה", 30 to "30 יום", 90 to "90 יום", 365 to "שנה").forEach { (days, label) ->
-                FilterChip(selected = EventLog.retentionDays == days, onClick = { EventLog.setRetention(days) }, label = { Text(label) })
-            }
-        }
+        val keep = listOf<Pair<Int?, String>>(null to "ללא הגבלה", 30 to "30 יום", 90 to "90 יום", 365 to "שנה")
+        ChoiceDropdown(keep.map { it.second }, keep.indexOfFirst { it.first == EventLog.retentionDays }.coerceAtLeast(0), { EventLog.setRetention(keep[it].first) }, Modifier.fillMaxWidth().padding(vertical = 8.dp))
         Text("אירועים פתוחים נשמרים תמיד, בלי קשר להגדרה.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         HorizontalDivider(Modifier.padding(top = 8.dp))
         SettingsAction("סמן את כל האירועים כנקראו", null) { EventLog.markAllRead() }
