@@ -410,7 +410,7 @@ private fun AppearanceSettings() {
         if (pickCustom) ColorPickerDialog(
             initial = Color(ExtrasStore.customAccent),
             onDismiss = { pickCustom = false },
-            onPick = { ExtrasStore.setCustomAccent(it.toArgb()); pickCustom = false },
+            onPick = { ExtrasStore.chooseCustomAccent(it.toArgb()); pickCustom = false },
         )
     }
     Spacer(Modifier.size(10.dp))

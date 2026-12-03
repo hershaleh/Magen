@@ -308,7 +308,7 @@ object ExtrasStore {
 
     @JvmName("applyAccent")
     fun setAccent(i: Int) { accent = i.coerceIn(0, 7); sp.edit().putInt("accent", accent).apply() }
-    fun setCustomAccent(argb: Int) { customAccent = argb or 0xFF000000.toInt(); accent = 7; sp.edit().putInt("accentCustom", customAccent).putInt("accent", 7).apply() }
+    fun chooseCustomAccent(argb: Int) { customAccent = argb or 0xFF000000.toInt(); accent = 7; sp.edit().putInt("accentCustom", customAccent).putInt("accent", 7).apply() }
 
     @JvmName("applyNotifyLevel")
     fun setNotifyLevel(i: Int) {
