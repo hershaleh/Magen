@@ -63,8 +63,12 @@ object ExtrasStore {
     var maxAttempts by mutableIntStateOf(5)
         private set
 
-    /** Accent colour index (0 = Magen default). */
+    /** Accent colour index (0 = Magen default, 6 = Material You, 7 = the colour chosen by hand). */
     var accent by mutableIntStateOf(0)
+        private set
+
+    /** The hand-picked accent colour (ARGB), used when [accent] is 7. */
+    var customAccent by mutableIntStateOf(0xFF0B57D0.toInt())
         private set
 
     /** 0 = no system notifications, 1 = critical only, 2 = important and critical, 3 = everything but minor. */
@@ -97,7 +101,8 @@ object ExtrasStore {
         communityModule = sp.getBoolean("community", RuleStore.config.shabbat.enabled)
         timeGuard = sp.getBoolean("timeGuard", false)
         maxAttempts = sp.getInt("maxAttempts", 5).let { if (it == 3 || it == 10) it else 5 }
-        accent = sp.getInt("accent", 0).coerceIn(0, 6)
+        accent = sp.getInt("accent", 0).coerceIn(0, 7)
+        customAccent = sp.getInt("accentCustom", 0xFF0B57D0.toInt())
         notifyLevel = sp.getInt("notifyLevel", 2).coerceIn(0, 3)
         secureScreen = sp.getBoolean("secureScreen", false)
         extraTime = (sp.getStringSet("extraTime", emptySet()) ?: emptySet()).mapNotNull {
@@ -302,7 +307,8 @@ object ExtrasStore {
     }
 
     @JvmName("applyAccent")
-    fun setAccent(i: Int) { accent = i.coerceIn(0, 6); sp.edit().putInt("accent", accent).apply() }
+    fun setAccent(i: Int) { accent = i.coerceIn(0, 7); sp.edit().putInt("accent", accent).apply() }
+    fun setCustomAccent(argb: Int) { customAccent = argb or 0xFF000000.toInt(); accent = 7; sp.edit().putInt("accentCustom", customAccent).putInt("accent", 7).apply() }
 
     @JvmName("applyNotifyLevel")
     fun setNotifyLevel(i: Int) {

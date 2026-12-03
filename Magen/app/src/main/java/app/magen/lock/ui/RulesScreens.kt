@@ -484,9 +484,11 @@ internal fun VideoStopEditor() {
     fun save(v: VideoRule) { refused = !RuleStore.updateConfig { it.withVideo(v) } }
     SwitchRow(stringResource(R.string.video_on), rule.enabled) { save(rule.copy(enabled = it)) }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        FilterChip(selected = rule.scope == VideoScope.ALL, onClick = { save(rule.copy(scope = VideoScope.ALL)) }, label = { Text(stringResource(R.string.video_scope_all)) })
-        FilterChip(selected = rule.scope == VideoScope.ONLY_LISTED, onClick = { save(rule.copy(scope = VideoScope.ONLY_LISTED)) }, label = { Text(stringResource(R.string.video_scope_only)) })
-        FilterChip(selected = rule.scope == VideoScope.ALL_EXCEPT_LISTED, onClick = { save(rule.copy(scope = VideoScope.ALL_EXCEPT_LISTED)) }, label = { Text(stringResource(R.string.video_scope_except)) })
+        val scopes = listOf(VideoScope.ALL, VideoScope.ONLY_LISTED, VideoScope.ALL_EXCEPT_LISTED)
+        ChoiceDropdown(
+            listOf(R.string.video_scope_all, R.string.video_scope_only, R.string.video_scope_except).map { stringResource(it) },
+            scopes.indexOf(rule.scope).coerceAtLeast(0), { save(rule.copy(scope = scopes[it])) }, Modifier.fillMaxWidth(),
+        )
     }
     if (rule.scope != VideoScope.ALL) {
         Text(stringResource(R.string.video_apps), style = MaterialTheme.typography.titleSmall)

@@ -39,6 +39,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Fingerprint
@@ -60,6 +61,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -91,8 +93,6 @@ private data class SettingsCategory(
 private data class SettingEntry(val category: String, val title: String, val summary: String = "")
 
 private val ENTRIES = listOf(
-    SettingEntry("protection", "חסימת התקנת אפליקציות חדשות", "חנות Google Play"),
-    SettingEntry("protection", "חסימת התקנה מקובצי APK"),
     SettingEntry("protection", "הגנה מפני הסרת מגן"),
     SettingEntry("protection", "הגנה מפני שינוי שעה ותאריך"),
     SettingEntry("protection", "מצב חזק", "Device Owner"),
@@ -137,7 +137,6 @@ fun SettingsHub(
             SettingsCategory("appearance", "מראה ושפה", "ערכת נושא, שפה, כיוון כתיבה והנפשות", Icons.Outlined.Palette),
             SettingsCategory("security", "אבטחה וכניסה", "קוד אישי, שחזור וזיהוי ביומטרי", Icons.Outlined.Lock),
             SettingsCategory("notifications", "התראות", "הרשאות והתראות הגנה", Icons.Outlined.Notifications),
-            SettingsCategory("privacy", "פרטיות", "מידע מקומי, שיתוף ונתוני אבחון", Icons.Outlined.PrivacyTip),
             SettingsCategory("backup", "גיבוי ושחזור", "שמירת הגדרות ושחזור בטוח", Icons.Outlined.Backup),
             SettingsCategory("about", "מידע על מגן", "גרסה, עדכון, עזרה וקרדיט", Icons.Outlined.Info),
             SettingsCategory("release", "שחרור והסרה", "שחרור Device Owner והסרת מגן", Icons.Outlined.Settings),
@@ -281,7 +280,6 @@ private fun SettingsCategoryPage(
                             "notifications" -> NotificationsSettings()
                             "appearance" -> AppearanceSettings()
                             "security" -> SecuritySettings(ctx, onChangePin, onRecovery)
-                            "privacy" -> PrivacySettings()
                             "about" -> AboutSettings(ctx)
                         }
                     }
@@ -317,6 +315,16 @@ private fun SettingsAction(title: String, summary: String? = null, action: () ->
 @Composable
 private fun NotificationsSettings() {
     val context = LocalContext.current
+    var confirmClear by remember { mutableStateOf(false) }
+    if (confirmClear) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text("מחיקת יומן האירועים?") },
+            text = { Text("כל האירועים וההיסטוריה המקומית יימחקו. לא ניתן לבטל פעולה זו.") },
+            confirmButton = { TextButton(onClick = { EventLog.clearAll(); confirmClear = false }) { Text("מחיקה", color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("ביטול") } },
+        )
+    }
     SettingsGroup("אילו אירועים יוצגו כהתראה") {
         Text("התראה במכשיר כשמשהו קורה בהגנה", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         ChoiceDropdown(listOf("כבוי", "קריטיים בלבד", "חשובים", "הכול"), ExtrasStore.notifyLevel, { ExtrasStore.setNotifyLevel(it) }, Modifier.fillMaxWidth().padding(vertical = 8.dp))
@@ -345,6 +353,8 @@ private fun NotificationsSettings() {
         Text("אירועים פתוחים נשמרים תמיד, בלי קשר להגדרה.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         HorizontalDivider(Modifier.padding(top = 8.dp))
         SettingsAction("סמן את כל האירועים כנקראו", null) { EventLog.markAllRead() }
+        HorizontalDivider()
+        SettingsAction("מחיקת יומן האירועים", "מוחק את כל ההיסטוריה המקומית של האירועים") { confirmClear = true }
     }
     SettingsGroup("התראות לאדם נוסף") {
         SettingsAction("שותף אחריות", "הודעת SMS לשותף כשההגנה משתנה, ודוחות") { Session.route = "tools" }
@@ -356,19 +366,11 @@ private fun AppearanceSettings() {
     val context = LocalContext.current
     val theme = SpecUiPreferences.themeMode
     SettingsGroup("ערכת נושא") {
-        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("בהיר", "כהה", "לפי המכשיר").forEachIndexed { i, label ->
-                FilterChip(
-                    selected = theme == i,
-                    onClick = { SpecUiPreferences.setThemeMode(context, i) },
-                    label = { Text(label, maxLines = 1) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
+        ChoiceDropdown(listOf("בהיר", "כהה", "לפי המכשיר"), theme, { SpecUiPreferences.setThemeMode(context, it) }, Modifier.fillMaxWidth().padding(vertical = 6.dp))
     }
     Spacer(Modifier.size(10.dp))
     SettingsGroup("צבע האפליקציה") {
+        var pickCustom by remember { mutableStateOf(false) }
         @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
         androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ACCENTS.forEachIndexed { i, a ->
@@ -390,8 +392,26 @@ private fun AppearanceSettings() {
                     contentAlignment = Alignment.Center,
                 ) { if (ExtrasStore.accent == DYNAMIC_ACCENT) Icon(androidx.compose.material.icons.Icons.Filled.Check, "Material You", tint = Color.White) }
             }
+            // A colour of your own choosing.
+            Box(
+                Modifier.size(44.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(if (ExtrasStore.accent == CUSTOM_ACCENT) Color(ExtrasStore.customAccent) else MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .clickable { pickCustom = true },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    if (ExtrasStore.accent == CUSTOM_ACCENT) androidx.compose.material.icons.Icons.Filled.Check else androidx.compose.material.icons.Icons.Filled.Add,
+                    stringResource(R.string.accent_custom),
+                    tint = if (ExtrasStore.accent == CUSTOM_ACCENT) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
-        Text(if (ExtrasStore.accent == DYNAMIC_ACCENT) "לפי הטפט (Material You)" else ACCENTS[ExtrasStore.accent.coerceIn(0, ACCENTS.lastIndex)].he, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (pickCustom) ColorPickerDialog(
+            initial = Color(ExtrasStore.customAccent),
+            onDismiss = { pickCustom = false },
+            onPick = { ExtrasStore.setCustomAccent(it.toArgb()); pickCustom = false },
+        )
     }
     Spacer(Modifier.size(10.dp))
     SettingsGroup("שפה וכיוון") {
@@ -416,16 +436,8 @@ private fun AppearanceSettings() {
             )
         }
         Text("מיקום הניווט", fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp))
-        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("סרגל תחתון" to 1, "סרגל עליון" to 2, "תפריט צד" to 0).forEach { (label, mode) ->
-                FilterChip(
-                    selected = SpecUiPreferences.navigationMode == mode,
-                    onClick = { SpecUiPreferences.setNavigationMode(context, mode) },
-                    label = { Text(label, maxLines = 1) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
+        val navChoices = listOf("סרגל תחתון" to 1, "סרגל עליון" to 2, "תפריט צד" to 0)
+        ChoiceDropdown(navChoices.map { it.first }, navChoices.indexOfFirst { it.second == SpecUiPreferences.navigationMode }.coerceAtLeast(0), { SpecUiPreferences.setNavigationMode(context, navChoices[it].second) }, Modifier.fillMaxWidth().padding(vertical = 6.dp))
     }
 }
 
@@ -463,21 +475,23 @@ private fun SecuritySettings(ctx: Context, onChangePin: () -> Unit, onRecovery: 
     SettingsGroup("הגנה מפני ניסיונות שגויים") {
         val max = ExtrasStore.maxAttempts
         Text("כמה קודים שגויים מותרים לפני שהמקלדת ננעלת", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(3 to "3 ניסיונות", 5 to "5 (ברירת מחדל)", 10 to "10 ניסיונות").forEach { (n, label) ->
-                FilterChip(
-                    selected = max == n,
-                    onClick = { ExtrasStore.setMaxAttempts(n) },
-                    label = { Text(label, maxLines = 1) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
+        val tries = listOf(3 to "3 ניסיונות", 5 to "5 (ברירת מחדל)", 10 to "10 ניסיונות")
+        ChoiceDropdown(tries.map { it.second }, tries.indexOfFirst { it.first == max }.coerceAtLeast(0), { ExtrasStore.setMaxAttempts(tries[it].first) }, Modifier.fillMaxWidth().padding(vertical = 8.dp))
         Text(
             "אחרי המספר שבחרת המקלדת ננעלת ל־30 שניות, וכל ניסיון שגוי נוסף מכפיל את ההשהיה עד 15 דקות. ההשהיה נמדדת בשעון שאי אפשר להזיז.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (ExtrasStore.commitmentActive()) Text("מצב מחויבות פעיל: אי אפשר להגדיל את מספר הניסיונות.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
+    Spacer(Modifier.size(10.dp))
+    SettingsGroup("פרטיות המסך") {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("הסתרת מגן מצילומי מסך", fontWeight = FontWeight.Medium)
+                Text("מגן לא תופיע בצילומי מסך ובתצוגת האפליקציות האחרונות.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Switch(checked = ExtrasStore.secureScreen, onCheckedChange = { ExtrasStore.setSecureScreen(it) })
+        }
     }
 }
 
@@ -496,16 +510,9 @@ private fun InfoRow(title: String, summary: String, body: String) {
 }
 
 @Composable
-private fun PrivacySettings() {
-    var confirmClear by remember { mutableStateOf(false) }
-    SettingsGroup("פרטיות המסך") {
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("הסתרת מגן מצילומי מסך", fontWeight = FontWeight.Medium)
-                Text("מגן לא תופיע בצילומי מסך ובתצוגת האפליקציות האחרונות.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Switch(checked = ExtrasStore.secureScreen, onCheckedChange = { ExtrasStore.setSecureScreen(it) })
-        }
+private fun AboutSettings(ctx: Context) {
+    val version = remember {
+        runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "—" }.getOrDefault("—")
     }
     SettingsGroup("הנתונים שלך") {
         InfoRow(
@@ -522,27 +529,8 @@ private fun PrivacySettings() {
             "שיתוף דוחות", "מה רואים לפני השיתוף",
             "לפני שיתוף דוח אירועים מוצג תוכן הדוח המלא, והוא נשלח רק אחרי אישורך. אין בדוח קוד כניסה, קוד שחזור או נתוני אימות. בדוק בכל זאת שאין בו מידע אישי שאינך רוצה לחשוף.",
         )
-        HorizontalDivider()
-        SettingsAction("גיבוי ושחזור", "גיבוי מקומי של ההגדרות, בלי קודים סודיים") { Session.settingsTarget = "backup" }
-        HorizontalDivider()
-        SettingsAction("מחיקת יומן האירועים", "מוחק את כל ההיסטוריה המקומית של האירועים") { confirmClear = true }
     }
-    if (confirmClear) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { confirmClear = false },
-            title = { Text("מחיקת יומן האירועים?") },
-            text = { Text("כל האירועים וההיסטוריה המקומית יימחקו. לא ניתן לבטל פעולה זו.") },
-            confirmButton = { TextButton(onClick = { EventLog.clearAll(); confirmClear = false }) { Text("מחיקה", color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("ביטול") } },
-        )
-    }
-}
-
-@Composable
-private fun AboutSettings(ctx: Context) {
-    val version = remember {
-        runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "—" }.getOrDefault("—")
-    }
+    Spacer(Modifier.size(10.dp))
     SettingsGroup("פרטי האפליקציה") {
         SettingsAction("מגן", "גרסה $version") {}
         HorizontalDivider()

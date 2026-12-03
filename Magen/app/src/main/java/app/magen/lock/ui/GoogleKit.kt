@@ -7,6 +7,13 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -174,4 +181,88 @@ fun IssuesList(onFix: (Fix) -> Unit) {
             }
         }
     }
+}
+
+/** A small colour picker: a saturation/brightness square, a hue bar and a hex field. */
+@Composable
+fun ColorPickerDialog(initial: Color, onDismiss: () -> Unit, onPick: (Color) -> Unit) {
+    val hsv = androidx.compose.runtime.remember {
+        val a = FloatArray(3)
+        android.graphics.Color.colorToHSV(initial.toArgb(), a)
+        androidx.compose.runtime.mutableStateOf(a)
+    }
+    var hue by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(hsv.value[0]) }
+    var sat by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(hsv.value[1]) }
+    var value by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(hsv.value[2]) }
+    val color = Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, value)))
+    var hex by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    val shownHex = if (hex.isNotEmpty()) hex else "%06X".format(color.toArgb() and 0xFFFFFF)
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(androidx.compose.ui.res.stringResource(app.magen.lock.R.string.accent_custom)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                val hueColor = Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, 1f, 1f)))
+                Canvas(
+                    Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(12.dp))
+                        .pointerInput(Unit) {
+                            fun set(o: androidx.compose.ui.geometry.Offset) {
+                                sat = (o.x / size.width).coerceIn(0f, 1f)
+                                value = 1f - (o.y / size.height).coerceIn(0f, 1f)
+                                hex = ""
+                            }
+                            awaitEachGesture {
+                                val d = awaitFirstDown()
+                                set(d.position)
+                                do {
+                                    val e = awaitPointerEvent()
+                                    e.changes.forEach { if (it.pressed) { set(it.position); it.consume() } }
+                                } while (e.changes.any { it.pressed })
+                            }
+                        },
+                ) {
+                    drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.White, hueColor)))
+                    drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
+                    val c = androidx.compose.ui.geometry.Offset(sat * size.width, (1f - value) * size.height)
+                    drawCircle(Color.White, radius = 11.dp.toPx(), center = c, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+                }
+                Canvas(
+                    Modifier.fillMaxWidth().height(24.dp).clip(RoundedCornerShape(12.dp))
+                        .pointerInput(Unit) {
+                            awaitEachGesture {
+                                val d = awaitFirstDown()
+                                hue = (d.position.x / size.width).coerceIn(0f, 1f) * 360f; hex = ""
+                                do {
+                                    val e = awaitPointerEvent()
+                                    e.changes.forEach { if (it.pressed) { hue = (it.position.x / size.width).coerceIn(0f, 1f) * 360f; hex = ""; it.consume() } }
+                                } while (e.changes.any { it.pressed })
+                            }
+                        },
+                ) {
+                    drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient((0..6).map { Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 60f, 1f, 1f))) }))
+                    drawCircle(Color.White, radius = 11.dp.toPx(), center = androidx.compose.ui.geometry.Offset(hue / 360f * size.width, size.height / 2f), style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(color))
+                    androidx.compose.material3.OutlinedTextField(
+                        value = shownHex,
+                        onValueChange = { t ->
+                            val clean = t.removePrefix("#").filter { it.isLetterOrDigit() }.take(6).uppercase()
+                            hex = clean
+                            if (clean.length == 6) runCatching {
+                                val a = FloatArray(3)
+                                android.graphics.Color.colorToHSV(0xFF000000.toInt() or clean.toInt(16), a)
+                                hue = a[0]; sat = a[1]; value = a[2]
+                            }
+                        },
+                        prefix = { Text("#") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = { onPick(color) }) { Text(androidx.compose.ui.res.stringResource(app.magen.lock.R.string.confirm)) } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(app.magen.lock.R.string.cancel)) } },
+    )
 }

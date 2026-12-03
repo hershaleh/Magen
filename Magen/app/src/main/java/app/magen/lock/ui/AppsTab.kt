@@ -181,20 +181,9 @@ fun AppsTab() {
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier.fillMaxWidth().padding(top = Sp.m),
         )
-        androidx.compose.foundation.layout.FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Sp.s),
-            modifier = Modifier.padding(vertical = Sp.s),
-        ) {
-            listOf(
-                FILTER_ALL to R.string.filter_all,
-                FILTER_SELECTED to R.string.filter_selected,
-                FILTER_UNSELECTED to R.string.filter_unselected,
-                FILTER_SYSTEM to R.string.filter_system,
-                FILTER_USER to R.string.filter_user,
-            ).forEach { (id, label) ->
-                FilterChip(selected = filter == id, onClick = { filter = id }, label = { Text(stringResource(label)) })
-            }
-        }
+        val filterIds = listOf(FILTER_ALL, FILTER_SELECTED, FILTER_UNSELECTED, FILTER_SYSTEM, FILTER_USER)
+        val filterLabels = listOf(R.string.filter_all, R.string.filter_selected, R.string.filter_unselected, R.string.filter_system, R.string.filter_user).map { stringResource(it) }
+        ChoiceDropdown(filterLabels, filterIds.indexOf(filter).coerceAtLeast(0), { filter = filterIds[it] }, Modifier.fillMaxWidth().padding(vertical = Sp.s))
         // Bulk actions always sit here, above the list, and only change the apps that are shown.
         if (apps != null && shown.isNotEmpty()) {
             Row(Modifier.fillMaxWidth().padding(bottom = Sp.s), horizontalArrangement = Arrangement.spacedBy(Sp.s)) {

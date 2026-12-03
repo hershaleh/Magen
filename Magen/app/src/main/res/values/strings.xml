@@ -826,5 +826,6 @@
     <string name="home_dlg_on_title">Resume blocking</string>
     <string name="home_dlg_on_in">Resume in %s</string>
     <string name="checkup_details">Details</string>
+    <string name="accent_custom">Custom colour</string>
 </resources>
 

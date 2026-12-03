@@ -76,6 +76,9 @@ val HeroBrush: Brush
 /** Index of the "colours from the wallpaper" choice; it exists only on Android 12 and later. */
 val DYNAMIC_ACCENT = 6
 
+/** The accent index that means "the colour the person picked by hand". */
+const val CUSTOM_ACCENT = 7
+
 /** The colour the grouped lists sit on: white-ish in light mode, a raised tone in dark mode. */
 val ColorScheme.group: Color
     get() = if (background.luminance() > 0.5f) surfaceContainerLow else surfaceContainer
@@ -165,6 +168,10 @@ fun MagenTheme(content: @Composable () -> Unit) {
     val scheme = if (choice == DYNAMIC_ACCENT && android.os.Build.VERSION.SDK_INT >= 31) {
         val d = if (darkTheme) androidx.compose.material3.dynamicDarkColorScheme(context) else androidx.compose.material3.dynamicLightColorScheme(context)
         d.copy(background = d.surfaceContainerLow, surface = d.surfaceContainerLow)
+    } else if (choice == CUSTOM_ACCENT) {
+        val seed = Color(app.magen.lock.ExtrasStore.customAccent)
+        if (darkTheme) tonalScheme(lerp(seed, Color.White, 0.4f), lerp(seed, Color.Black, 0.6f), true)
+        else tonalScheme(seed, lerp(seed, Color.White, 0.85f), false)
     } else {
         val a = ACCENTS[choice.coerceIn(0, ACCENTS.lastIndex)]
         if (darkTheme) tonalScheme(a.dark, a.darkContainer, true) else tonalScheme(a.light, a.lightContainer, false)

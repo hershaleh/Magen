@@ -826,5 +826,6 @@
     <string name="home_dlg_on_title">חידוש החסימות</string>
     <string name="home_dlg_on_in">חידוש בעוד %s</string>
     <string name="checkup_details">הצג</string>
+    <string name="accent_custom">צבע משלי</string>
 </resources>
 

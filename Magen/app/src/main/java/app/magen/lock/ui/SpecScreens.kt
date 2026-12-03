@@ -16,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
@@ -140,17 +141,18 @@ fun BlockingsHub() {
     androidx.compose.runtime.LaunchedEffect(Session.blockingsTarget) {
         Session.blockingsTarget?.let { selected = it; Session.blockingsTarget = null }
     }
-    val labels = listOf("חסימת אפליקציות", "חסימת חלקי הגדרות", "חסימות נוספות")
-    val icons = listOf(Icons.Filled.Apps, Icons.Filled.Settings, Icons.Filled.Security)
-    val summaries = listOf("בחירת האפליקציות שייחסמו, ובאיזה אופן", "חסימת מסכי מערכת כמו Wi-Fi, VPN והרשאות", "חסימה לפי טקסט, ו־VideoStop לנגני וידאו")
+    val labels = listOf("חסימת אפליקציות", "חסימת חלקי הגדרות", "חסימות נוספות", "חסימת התקנות")
+    val icons = listOf(Icons.Filled.Apps, Icons.Filled.Settings, Icons.Filled.Security, Icons.Filled.Storefront)
+    val summaries = listOf("בחירת האפליקציות שייחסמו, ובאיזה אופן", "חסימת מסכי מערכת כמו Wi-Fi, VPN והרשאות", "חסימה לפי טקסט, ו־VideoStop לנגני וידאו", "חנות Google Play וקובצי APK")
     BackHandler(enabled = selected >= 0) { selected = -1 }
     if (selected >= 0) {
         Column(Modifier.fillMaxSize()) {
-            BackBar(onBack = { selected = -1 }, title = labels[selected.coerceIn(0, 2)], tag = "blocking_back", description = "חזרה לחסימות")
+            BackBar(onBack = { selected = -1 }, title = labels[selected.coerceIn(0, 3)], tag = "blocking_back", description = "חזרה לחסימות")
             Box(Modifier.weight(1f)) {
                 when (selected) {
                     0 -> AppsTab()
                     1 -> SystemComponentsScreen(onOpenTextRules = { selected = 2 })
+                    3 -> InstallBlocksScreen()
                     else -> CustomRulesScreen()
                 }
             }
@@ -165,15 +167,13 @@ fun BlockingsHub() {
                 "${app.magen.lock.Store.locked.size}",
                 "${app.magen.lock.Store.blockedSettings.size}",
                 "${app.magen.lock.Store.customKeywords.size}",
+                "${listOf(app.magen.lock.Store.blockPlay, app.magen.lock.Store.blockApk).count { it }}",
             )
             TileGrid {
                 labels.forEachIndexed { i, label ->
                     tile { m ->
                         ActionTile(icons[i], label, counts[i], m.testTag("blocking_tab_$i"), active = counts[i] != "0") { selected = i }
                     }
-                }
-                tile { m ->
-                    ActionTile(Icons.Filled.Schedule, "זמנים ומכסות", null, m) { Session.goTab = Tabs.TIMES }
                 }
             }
             GuideLink("blocking", "מדריך: חסימת אפליקציות והגדרות")

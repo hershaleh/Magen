@@ -110,12 +110,9 @@ private fun Hint(text: String, warn: Boolean = false) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = if (warn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Chips(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEachIndexed { i, o -> FilterChip(selected = selected == i, onClick = { onSelect(i) }, label = { Text(o) }) }
-    }
+    ChoiceDropdown(options, selected, onSelect, Modifier.fillMaxWidth())
 }
 
 @Composable

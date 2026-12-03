@@ -325,11 +325,17 @@ class MagenUiTest {
         compose.await("מראה ושפה").performClick()
         compose.await("ערכת נושא").assertIsDisplayed()
 
-        compose.onAllNodes(hasClickAction() and hasText("כהה"))[0].performClick()
+        // The theme is a drop-down: open it (it shows the current choice), then pick an item.
+        val names = listOf("בהיר", "כהה", "לפי המכשיר")
+        compose.onAllNodes(hasClickAction() and hasText(names[SpecUiPreferences.themeMode]))[0].performClick()
+        compose.await("כהה").performClick()
+        compose.waitForIdle()
         assertEquals(1, SpecUiPreferences.themeMode)
         assertEquals(1, ctx.getSharedPreferences("magen_ui", Context.MODE_PRIVATE).getInt("themeMode", -1))
 
-        compose.onAllNodes(hasClickAction() and hasText("בהיר"))[0].performClick()
+        compose.onAllNodes(hasClickAction() and hasText(names[SpecUiPreferences.themeMode]))[0].performClick()
+        compose.await("בהיר").performClick()
+        compose.waitForIdle()
         assertEquals(0, SpecUiPreferences.themeMode)
         assertEquals(0, ctx.getSharedPreferences("magen_ui", Context.MODE_PRIVATE).getInt("themeMode", -1))
     }
@@ -590,7 +596,7 @@ class MagenUiTest {
             "מראה ושפה" to "ערכת נושא",
             "אבטחה וכניסה" to "שינוי קוד PIN",
             "הרשאות והתראות הגנה" to "הרשאת התראות ב־Android",
-            "פרטיות" to "הסתרת מגן מצילומי מסך",
+            "הגנה" to "הגנה מפני שינוי שעה ותאריך",
             "גיבוי ושחזור" to "צור גיבוי עכשיו",
             "מידע על מגן" to "עדכון האפליקציה",
             "שחרור והסרה" to "אישור הסרה",

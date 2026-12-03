@@ -427,9 +427,6 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
                 ActionTile(Icons.Outlined.Apps, stringResource(R.string.home_action_apps), "${Store.locked.size} ${stringResource(R.string.home_stat_apps)}", m) { Session.blockingsTarget = 0; onNavigate(Tabs.BLOCKINGS) }
             }
             tile { m ->
-                ActionTile(Icons.Outlined.Schedule, stringResource(R.string.home_action_times), "$ruleCount ${stringResource(R.string.home_stat_rules)}", m) { onNavigate(Tabs.TIMES) }
-            }
-            tile { m ->
                 ActionTile(Icons.Outlined.Shield, stringResource(R.string.home_action_protection), null, m) { onNavigate(Tabs.PROTECTION) }
             }
             tile { m ->
@@ -535,6 +532,8 @@ fun adminLine(p: Perms): Line =
 @Composable
 fun StatusLine(line: Line, onFix: (Fix) -> Unit) {
     val attention = line.sev == Sev.BAD || line.sev == Sev.WARN
+    // A switch already shows on/off by colour: say nothing unless something needs attention.
+    if (!attention && line.title == null) return
     Column(Modifier.fillMaxWidth().padding(start = 44.dp, bottom = 8.dp)) {
         if (line.title != null) Text(stringResource(line.title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

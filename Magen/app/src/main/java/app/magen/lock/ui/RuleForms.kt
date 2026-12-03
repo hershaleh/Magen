@@ -162,9 +162,7 @@ internal class ScheduleForm(initial: BlockSchedule?) {
                     TextButton(onClick = { windows.remove(w) }) { Text(stringResource(R.string.remove)) }
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (d in 0..6) FilterChip(selected = day == d, onClick = { day = d }, label = { Text(dayName(d)) })
-            }
+            ChoiceDropdown((0..6).map { dayName(it) }, day, { day = it }, Modifier.fillMaxWidth())
             val s = parseTime(start)
             val e = parseTime(end, allow24 = true)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -199,10 +197,7 @@ internal class ScheduleForm(initial: BlockSchedule?) {
                 TextBox(stringResource(R.string.sched_ex_to_date), exEndDate, { exEndDate = it }, Modifier.weight(1f), error = exEndDate.isNotEmpty() && parseDate(exEndDate) == null, hint = "YYYY-MM-DD")
                 TextBox(stringResource(R.string.sched_to), exEndTime, { exEndTime = it }, Modifier.weight(1f), error = parseTime(exEndTime) == null, hint = "HH:MM")
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = exBlock, onClick = { exBlock = true }, label = { Text(stringResource(R.string.sched_ex_block)) })
-                FilterChip(selected = !exBlock, onClick = { exBlock = false }, label = { Text(stringResource(R.string.sched_ex_allow)) })
-            }
+            ChoiceDropdown(listOf(stringResource(R.string.sched_ex_block), stringResource(R.string.sched_ex_allow)), if (exBlock) 0 else 1, { exBlock = it == 0 }, Modifier.fillMaxWidth())
             val d1 = parseDate(exStartDate)
             val d2 = parseDate(exEndDate)
             val t1 = parseTime(exStartTime)

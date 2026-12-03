@@ -332,26 +332,12 @@ fun Onboarding() {
 }
 
 @Composable
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 fun LanguagePicker(modifier: Modifier = Modifier) {
     var cur by remember { mutableStateOf(Lang.current()) }
-    // Wraps onto a second line on narrow screens instead of squeezing a chip into a sliver.
-    androidx.compose.foundation.layout.FlowRow(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        listOf("" to R.string.lang_system, "he" to R.string.lang_he, "en" to R.string.lang_en).forEach { (tag, label) ->
-            FilterChip(
-                selected = if (tag.isEmpty()) cur.isEmpty() else cur.startsWith(tag),
-                onClick = {
-                    cur = tag
-                    Lang.set(tag)
-                },
-                label = { Text(stringResource(label)) },
-            )
-        }
-    }
+    val tags = listOf("", "he", "en")
+    val labels = listOf(R.string.lang_system, R.string.lang_he, R.string.lang_en).map { stringResource(it) }
+    val selected = tags.indexOfFirst { if (it.isEmpty()) cur.isEmpty() else cur.startsWith(it) }.coerceAtLeast(0)
+    ChoiceDropdown(labels, selected, { cur = tags[it]; Lang.set(tags[it]) }, modifier.fillMaxWidth())
 }
 
 // ---- main scaffold ---------------------------------------------------------------------------
@@ -602,6 +588,23 @@ internal fun TabColumn(content: @Composable ColumnScope.() -> Unit) {
 
 // ---- tab: rules ------------------------------------------------------------------------------
 
+/** Blocking installs (new apps from Google Play, and APK files). Lives under Blockings. */
+@Composable
+fun InstallBlocksScreen() {
+    val ctx = LocalContext.current
+    val p = rememberPerms()
+    val running = GuardService.instance != null
+    val fix: (Fix) -> Unit = { openFix(ctx, it) {} }
+    TabColumn {
+        FlatSection(null) {
+            SwitchRow(Icons.Filled.Storefront, stringResource(R.string.rule_play), stringResource(R.string.rule_play_desc), Store.blockPlay) { Store.setBlockPlay(it) }
+            StatusLine(playLine(running), fix)
+            SwitchRow(Icons.Filled.Android, stringResource(R.string.rule_apk), stringResource(R.string.rule_apk_desc), Store.blockApk) { Store.setBlockApk(it) }
+            StatusLine(apkLine(ctx, p, running), fix)
+        }
+    }
+}
+
 @Composable
 fun ProtectionTab(onOpenHome: () -> Unit) {
     val ctx = LocalContext.current
@@ -616,10 +619,6 @@ fun ProtectionTab(onOpenHome: () -> Unit) {
 
         // One continuous list: each switch carries its own explanation instead of a heading above it.
         FlatSection(null) {
-            SwitchRow(Icons.Filled.Storefront, stringResource(R.string.rule_play), stringResource(R.string.rule_play_desc), Store.blockPlay) { Store.setBlockPlay(it) }
-            StatusLine(playLine(running), fix)
-            SwitchRow(Icons.Filled.Android, stringResource(R.string.rule_apk), stringResource(R.string.rule_apk_desc), Store.blockApk) { Store.setBlockApk(it) }
-            StatusLine(apkLine(ctx, p, running), fix)
             SwitchRow(Icons.Filled.Security, stringResource(R.string.protect_title), stringResource(R.string.protect_desc), Store.protect) { Store.setProtect(it) }
             StatusLine(selfLine(p, running), fix)
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
