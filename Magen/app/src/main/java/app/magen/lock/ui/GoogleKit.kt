@@ -133,7 +133,7 @@ interface TileGridScope {
 @Composable
 fun CheckupHeader(onFix: (Fix) -> Unit) {
     val ctx = LocalContext.current
-    var tick by androidx.compose.runtime.mutableIntStateOf(0)
+    var tick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { tick++ }
     val health = androidx.compose.runtime.remember(
         tick, app.magen.lock.Store.blockPlay, app.magen.lock.Store.blockApk, app.magen.lock.Store.protect, app.magen.lock.Store.blockingEnabled,
