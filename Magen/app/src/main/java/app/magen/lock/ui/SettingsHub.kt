@@ -267,7 +267,6 @@ private fun SettingsCategoryPage(
                 )
                 "protection" -> ProtectionTab(onOpenHome = onOpenHome)
                 "backup" -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("גיבוי מקומי של הגדרות מגן, ללא קודי סוד, מונים או חלונות זמן פעילים.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     BackupPage()
                 }
                 else -> androidx.compose.foundation.lazy.LazyColumn(
@@ -355,9 +354,6 @@ private fun NotificationsSettings() {
         SettingsAction("סמן את כל האירועים כנקראו", null) { EventLog.markAllRead() }
         HorizontalDivider()
         SettingsAction("מחיקת יומן האירועים", "מוחק את כל ההיסטוריה המקומית של האירועים") { confirmClear = true }
-    }
-    SettingsGroup("התראות לאדם נוסף") {
-        SettingsAction("שותף אחריות", "הודעת SMS לשותף כשההגנה משתנה, ודוחות") { Session.route = "tools" }
     }
 }
 
@@ -555,8 +551,6 @@ private fun AboutSettings(ctx: Context) {
         HorizontalDivider()
         SettingsAction("מדריכים", "הסברים קצרים לפי נושא: הגנה, מכסות, זמנים, כלים ועוד") { openGuide() }
         HorizontalDivider()
-        SettingsGroupSwitch()
-        HorizontalDivider()
         SettingsAction("הערשלה", "פרופיל המפתח במתמחים טופ") {
             runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://mitmachim.top/user/%D7%94%D7%A2%D7%A8%D7%A9%D7%9C%D7%94"))) }
         }
@@ -564,15 +558,3 @@ private fun AboutSettings(ctx: Context) {
 }
 
 
-/** The optional community module: off until switched on, and then it adds the Shabbat and holiday page. */
-@Composable
-private fun SettingsGroupSwitch() {
-    val on = app.magen.lock.ExtrasStore.communityModule
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text("התאמות לקהילה", fontWeight = FontWeight.Medium)
-            Text("מוסיף חסימה בשבתות ובחגים לפי הלוח העברי וזמני השקיעה, בלשונית הזמנים.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Switch(checked = on, onCheckedChange = { app.magen.lock.ExtrasStore.setCommunityModule(it) })
-    }
-}

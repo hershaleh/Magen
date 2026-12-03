@@ -16,6 +16,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Security
@@ -136,24 +138,31 @@ private fun SpecField(label: String, initial: String = "") {
 @Composable
 fun BlockingsHub() {
     var selected by rememberSaveable { mutableIntStateOf(-1) }
+    var customPage by rememberSaveable { mutableIntStateOf(-1) }
     val seenNav = remember { NavReset.tick }
-    androidx.compose.runtime.LaunchedEffect(NavReset.tick) { if (NavReset.tick != seenNav) selected = -1 }
+    androidx.compose.runtime.LaunchedEffect(NavReset.tick) { if (NavReset.tick != seenNav) { selected = -1; customPage = -1 } }
     androidx.compose.runtime.LaunchedEffect(Session.blockingsTarget) {
         Session.blockingsTarget?.let { selected = it; Session.blockingsTarget = null }
     }
     val labels = listOf("חסימת אפליקציות", "חסימת חלקי הגדרות", "חסימות נוספות", "חסימת התקנות")
     val icons = listOf(Icons.Filled.Apps, Icons.Filled.Settings, Icons.Filled.Security, Icons.Filled.Storefront)
     val summaries = listOf("בחירת האפליקציות שייחסמו, ובאיזה אופן", "חסימת מסכי מערכת כמו Wi-Fi, VPN והרשאות", "חסימה לפי טקסט, ו־VideoStop לנגני וידאו", "חנות Google Play וקובצי APK")
-    BackHandler(enabled = selected >= 0) { selected = -1 }
+    val goBack: () -> Unit = { if (selected == 2 && customPage >= 0) customPage = -1 else selected = -1 }
+    BackHandler(enabled = selected >= 0, onBack = goBack)
     if (selected >= 0) {
         Column(Modifier.fillMaxSize()) {
-            BackBar(onBack = { selected = -1 }, title = labels[selected.coerceIn(0, 3)], tag = "blocking_back", description = "חזרה לחסימות")
+            BackBar(
+                onBack = goBack,
+                title = if (selected == 2 && customPage >= 0) CUSTOM_PAGES[customPage.coerceIn(0, 1)] else labels[selected.coerceIn(0, 3)],
+                tag = "blocking_back",
+                description = "חזרה",
+            )
             Box(Modifier.weight(1f)) {
                 when (selected) {
                     0 -> AppsTab()
-                    1 -> SystemComponentsScreen(onOpenTextRules = { selected = 2 })
+                    1 -> SystemComponentsScreen(onOpenTextRules = { selected = 2; customPage = 0 })
                     3 -> InstallBlocksScreen()
-                    else -> CustomRulesScreen()
+                    else -> CustomRulesScreen(customPage) { customPage = it }
                 }
             }
         }
@@ -359,26 +368,49 @@ private fun SystemComponentsScreen(onOpenTextRules: () -> Unit = {}) {
     }
 }
 
+private val CUSTOM_PAGES = listOf("חסימה לפי מילות מפתח", "VideoStop")
+
+/** Extra blocking rules: a short list of tiles, each opening its own page. */
 @Composable
-private fun CustomRulesScreen() {
+private fun CustomRulesScreen(page: Int, onOpen: (Int) -> Unit) {
+    when (page) {
+        0 -> KeywordRulesPage()
+        1 -> SpecPage("VideoStop", "זיהוי מסכי וידאו ונגנים באפליקציות ובדפדפן.") { VideoStopEditor() }
+        else -> Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            TileGrid {
+                tile { m ->
+                    ActionTile(Icons.Filled.Search, CUSTOM_PAGES[0], "${Store.customKeywords.size}", m.testTag("custom_tab_0"), active = Store.customKeywords.isNotEmpty()) { onOpen(0) }
+                }
+                tile { m ->
+                    ActionTile(Icons.Filled.PlayCircle, CUSTOM_PAGES[1], null, m.testTag("custom_tab_1")) { onOpen(1) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun KeywordRulesPage() {
     var keyword by rememberSaveable { mutableStateOf("") }
-    SpecPage("כללים מותאמים אישית", "כללים נוספים מעבר לחסימת אפליקציות ולהגדרות המערכת.") {
-        SpecCard("מילות מפתח וכותרות") {
+    SpecPage("חסימה לפי מילות מפתח", "מסך שמופיעה בו אחת המילים האלה ייסגר. כדאי להשתמש במילה ממוקדת, כדי לא לחסום מסכים שאינם קשורים.") {
+        SpecCard("הוספת מילה") {
             TextBox("מילת מפתח או כותרת מסך", keyword, { keyword = it }, Modifier.fillMaxWidth())
-            Button(onClick = { Store.addKeyword(keyword); keyword = "" }, enabled = keyword.isNotBlank()) { Text("הוספת כלל") }
+            Button(onClick = { Store.addKeyword(keyword); keyword = "" }, enabled = keyword.isNotBlank()) { Text("הוספה") }
+        }
+        if (Store.customKeywords.isNotEmpty()) SpecCard("המילות שלך") {
             Store.customKeywords.forEach { item ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(item, Modifier.weight(1f))
                     TextButton(onClick = { Store.removeKeyword(item) }) { Text("הסרה") }
                 }
             }
-            Text("כלל מותאם צריך להיות ממוקד כדי שלא לחסום מסכים שאינם קשורים.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        SpecCard("VideoStop", "זיהוי מסכי וידאו ונגנים באפליקציות ובדפדפן.") {
-            VideoStopEditor()
         }
     }
 }
+
 @Composable
 fun NotificationsCenterScreen(onOpenSettings: () -> Unit = {}) {
     EventLogPanel(

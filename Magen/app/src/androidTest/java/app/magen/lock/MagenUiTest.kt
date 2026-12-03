@@ -474,7 +474,8 @@ class MagenUiTest {
         compose.onNodeWithText("סיום").performClick()
         compose.onNodeWithTag("blocking_back").performClick()
         compose.onNodeWithTag("blocking_tab_2").performClick()
-        compose.await("VideoStop").assertIsDisplayed()
+        compose.onNodeWithTag("custom_tab_1").performClick()
+        compose.await("זיהוי מסכי וידאו ונגנים באפליקציות ובדפדפן.").assertIsDisplayed()
 
         goToTab(R.string.nav_times)
         compose.await("זמנים").assertIsDisplayed()
@@ -505,18 +506,18 @@ class MagenUiTest {
     fun advancedToolsAreReachable() {
         openMainScreenDirectly()
         compose.onAllNodesWithText("כלים מתקדמים")[0].performScrollTo().performClick()
-        compose.await("סשני מיקוד").assertIsDisplayed()
+        compose.await("מיקוד").assertIsDisplayed()
         fun open(row: String, landmark: String) {
             compose.await(row).performClick()
             compose.await(landmark)
             compose.onAllNodesWithContentDescription("חזרה לכלים")[0].performClick()
             compose.await("שותף אחריות")
         }
-        open("סשני מיקוד", "התחל מיקוד")
+        open("מיקוד", "התחל מיקוד")
         open("מצב מחויבות", "הפעל מצב מחויבות")
         open("חסימת אתרים", "סינון אתרים פעיל")
-        open("תנאים לפי מקום", "מקום חדש")
-        open("מפתח פיזי (NFC)", "קוד QR")
+        open("חסימה לפי מקום", "מקום חדש")
+        open("מפתח NFC", "כל תג NFC (מדבקה, מחזיק מפתחות או כרטיס) יכול לשמש במקום הקוד.")
         open("שותף אחריות", "צור קוד צימוד")
     }
 
@@ -574,7 +575,8 @@ class MagenUiTest {
         compose.onNodeWithText("סיום").performClick()
         compose.onNodeWithTag("blocking_back").performClick()
         compose.onNodeWithTag("blocking_tab_2").performClick()
-        compose.await("VideoStop").assertIsDisplayed()
+        compose.onNodeWithTag("custom_tab_1").performClick()
+        compose.await("זיהוי מסכי וידאו ונגנים באפליקציות ובדפדפן.").assertIsDisplayed()
         shot("spec-04-videostop")
 
         goToTab(R.string.nav_times)
@@ -627,20 +629,21 @@ class MagenUiTest {
         shot("design-notifications")
         goToTab(R.string.nav_blockings)
         compose.onNodeWithTag("blocking_tab_2").performClick()
-        compose.await("VideoStop").assertIsDisplayed()
+        compose.onNodeWithTag("custom_tab_1").performClick()
+        compose.await("זיהוי מסכי וידאו ונגנים באפליקציות ובדפדפן.").assertIsDisplayed()
         Thread.sleep(1000)
         shot("design-more-blocking")
         goToTab(R.string.nav_home)
         compose.onAllNodesWithText("כלים מתקדמים")[0].performScrollTo().performClick()
-        compose.await("סשני מיקוד").assertIsDisplayed()
+        compose.await("מיקוד").assertIsDisplayed()
         Thread.sleep(1000)
         shot("tools-hub")
         for ((row, landmark, name) in listOf(
-            Triple("סשני מיקוד", "התחל מיקוד", "focus"),
+            Triple("מיקוד", "התחל מיקוד", "focus"),
             Triple("מצב מחויבות", "הפעל מצב מחויבות", "commit"),
             Triple("חסימת אתרים", "סינון אתרים פעיל", "web"),
-            Triple("תנאים לפי מקום", "מקום חדש", "places"),
-            Triple("מפתח פיזי (NFC)", "קוד QR", "key"),
+            Triple("חסימה לפי מקום", "מקום חדש", "places"),
+            Triple("מפתח NFC", "כל תג NFC (מדבקה, מחזיק מפתחות או כרטיס) יכול לשמש במקום הקוד.", "key"),
             Triple("שותף אחריות", "צור קוד צימוד", "partner"),
         )) {
             compose.await(row).performClick()

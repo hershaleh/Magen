@@ -355,64 +355,57 @@ internal fun BackupPage() {
     var showText by remember { mutableStateOf(false) }
     val rowFmt = remember { java.text.SimpleDateFormat("d.M.yyyy · HH:mm", java.util.Locale.getDefault()) }
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(stringResource(R.string.backup_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(
-            onClick = { Backups.create(ctx, "manual"); tick++ },
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-        ) { Text(stringResource(R.string.backup_create)) }
+    var advanced by remember { mutableStateOf(false) }
+    val newest = items.maxOfOrNull { it.modifiedMs }
+    // The main view: when you last backed up, one button, and the latest backups to restore from.
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Icon(androidx.compose.material.icons.Icons.Outlined.Backup, null, Modifier.size(56.dp), tint = if (newest != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
+        Text(
+            if (newest != null) "הגיבוי האחרון: " + rowFmt.format(Date(newest)) else stringResource(R.string.backup_none),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Button(onClick = { Backups.create(ctx, "manual"); tick++ }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.backup_create)) }
         msg?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-        if (items.isNotEmpty()) {
-            Text(
-                "הגיבוי האחרון: " + rowFmt.format(Date(items.maxOf { it.modifiedMs })),
-                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text("הגיבוי נשמר במכשיר, בלי קודי סוד.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
-    FlatSection(stringResource(R.string.backup_list)) {
-        if (items.isEmpty()) {
-            Column(Modifier.fillMaxWidth().padding(vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(androidx.compose.material.icons.Icons.Outlined.Backup, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.outline)
-                Text(stringResource(R.string.backup_none), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-        items.sortedByDescending { it.modifiedMs }.forEachIndexed { i, b ->
+    if (items.isNotEmpty()) FlatSection(stringResource(R.string.backup_list)) {
+        val recent = items.sortedByDescending { it.modifiedMs }.take(3)
+        recent.forEachIndexed { i, b ->
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(androidx.compose.material.icons.Icons.Outlined.Backup, null, tint = MaterialTheme.colorScheme.primary)
-                Column(Modifier.weight(1f)) {
-                    Text(rowFmt.format(Date(b.modifiedMs)), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                    Text(if (i == 0) "הגיבוי האחרון" else "גיבוי שמור", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                Text(rowFmt.format(Date(b.modifiedMs)), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 OutlinedButton(onClick = {
                     plan = runCatching { Backups.plan(ctx, b.file.readText()) }.getOrElse { Backups.Plan.Invalid(app.magen.lock.core.BackupFormat.Reason.DAMAGED) }
                 }) { Text(stringResource(R.string.backup_restore)) }
             }
-            if (i < items.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            if (i < recent.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         }
     }
 
-    FlatSection("ייצוא וייבוא", "העברת ההגדרות למכשיר אחר, או שמירה מחוץ למכשיר.") {
-        FlatRow(androidx.compose.material.icons.Icons.Outlined.Share, stringResource(R.string.backup_share), "שליחה לאפליקציה לבחירתך") {
-            val text = Backups.export(ctx)
-            pasted = text
-            runCatching {
-                ctx.startActivity(
-                    android.content.Intent.createChooser(
-                        android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text),
-                        null,
-                    ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
+    // Less common things stay out of sight until asked for.
+    FlatSection(null) {
+        FlatRow(androidx.compose.material.icons.Icons.Outlined.Share, "אפשרויות מתקדמות", "העברה למכשיר אחר, או שמירה מחוץ למכשיר") { advanced = !advanced }
+        if (advanced) {
+            FlatRow(androidx.compose.material.icons.Icons.Outlined.Share, stringResource(R.string.backup_share), "שליחה לאפליקציה לבחירתך") {
+                val text = Backups.export(ctx)
+                pasted = text
+                runCatching {
+                    ctx.startActivity(
+                        android.content.Intent.createChooser(
+                            android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text),
+                            null,
+                        ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
             }
-        }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        FlatRow(androidx.compose.material.icons.Icons.Outlined.Create, "ייצוא ושחזור כטקסט", if (showText) "לחיצה לסגירה" else "העתקה והדבקה של הגיבוי") { showText = !showText }
-        if (showText) {
-            Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextBox(stringResource(R.string.backup_paste), pasted, { pasted = it }, Modifier.fillMaxWidth())
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { pasted = Backups.export(ctx) }) { Text(stringResource(R.string.backup_export)) }
-                    Button(enabled = pasted.isNotBlank(), onClick = { plan = Backups.plan(ctx, pasted) }) { Text(stringResource(R.string.backup_from_text)) }
+            FlatRow(androidx.compose.material.icons.Icons.Outlined.Create, "שחזור מטקסט", if (showText) "לחיצה לסגירה" else "הדבקה של גיבוי שהועתק") { showText = !showText }
+            if (showText) {
+                Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextBox(stringResource(R.string.backup_paste), pasted, { pasted = it }, Modifier.fillMaxWidth())
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { pasted = Backups.export(ctx) }) { Text(stringResource(R.string.backup_export)) }
+                        Button(enabled = pasted.isNotBlank(), onClick = { plan = Backups.plan(ctx, pasted) }) { Text(stringResource(R.string.backup_from_text)) }
+                    }
                 }
             }
         }
