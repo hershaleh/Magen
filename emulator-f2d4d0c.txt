@@ -1,0 +1,52 @@
+branch=design/google-magen sha=f2d4d0ca4a93cce1970e5234a07fb3d234b33f1e
+app.magen.lock.MagenUiTest:..........s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+Error in recordedWalkthroughShowsEveryMainArea(app.magen.lock.MagenUiTest):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at app.magen.lock.MagenUiTest.await(MagenUiTest.kt:110)
+	at app.magen.lock.MagenUiTest.await$default(MagenUiTest.kt:109)
+	at app.magen.lock.MagenUiTest.recordedWalkthroughShowsEveryMainArea(MagenUiTest.kt:650)
+..
+Error in advancedToolsAreReachable(app.magen.lock.MagenUiTest):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at app.magen.lock.MagenUiTest.await(MagenUiTest.kt:110)
+	at app.magen.lock.MagenUiTest.await$default(MagenUiTest.kt:109)
+	at app.magen.lock.MagenUiTest.advancedToolsAreReachable$open(MagenUiTest.kt:512)
+	at app.magen.lock.MagenUiTest.advancedToolsAreReachable(MagenUiTest.kt:521)
+.....
+Time: 140.703
+There were 2 failures:
+1) recordedWalkthroughShowsEveryMainArea(app.magen.lock.MagenUiTest)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at app.magen.lock.MagenUiTest.await(MagenUiTest.kt:110)
+	at app.magen.lock.MagenUiTest.await$default(MagenUiTest.kt:109)
+	at app.magen.lock.MagenUiTest.recordedWalkthroughShowsEveryMainArea(MagenUiTest.kt:650)
+2) advancedToolsAreReachable(app.magen.lock.MagenUiTest)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at app.magen.lock.MagenUiTest.await(MagenUiTest.kt:110)
+	at app.magen.lock.MagenUiTest.await$default(MagenUiTest.kt:109)
+	at app.magen.lock.MagenUiTest.advancedToolsAreReachable$open(MagenUiTest.kt:512)
+	at app.magen.lock.MagenUiTest.advancedToolsAreReachable(MagenUiTest.kt:521)
+FAILURES!!!
+Tests run: 19,  Failures: 2
+total 8072
+drwxr-xr-x 4 runner runner    4096 Dec  4 01:55 .
+drwxr-xr-x 8 runner runner    4096 Dec  4 01:52 ..
+drwxr-xr-x 2 runner runner    4096 Dec  4 01:55 failure-screenshots
+-rw-r--r-- 1 runner runner 1328865 Dec  4 01:55 final-screen.png
+-rw-r--r-- 1 runner runner    2850 Dec  4 01:54 instrumentation.txt
+-rw-r--r-- 1 runner runner       0 Dec  4 01:55 logcat-crash.txt
+-rw-r--r-- 1 runner runner 1501868 Dec  4 01:55 logcat-full.txt
+-rw-r--r-- 1 runner runner       0 Dec  4 01:55 screenrecord.log
+-rw-r--r-- 1 runner runner 5406267 Dec  4 01:55 ui-test-video.mp4
+-rw-r--r-- 1 runner runner    1486 Dec  4 01:55 walkthrough-instrumentation.txt
+drwxr-xr-x 2 runner runner    4096 Dec  4 01:55 walkthrough-screenshots
