@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.unit.dp
 import app.magen.lock.R
 import app.magen.lock.core.BlockSchedule
@@ -45,7 +46,7 @@ internal fun launchableApps(ctx: Context): List<PickApp> {
         .filter { it.activityInfo.packageName != ctx.packageName }
         .distinctBy { it.activityInfo.packageName }
         .map {
-            val icon = runCatching { androidx.core.graphics.drawable.toBitmap(it.loadIcon(pm), 96, 96).asImageBitmap() }.getOrNull()
+            val icon = runCatching { it.loadIcon(pm).toBitmap(96, 96).asImageBitmap() }.getOrNull()
             PickApp(it.activityInfo.packageName, it.loadLabel(pm).toString(), icon)
         }
         .sortedBy { it.label.lowercase() }
