@@ -332,7 +332,7 @@ private fun RowScope.ButtonLabel(text: String, icon: ImageVector?) {
 /** The one main action of a screen or dialog area. */
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, enabled: Boolean = true) {
-    Button(onClick = onClick, modifier = modifier.heightIn(min = 48.dp), enabled = enabled, shape = ButtonShape) {
+    Button(onClick = onClick, modifier = modifier.heightIn(min = 40.dp), enabled = enabled, shape = ButtonShape) {
         ButtonLabel(text, icon)
     }
 }
@@ -340,7 +340,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 /** A secondary action. */
 @Composable
 fun TonalButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, enabled: Boolean = true) {
-    FilledTonalButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp), enabled = enabled, shape = ButtonShape) {
+    FilledTonalButton(onClick = onClick, modifier = modifier.heightIn(min = 40.dp), enabled = enabled, shape = ButtonShape) {
         ButtonLabel(text, icon)
     }
 }
@@ -348,7 +348,7 @@ fun TonalButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
 /** A quieter secondary action. */
 @Composable
 fun OutlineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, enabled: Boolean = true) {
-    OutlinedButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp), enabled = enabled, shape = ButtonShape) {
+    OutlinedButton(onClick = onClick, modifier = modifier.heightIn(min = 40.dp), enabled = enabled, shape = ButtonShape) {
         ButtonLabel(text, icon)
     }
 }
@@ -359,7 +359,7 @@ fun DangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
     val error = MaterialTheme.colorScheme.error
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 48.dp),
+        modifier = modifier.heightIn(min = 40.dp),
         enabled = enabled,
         shape = ButtonShape,
         border = BorderStroke(1.dp, error.copy(alpha = if (enabled) 0.6f else 0.2f)),

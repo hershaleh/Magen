@@ -786,14 +786,13 @@ fun MoreTab(onChangePin: () -> Unit, onRecovery: () -> Unit, onOpenHome: () -> U
             OutlinedButton(
                 onClick = { Session.showGuide = true },
                 shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.help_open)) }
         }
 
         SectionCard("כלים ומידע", "יומן אבטחה, גיבוי והגדרות תצוגה.") {
-            OutlinedButton(onClick = { onNavigate("log") }, modifier = Modifier.fillMaxWidth()) { Text("יומן אבטחה") }
-            OutlinedButton(onClick = { onNavigate("backup") }, modifier = Modifier.fillMaxWidth()) { Text("גיבוי ושחזור") }
-            OutlinedButton(onClick = { onNavigate("settings") }, modifier = Modifier.fillMaxWidth()) { Text("הגדרות תצוגה ופרטיות") }
+            OutlinedButton(onClick = { onNavigate("log") }) { Text("יומן אבטחה") }
+            OutlinedButton(onClick = { onNavigate("backup") }) { Text("גיבוי ושחזור") }
+            OutlinedButton(onClick = { onNavigate("settings") }) { Text("הגדרות תצוגה ופרטיות") }
         }
 
         }

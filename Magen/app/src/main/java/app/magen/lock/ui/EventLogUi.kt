@@ -214,7 +214,7 @@ fun EventLogPanel(title: String, subtitle: String, showProtectionStatus: Boolean
                 Text(selected.message, style = MaterialTheme.typography.bodyLarge)
                 Text("מופעים: ${selected.occurrences} · נוצר ${formatEventTime(selected.createdAt)} · עודכן ${formatEventTime(selected.updatedAt)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (repair != null) {
-                    Button(onClick = { runCatching { ctx.startActivity(repair.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }, modifier = Modifier.fillMaxWidth()) { Text("פתח את ההגדרה לתיקון") }
+                    Button(onClick = { runCatching { ctx.startActivity(repair.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }) { Text("פתח את ההגדרה לתיקון") }
                     Text("האירוע ייסגר רק אחרי שמגן יאמת שהתקלה נפתרה.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (selected.technical.isNotBlank()) {

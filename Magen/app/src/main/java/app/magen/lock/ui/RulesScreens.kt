@@ -98,7 +98,7 @@ fun RulesScreen(onClose: () -> Unit) {
 @Composable
 private fun HubRow(text: String, onClick: () -> Unit) {
     SectionCard(text) {
-        OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(text) }
+        OutlinedButton(onClick = onClick) { Text(text) }
     }
 }
 
@@ -256,7 +256,7 @@ internal fun ShabbatRules() {
         val fix = if (granted) lastKnownLocation(gpsCtx) else null
         if (fix != null) { lat = fix.first.toString(); lon = fix.second.toString(); gpsMsg = gpsOk } else gpsMsg = gpsFailed
     }
-    OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
+    OutlinedButton(onClick = {
         val fix = lastKnownLocation(gpsCtx)
         if (fix != null) { lat = fix.first.toString(); lon = fix.second.toString(); gpsMsg = gpsOk }
         else askLocation.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -370,7 +370,7 @@ internal fun BackupPage() {
             if (newest != null) "הגיבוי האחרון: " + rowFmt.format(Date(newest)) else stringResource(R.string.backup_none),
             style = MaterialTheme.typography.titleMedium,
         )
-        Button(onClick = { Backups.create(ctx, "manual"); tick++ }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.backup_create)) }
+        Button(onClick = { Backups.create(ctx, "manual"); tick++ }) { Text(stringResource(R.string.backup_create)) }
         msg?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
         Text("הגיבוי נשמר במכשיר, בלי קודי סוד.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

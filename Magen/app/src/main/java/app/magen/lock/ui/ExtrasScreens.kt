@@ -262,7 +262,7 @@ private fun FocusPage() {
                 if (ExtrasStore.focus?.isPomodoro == true) Hint("סבב ${st.round} · נותרו ${clock(st.totalRemainingMs)} בסך הכול") else Hint("המיקוד מסתיים בעוד ${clock(st.totalRemainingMs)}")
                 Hint("מותרות: ${ExtrasStore.focus?.allowed?.size ?: 0} אפליקציות")
                 if (ExtrasStore.commitmentActive()) Hint("מצב מחויבות פעיל: אי אפשר לסיים את המיקוד מוקדם.", warn = true)
-                else OutlinedButton(onClick = { confirmEnd = true }, modifier = Modifier.fillMaxWidth()) { Text("סיום מוקדם (דורש קוד)") }
+                else OutlinedButton(onClick = { confirmEnd = true }) { Text("סיום מוקדם (דורש קוד)") }
             }
         } else {
             var duration by rememberSaveable { mutableIntStateOf(1) }
@@ -276,7 +276,7 @@ private fun FocusPage() {
             }
             ToolCard("אפליקציות מותרות", "רק אלה יישארו זמינות בזמן המיקוד.") {
                 Text(if (allowed.isEmpty()) "לא נבחרו אפליקציות: הכול חסום." else "${allowed.size} אפליקציות מותרות", style = MaterialTheme.typography.bodyMedium)
-                OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) { Text("בחירת אפליקציות") }
+                OutlinedButton(onClick = { picking = true }) { Text("בחירת אפליקציות") }
             }
             Button(onClick = {
                 val (w, b) = when (mode) { 1 -> 25 to 5; 2 -> 50 to 10; else -> 0 to 0 }
@@ -313,7 +313,7 @@ private fun CommitPage() {
                     Text("אני מבין שאי אפשר לבטל לפני הזמן", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            Button(onClick = { ExtrasStore.commitFor(options[days]); sure = false }, enabled = active || sure, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = { ExtrasStore.commitFor(options[days]); sure = false }, enabled = active || sure) {
                 Text(if (active) "האריך" else "הפעל מצב מחויבות")
             }
         }
@@ -370,7 +370,7 @@ private fun WebPage() {
                     }) { Text("העתק") }
                 }
             }
-            OutlinedButton(onClick = { runCatching { ctx.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)) } }, modifier = Modifier.fillMaxWidth()) { Text("פתיחת הגדרות הרשת") }
+            OutlinedButton(onClick = { runCatching { ctx.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)) } }) { Text("פתיחת הגדרות הרשת") }
             Hint("איך מגדירים: הגדרות ← רשת ← DNS פרטי ← הדבקת הכתובת שהועתקה.")
             SwitchRow("מנע שינוי של ה־DNS", ExtrasStore.dnsGuard) { ExtrasStore.setDnsGuard(it) }
             Hint("מגן תחסום את דף ההגדרה, כדי שלא ניתן יהיה לכבות את הסינון. כדאי להגדיר DNS קודם.")
@@ -408,12 +408,12 @@ private fun PlacesPage() {
         if (!has) {
             ToolCard("נדרשת הרשאת מיקום") {
                 Hint("המיקום נשאר במכשיר ולא נשלח לשום מקום. כדי שהכללים יעבדו כשהאפליקציה סגורה, בחר \"תמיד\" בהרשאה.")
-                Button(onClick = { ask.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }, modifier = Modifier.fillMaxWidth()) { Text("אישור הרשאת מיקום") }
+                Button(onClick = { ask.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }) { Text("אישור הרשאת מיקום") }
             }
         } else {
             ToolCard("הרשאה") {
                 Hint("ההרשאה אושרה. כדי שהכללים יעבדו כשהאפליקציה סגורה, בחר \"תמיד\".")
-                OutlinedButton(onClick = { runCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))) } }, modifier = Modifier.fillMaxWidth()) { Text("הגדרות ההרשאה") }
+                OutlinedButton(onClick = { runCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))) } }) { Text("הגדרות ההרשאה") }
             }
         }
         val here = ExtrasRuntime.currentPlaceNames()
@@ -495,11 +495,11 @@ private fun KeyPage() {
         when {
             adapter == null -> ToolCard { Hint("במכשיר הזה אין NFC.", warn = true) }
             !adapter.isEnabled -> ToolCard("NFC כבוי") {
-                Button(onClick = { runCatching { ctx.startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) } }, modifier = Modifier.fillMaxWidth()) { Text("הפעלת NFC") }
+                Button(onClick = { runCatching { ctx.startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) } }) { Text("הפעלת NFC") }
             }
             else -> ToolCard(if (ExtrasStore.keyHash != null) "יש מפתח מוגדר" else "אין מפתח") {
                 Text(if (pairing) "הצמד את התג לגב המכשיר…" else "כדאי להשאיר את התג אצל אדם אחר: בלעדיו אי אפשר להסיר חסימות.", style = MaterialTheme.typography.bodyMedium)
-                Button(onClick = { pairing = true; testResult = null }, modifier = Modifier.fillMaxWidth()) { Text(if (ExtrasStore.keyHash != null) "החלף תג" else "הצמד תג והגדר") }
+                Button(onClick = { pairing = true; testResult = null }) { Text(if (ExtrasStore.keyHash != null) "החלף תג" else "הצמד תג והגדר") }
                 if (ExtrasStore.keyHash != null) {
                     if (ExtrasStore.commitmentActive()) Hint("מצב מחויבות פעיל: אי אפשר להסיר את המפתח.", warn = true)
                     else TextButton(onClick = { ExtrasStore.forgetKey() }) { Text("הסר מפתח") }
@@ -521,40 +521,61 @@ private fun PartnerPage() {
     var phone by rememberSaveable { mutableStateOf(ExtrasStore.partnerPhone) }
     var alerts by rememberSaveable { mutableStateOf(ExtrasStore.partnerAlerts) }
     var perm by remember { mutableIntStateOf(0) }
+    var showApprove by rememberSaveable { mutableStateOf(false) }
+    var showReport by rememberSaveable { mutableStateOf(false) }
     val askSms = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { perm++ }
     val smsOk = remember(perm) { ExtrasRuntime.hasSmsPermission(ctx) }
+    val changed = name != ExtrasStore.partnerName || phone != ExtrasStore.partnerPhone || alerts != ExtrasStore.partnerAlerts
+    var saved by remember { mutableIntStateOf(0) }
+    val hasCode = remember(saved, perm) { ExtrasStore.partnerSecret.isNotBlank() }
     ToolPage("שותף אחריות", "אדם שמקבל עדכון כשההגנה משתנה, ורק הוא יכול לאשר \"עוד זמן\".", guide = "advanced") {
-        ToolCard("פרטי השותף") {
+        // 1. who the partner is
+        ToolCard("1 · מי השותף שלי") {
             TextBox("שם", name, { name = it }, Modifier.fillMaxWidth())
             TextBox("טלפון", phone, { phone = it }, Modifier.fillMaxWidth())
-            SwitchRow("שלח לשותף הודעה כשהגנה משתנה", alerts) { alerts = it }
+            SwitchRow("עדכן אותו כשההגנה משתנה", alerts) { alerts = it }
             if (alerts && !smsOk) {
                 Hint("שליחת הודעות דורשת הרשאת SMS. ההודעות יוצאות מהמספר שלך, ועלולות להיות בתשלום לפי החבילה.", warn = true)
-                OutlinedButton(onClick = { askSms.launch(Manifest.permission.SEND_SMS) }, modifier = Modifier.fillMaxWidth()) { Text("אישור הרשאת SMS") }
+                TonalButton("אישור הרשאת SMS", { askSms.launch(Manifest.permission.SEND_SMS) })
             }
-            Button(onClick = { ExtrasStore.savePartner(name, phone, alerts); Toast.makeText(ctx, "נשמר", Toast.LENGTH_SHORT).show() }, modifier = Modifier.fillMaxWidth()) { Text("שמירה") }
+            if (changed) TonalButton("שמירה", {
+                ExtrasStore.savePartner(name, phone, alerts)
+                saved++
+                Toast.makeText(ctx, "נשמר", Toast.LENGTH_SHORT).show()
+            })
         }
-        ToolCard("קוד צימוד", "קוד משותף שהשותף מזין אצלו, כדי לאשר בקשות בלי אינטרנט.") {
-            if (ExtrasStore.partnerSecret.isBlank()) {
-                Button(onClick = { ExtrasStore.newPairingSecret() }, modifier = Modifier.fillMaxWidth()) { Text("צור קוד צימוד") }
+        // 2. the shared pairing code
+        ToolCard("2 · קוד צימוד", "קוד משותף שהשותף מזין אצלו, כדי לאשר בקשות גם בלי אינטרנט.") {
+            if (!hasCode) {
+                TonalButton("צור קוד", { ExtrasStore.newPairingSecret(); saved++ })
             } else {
-                Text(ExtrasStore.partnerSecret, style = MaterialTheme.typography.headlineSmall)
-                OutlinedButton(onClick = { ctx.startActivity(ExtrasRuntime.shareIntent("קוד צימוד של מגן: ${ExtrasStore.partnerSecret}\nשמור אותו רק אצלך.")) }, modifier = Modifier.fillMaxWidth()) { Text("שלח לשותף") }
-                if (!ExtrasStore.commitmentActive()) TextButton(onClick = { ExtrasStore.forgetPartner(); name = ""; phone = ""; alerts = false }) { Text("הסר שותף וקוד") }
+                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                    Text(ExtrasStore.partnerSecret, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), style = MaterialTheme.typography.titleLarge)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TonalButton("שלח לשותף", { ctx.startActivity(ExtrasRuntime.shareIntent("קוד צימוד של מגן: ${ExtrasStore.partnerSecret}\nשמור אותו רק אצלך.")) })
+                    if (!ExtrasStore.commitmentActive()) TextAction("הסר שותף וקוד", { ExtrasStore.forgetPartner(); name = ""; phone = ""; alerts = false; saved++ })
+                }
             }
             Hint("שלח את הקוד רק לשותף. מי שיודע אותו יכול לאשר זמן נוסף.")
         }
-        ToolCard("אני השותף של מישהו", "אם בחרו בך כשותף: הדבק את קוד הצימוד ואת הבקשה שקיבלת, וקבל קוד אישור לשליחה בחזרה.") {
-            ApproveSection()
-        }
-        ToolCard("דוח") {
-            val report = ExtrasRuntime.reportText()
-            Text(report, style = MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { ctx.startActivity(ExtrasRuntime.shareIntent(report)) }) { Text("שתף") }
-                OutlinedButton(enabled = ExtrasStore.partnerPhone.isNotBlank() && smsOk, onClick = {
-                    Toast.makeText(ctx, if (ExtrasRuntime.sendSms(ctx, report)) "נשלח" else "השליחה נכשלה", Toast.LENGTH_SHORT).show()
-                }) { Text("שלח ב־SMS") }
+        // 3. less common: being someone else's partner, and the report
+        FlatSection(null) {
+            FlatRow(Icons.Outlined.Favorite, "אני השותף של מישהו", if (showApprove) "לחיצה לסגירה" else "אישור בקשה שקיבלת") { showApprove = !showApprove }
+            if (showApprove) Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Hint("הדבק את קוד הצימוד ואת הבקשה שקיבלת, וקבל קוד אישור לשליחה בחזרה.")
+                ApproveSection()
+            }
+            FlatRow(Icons.Outlined.Timer, "דוח", if (showReport) "לחיצה לסגירה" else "סיכום שאפשר לשלוח לשותף") { showReport = !showReport }
+            if (showReport) Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val report = ExtrasRuntime.reportText()
+                Text(report, style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TonalButton("שתף", { ctx.startActivity(ExtrasRuntime.shareIntent(report)) })
+                    TonalButton("שלח ב־SMS", {
+                        Toast.makeText(ctx, if (ExtrasRuntime.sendSms(ctx, report)) "נשלח" else "השליחה נכשלה", Toast.LENGTH_SHORT).show()
+                    }, enabled = ExtrasStore.partnerPhone.isNotBlank() && smsOk)
+                }
             }
         }
     }
@@ -572,7 +593,7 @@ private fun ApproveSection() {
     if (parsed != null && secret.replace("-", "").length >= 8) {
         Text("בקשה: ${parsed.minutes} דקות נוספות", fontWeight = FontWeight.Medium)
         Text(Accountability.answer(secret, parsed.nonce, parsed.minutes), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-        OutlinedButton(onClick = { ctx.startActivity(ExtrasRuntime.shareIntent("קוד אישור: ${Accountability.answer(secret, parsed.nonce, parsed.minutes)}")) }, modifier = Modifier.fillMaxWidth()) { Text("שלח את הקוד") }
+        TonalButton("שלח את הקוד", { ctx.startActivity(ExtrasRuntime.shareIntent("קוד אישור: ${Accountability.answer(secret, parsed.nonce, parsed.minutes)}")) })
         Hint("אשר רק אם אתה בטוח שמי שביקש באמת צריך את הזמן. הקוד תקף לבקשה הזו בלבד, ופעם אחת.")
     } else Hint("ממתין לבקשה תקינה.")
 }
