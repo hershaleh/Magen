@@ -337,7 +337,7 @@ fun LanguagePicker(modifier: Modifier = Modifier) {
     val tags = listOf("", "he", "en")
     val labels = listOf(R.string.lang_system, R.string.lang_he, R.string.lang_en).map { stringResource(it) }
     val selected = tags.indexOfFirst { if (it.isEmpty()) cur.isEmpty() else cur.startsWith(it) }.coerceAtLeast(0)
-    ChoiceDropdown(labels, selected, { cur = tags[it]; Lang.set(tags[it]) }, modifier.fillMaxWidth())
+    ChoiceDropdown(labels, selected, { cur = tags[it]; Lang.set(tags[it]) }, modifier.width(150.dp))
 }
 
 // ---- main scaffold ---------------------------------------------------------------------------

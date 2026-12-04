@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -220,5 +221,21 @@ fun FlatRow(
             if (summary != null) Text(summary, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             if (status != null) Text(status, style = androidx.compose.material3.MaterialTheme.typography.labelMedium, color = cs.primary, fontWeight = FontWeight.SemiBold)
         }
+    }
+}
+
+/** A setting with its name and note on one side and a narrow drop-down on the same line. */
+@Composable
+fun ChoiceRow(title: String, summary: String?, options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    androidx.compose.foundation.layout.Row(
+        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+    ) {
+        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+            Text(title, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+            if (summary != null) Text(summary, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        ChoiceDropdown(options, selected, onSelect, Modifier.width(150.dp))
     }
 }

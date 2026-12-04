@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
 import app.magen.lock.R
 import app.magen.lock.core.BlockSchedule
@@ -34,7 +35,7 @@ import java.util.Locale
 
 // ---- shared helpers ------------------------------------------------------------------------------
 
-internal class PickApp(val pkg: String, val label: String)
+internal class PickApp(val pkg: String, val label: String, val icon: androidx.compose.ui.graphics.ImageBitmap? = null)
 
 /** Launchable apps other than Magen, sorted by name. */
 internal fun launchableApps(ctx: Context): List<PickApp> {
@@ -43,7 +44,10 @@ internal fun launchableApps(ctx: Context): List<PickApp> {
     return pm.queryIntentActivities(launcher, 0)
         .filter { it.activityInfo.packageName != ctx.packageName }
         .distinctBy { it.activityInfo.packageName }
-        .map { PickApp(it.activityInfo.packageName, it.loadLabel(pm).toString()) }
+        .map {
+            val icon = runCatching { androidx.core.graphics.drawable.toBitmap(it.loadIcon(pm), 96, 96).asImageBitmap() }.getOrNull()
+            PickApp(it.activityInfo.packageName, it.loadLabel(pm).toString(), icon)
+        }
         .sortedBy { it.label.lowercase() }
 }
 

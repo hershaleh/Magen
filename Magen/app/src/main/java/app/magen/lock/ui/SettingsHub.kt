@@ -138,8 +138,8 @@ fun SettingsHub(
             SettingsCategory("security", "אבטחה וכניסה", "קוד אישי, שחזור וזיהוי ביומטרי", Icons.Outlined.Lock),
             SettingsCategory("notifications", "התראות", "הרשאות והתראות הגנה", Icons.Outlined.Notifications),
             SettingsCategory("backup", "גיבוי ושחזור", "שמירת הגדרות ושחזור בטוח", Icons.Outlined.Backup),
-            SettingsCategory("about", "מידע על מגן", "גרסה, עדכון, עזרה וקרדיט", Icons.Outlined.Info),
             SettingsCategory("release", "שחרור והסרה", "שחרור Device Owner והסרת מגן", Icons.Outlined.Settings),
+            SettingsCategory("about", "מידע על מגן", "גרסה, עדכון, עזרה וקרדיט", Icons.Outlined.Info),
         )
     }
     BackHandler(enabled = selected != null) { selected = null }
@@ -325,8 +325,7 @@ private fun NotificationsSettings() {
         )
     }
     SettingsGroup("אילו אירועים יוצגו כהתראה") {
-        Text("התראה במכשיר כשמשהו קורה בהגנה", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-        ChoiceDropdown(listOf("כבוי", "קריטיים בלבד", "חשובים", "הכול"), ExtrasStore.notifyLevel, { ExtrasStore.setNotifyLevel(it) }, Modifier.fillMaxWidth().padding(vertical = 8.dp))
+        ChoiceRow("התראה במכשיר כשמשהו קורה בהגנה", null, listOf("כבוי", "קריטיים בלבד", "חשובים", "הכול"), ExtrasStore.notifyLevel) { ExtrasStore.setNotifyLevel(it) }
         Text(
             when (ExtrasStore.notifyLevel) {
                 0 -> "לא תתקבל התראה. האירועים ימשיכו להישמר בלשונית ההתראות."
@@ -346,9 +345,8 @@ private fun NotificationsSettings() {
         }
     }
     SettingsGroup("יומן האירועים") {
-        Text("כמה זמן לשמור אירועים שנפתרו", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         val keep = listOf<Pair<Int?, String>>(null to "ללא הגבלה", 30 to "30 יום", 90 to "90 יום", 365 to "שנה")
-        ChoiceDropdown(keep.map { it.second }, keep.indexOfFirst { it.first == EventLog.retentionDays }.coerceAtLeast(0), { EventLog.setRetention(keep[it].first) }, Modifier.fillMaxWidth().padding(vertical = 8.dp))
+        ChoiceRow("כמה זמן לשמור אירועים שנפתרו", null, keep.map { it.second }, keep.indexOfFirst { it.first == EventLog.retentionDays }.coerceAtLeast(0)) { EventLog.setRetention(keep[it].first) }
         Text("אירועים פתוחים נשמרים תמיד, בלי קשר להגדרה.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         HorizontalDivider(Modifier.padding(top = 8.dp))
         SettingsAction("סמן את כל האירועים כנקראו", null) { EventLog.markAllRead() }
@@ -362,7 +360,7 @@ private fun AppearanceSettings() {
     val context = LocalContext.current
     val theme = SpecUiPreferences.themeMode
     SettingsGroup("ערכת נושא") {
-        ChoiceDropdown(listOf("בהיר", "כהה", "לפי המכשיר"), theme, { SpecUiPreferences.setThemeMode(context, it) }, Modifier.fillMaxWidth().padding(vertical = 6.dp))
+        ChoiceRow("מצב תצוגה", "בהיר, כהה או לפי המכשיר", listOf("בהיר", "כהה", "לפי המכשיר"), theme) { SpecUiPreferences.setThemeMode(context, it) }
     }
     Spacer(Modifier.size(10.dp))
     SettingsGroup("צבע האפליקציה") {
@@ -411,8 +409,8 @@ private fun AppearanceSettings() {
     }
     Spacer(Modifier.size(10.dp))
     SettingsGroup("שפה וכיוון") {
-        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f)) {
                 Text("שפת האפליקציה", fontWeight = FontWeight.Medium)
                 Text("החלפה מיידית בין עברית לאנגלית", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -431,9 +429,8 @@ private fun AppearanceSettings() {
                 onCheckedChange = { SpecUiPreferences.setAnimationsEnabled(context, it) },
             )
         }
-        Text("מיקום הניווט", fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 8.dp))
         val navChoices = listOf("סרגל תחתון" to 1, "סרגל עליון" to 2, "תפריט צד" to 0)
-        ChoiceDropdown(navChoices.map { it.first }, navChoices.indexOfFirst { it.second == SpecUiPreferences.navigationMode }.coerceAtLeast(0), { SpecUiPreferences.setNavigationMode(context, navChoices[it].second) }, Modifier.fillMaxWidth().padding(vertical = 6.dp))
+        ChoiceRow("מיקום הניווט", null, navChoices.map { it.first }, navChoices.indexOfFirst { it.second == SpecUiPreferences.navigationMode }.coerceAtLeast(0)) { SpecUiPreferences.setNavigationMode(context, navChoices[it].second) }
     }
 }
 
@@ -470,9 +467,8 @@ private fun SecuritySettings(ctx: Context, onChangePin: () -> Unit, onRecovery: 
     Spacer(Modifier.size(10.dp))
     SettingsGroup("הגנה מפני ניסיונות שגויים") {
         val max = ExtrasStore.maxAttempts
-        Text("כמה קודים שגויים מותרים לפני שהמקלדת ננעלת", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         val tries = listOf(3 to "3 ניסיונות", 5 to "5 (ברירת מחדל)", 10 to "10 ניסיונות")
-        ChoiceDropdown(tries.map { it.second }, tries.indexOfFirst { it.first == max }.coerceAtLeast(0), { ExtrasStore.setMaxAttempts(tries[it].first) }, Modifier.fillMaxWidth().padding(vertical = 8.dp))
+        ChoiceRow("כמה קודים שגויים מותרים", "לפני שהמקלדת ננעלת", tries.map { it.second }, tries.indexOfFirst { it.first == max }.coerceAtLeast(0)) { ExtrasStore.setMaxAttempts(tries[it].first) }
         Text(
             "אחרי המספר שבחרת המקלדת ננעלת ל־30 שניות, וכל ניסיון שגוי נוסף מכפיל את ההשהיה עד 15 דקות. ההשהיה נמדדת בשעון שאי אפשר להזיז.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

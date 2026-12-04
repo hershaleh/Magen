@@ -9,6 +9,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -480,17 +486,29 @@ internal fun VideoStopEditor() {
         val scopes = listOf(VideoScope.ALL, VideoScope.ONLY_LISTED, VideoScope.ALL_EXCEPT_LISTED)
         ChoiceDropdown(
             listOf(R.string.video_scope_all, R.string.video_scope_only, R.string.video_scope_except).map { stringResource(it) },
-            scopes.indexOf(rule.scope).coerceAtLeast(0), { save(rule.copy(scope = scopes[it])) }, Modifier.fillMaxWidth(),
+            scopes.indexOf(rule.scope).coerceAtLeast(0), { save(rule.copy(scope = scopes[it])) }, Modifier.width(260.dp),
         )
     }
     if (rule.scope != VideoScope.ALL) {
         Text(stringResource(R.string.video_apps), style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (a in apps) FilterChip(
-                selected = a.pkg in rule.packages,
-                onClick = { save(rule.copy(packages = if (a.pkg in rule.packages) rule.packages - a.pkg else rule.packages + a.pkg)) },
-                label = { Text(a.label) },
-            )
+        // Same look as the app list under "App blocking": icon, name, and a tint for the ones that are chosen.
+        Column {
+            for (a in apps) {
+                val picked = a.pkg in rule.packages
+                Row(
+                    Modifier.fillMaxWidth()
+                        .background(if (picked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else androidx.compose.ui.graphics.Color.Transparent)
+                        .clickable { save(rule.copy(packages = if (picked) rule.packages - a.pkg else rule.packages + a.pkg)) }
+                        .heightIn(min = 56.dp)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    a.icon?.let { androidx.compose.foundation.Image(it, null, Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))) }
+                    Text(a.label, Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    if (picked) Icon(androidx.compose.material.icons.Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.primary)
+                }
+            }
         }
     }
     if (refused || RuleStore.readOnly) Text(stringResource(R.string.rules_readonly), color = MaterialTheme.colorScheme.error)

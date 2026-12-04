@@ -172,16 +172,21 @@ fun BlockingsHub() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             PageTitle("חסימות")
+            fun summary(n: Int, one: String): String = if (n == 0) "לא מוגדר" else "$n $one"
             val counts = listOf(
-                "${app.magen.lock.Store.locked.size}",
-                "${app.magen.lock.Store.blockedSettings.size}",
-                "${app.magen.lock.Store.customKeywords.size}",
-                "${listOf(app.magen.lock.Store.blockPlay, app.magen.lock.Store.blockApk).count { it }}",
+                summary(app.magen.lock.Store.locked.size, "אפליקציות"),
+                summary(app.magen.lock.Store.blockedSettings.size, "חלקים חסומים"),
+                summary(app.magen.lock.Store.customKeywords.size, "מילות מפתח"),
+                listOf(app.magen.lock.Store.blockPlay, app.magen.lock.Store.blockApk).count { it }.let { if (it == 0) "כבויה" else "$it מתוך 2 פעילות" },
+            )
+            val on = listOf(
+                app.magen.lock.Store.locked.isNotEmpty(), app.magen.lock.Store.blockedSettings.isNotEmpty(),
+                app.magen.lock.Store.customKeywords.isNotEmpty(), app.magen.lock.Store.blockPlay || app.magen.lock.Store.blockApk,
             )
             TileGrid {
                 labels.forEachIndexed { i, label ->
                     tile { m ->
-                        ActionTile(icons[i], label, counts[i], m.testTag("blocking_tab_$i"), active = counts[i] != "0") { selected = i }
+                        ActionTile(icons[i], label, counts[i], m.testTag("blocking_tab_$i"), active = on[i]) { selected = i }
                     }
                 }
             }
