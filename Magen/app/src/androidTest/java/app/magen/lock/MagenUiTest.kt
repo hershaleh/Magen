@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -565,6 +566,26 @@ class MagenUiTest {
             captureWalkthroughScreen(name)
             Thread.sleep(600)
         }
+        goToTab(R.string.nav_blockings)
+        shot("groups-01-empty")
+        compose.onNodeWithTag("group_new").performClick()
+        compose.onNodeWithTag("group_name").performTextInput("ילדים")
+        shot("groups-02-dialog")
+        compose.onNodeWithTag("group_settings").performClick()
+        compose.await("אפליקציות חסומות")
+        shot("groups-03-settings")
+        compose.onNodeWithTag("gs_system").performClick()
+        compose.await("חיפוש בהגדרות")
+        shot("groups-04-system")
+        compose.onNodeWithTag("group_back").performClick()
+        compose.onNodeWithTag("group_back").performClick()
+        compose.onNodeWithTag("group_times").performClick()
+        compose.await("זמני פעולה")
+        shot("groups-05-times")
+        compose.onNodeWithTag("times_done").performScrollTo().performClick()
+        compose.onNodeWithTag("group_save").performClick()
+        compose.await("ילדים")
+        shot("groups-06-list")
         goToTab(R.string.nav_blockings)
         compose.onNodeWithTag("blocking_legacy").performScrollTo().performClick()
         compose.await("חסימות").assertIsDisplayed()
