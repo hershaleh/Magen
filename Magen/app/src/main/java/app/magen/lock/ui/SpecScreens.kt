@@ -136,7 +136,7 @@ private fun SpecField(label: String, initial: String = "") {
 }
 
 @Composable
-fun BlockingsHub() {
+fun BlockingsHub(onExit: (() -> Unit)? = null) {
     var selected by rememberSaveable { mutableIntStateOf(-1) }
     var customPage by rememberSaveable { mutableIntStateOf(-1) }
     val seenNav = remember { NavReset.tick }
@@ -148,7 +148,7 @@ fun BlockingsHub() {
     val icons = listOf(Icons.Filled.Apps, Icons.Filled.Settings, Icons.Filled.Security, Icons.Filled.Storefront)
     val summaries = listOf("בחירת האפליקציות שייחסמו, ובאיזה אופן", "חסימת מסכי מערכת כמו Wi-Fi, VPN והרשאות", "חסימה לפי טקסט, ו־VideoStop לנגני וידאו", "חנות Google Play וקובצי APK")
     val goBack: () -> Unit = { if (selected == 2 && customPage >= 0) customPage = -1 else selected = -1 }
-    BackHandler(enabled = selected >= 0, onBack = goBack)
+    BackHandler(enabled = selected >= 0 || onExit != null, onBack = { if (selected >= 0) goBack() else onExit?.invoke() })
     if (selected >= 0) {
         Column(Modifier.fillMaxSize()) {
             BackBar(
@@ -171,7 +171,7 @@ fun BlockingsHub() {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PageTitle("חסימות")
+            if (onExit != null) BackBar(onBack = onExit, title = "חסימות כלליות וכלים נוספים", tag = "legacy_back", description = "חזרה") else PageTitle("חסימות")
             fun summary(n: Int, one: String): String = if (n == 0) "לא מוגדר" else "$n $one"
             val counts = listOf(
                 summary(app.magen.lock.Store.locked.size, "אפליקציות"),

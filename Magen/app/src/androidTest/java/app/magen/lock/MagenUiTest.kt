@@ -384,7 +384,7 @@ class MagenUiTest {
 
         Store.setBlockPlay(true)
         compose.onAllNodesWithText("פריטים דורשים טיפול", substring = true)[0].assertIsDisplayed()
-        compose.onAllNodes(hasClickAction() and hasText("החסימות מופעלות"))[0].performClick()
+        compose.onNodeWithTag("home_master").performClick()
         // The big shape opens a choice: off for good or for a while. Either asks for the code.
         compose.await("לצמיתות, עד שאפעיל מחדש").performClick()
         compose.await("הזן קוד כדי לכבות את החסימות").assertIsDisplayed()
@@ -393,7 +393,7 @@ class MagenUiTest {
         assertFalse(Store.blockingEnabled)
         assertTrue(compose.onAllNodesWithText("פריטים דורשים טיפול").fetchSemanticsNodes().isEmpty())
 
-        compose.onAllNodes(hasClickAction() and hasText("החסימות כבויות"))[0].performClick()
+        compose.onNodeWithTag("home_master").performClick()
         compose.await("חידוש מיידי").performClick()
         compose.await("החסימות מופעלות").assertIsDisplayed()
         assertTrue(Store.blockingEnabled)
@@ -455,6 +455,7 @@ class MagenUiTest {
     fun appsScreenListsInstalledAppsWithoutCrashing() {
         openMainScreenDirectly()
         goToTab(R.string.nav_blockings)
+        compose.onNodeWithTag("blocking_legacy").performScrollTo().performClick()
         compose.onNodeWithTag("blocking_tab_0").performClick()
         compose.await(str(R.string.apps_title)).assertIsDisplayed()
     }
@@ -464,6 +465,7 @@ class MagenUiTest {
         openMainScreenDirectly()
 
         goToTab(R.string.nav_blockings)
+        compose.onNodeWithTag("blocking_legacy").performScrollTo().performClick()
         compose.await("חסימות").assertIsDisplayed()
         compose.onNodeWithTag("blocking_tab_1").performClick()
         compose.await("חסימת חלקי הגדרות").assertIsDisplayed()
@@ -564,6 +566,7 @@ class MagenUiTest {
             Thread.sleep(600)
         }
         goToTab(R.string.nav_blockings)
+        compose.onNodeWithTag("blocking_legacy").performScrollTo().performClick()
         compose.await("חסימות").assertIsDisplayed()
         shot("spec-01-blockings-apps")
         compose.onNodeWithTag("blocking_tab_1").performClick()
@@ -628,6 +631,7 @@ class MagenUiTest {
         Thread.sleep(1500)
         shot("design-notifications")
         goToTab(R.string.nav_blockings)
+        compose.onNodeWithTag("blocking_legacy").performScrollTo().performClick()
         compose.onNodeWithTag("blocking_tab_2").performClick()
         compose.onNodeWithTag("custom_tab_1").performClick()
         compose.await("זיהוי מסכי וידאו ונגנים באפליקציות ובדפדפן.").assertIsDisplayed()

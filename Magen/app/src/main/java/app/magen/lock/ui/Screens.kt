@@ -530,7 +530,7 @@ fun MainScaffold() {
                     ) { destination ->
                         when (destination) {
                             Tabs.HOME -> HomeTab(onNavigate = { tab = it })
-                            Tabs.BLOCKINGS -> BlockingsHub()
+                            Tabs.BLOCKINGS -> BlockingsTab()
                             Tabs.TIMES -> TimesHub()
                             // Protection now lives inside Settings; old links to it land there.
                             Tabs.PROTECTION -> androidx.compose.runtime.LaunchedEffect(Unit) { Session.settingsTarget = "protection"; tab = Tabs.SETTINGS }

@@ -27,6 +27,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -356,45 +357,47 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
     }
     val scheme = MaterialTheme.colorScheme
     MagenScreen {
-        // One big status, nothing else competing with it. Tapping it turns blocking off or on.
+        // The state in plain text, and one button that pauses or resumes every blocking at once.
         // This switch controls user-configured blocking rules; Magen's self-protection stays independent.
-        Column(
-            Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(36.dp))
-                .clickable { dialog = if (Store.blockingEnabled) 1 else 2 }
-                .padding(top = 20.dp, bottom = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            CookieShape(
-                color = if (on) scheme.primaryContainer else scheme.surfaceContainerHigh,
-                size = 188.dp,
-                spinning = on,
-            ) {
-                Icon(
-                    Icons.Outlined.Shield,
-                    contentDescription = null,
-                    tint = if (on) scheme.primary else scheme.outline,
-                    modifier = Modifier.size(84.dp),
-                )
-            }
+        val timedApps = app.magen.lock.RuleStore.config.apps.filterValues { it.schedule != null && !it.isEmpty }.keys
+        val appCount = (Store.locked.keys + timedApps).size
+        val groupsOn = app.magen.lock.BlockGroups.groups.count { it.enabled }
+        val installs = listOf(Store.blockPlay, Store.blockApk).count { it }
+        Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 stringResource(if (on) R.string.home_on else R.string.home_off),
-                style = MaterialTheme.typography.headlineSmall,
-                color = scheme.onSurface,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                style = MaterialTheme.typography.headlineMedium, color = scheme.onSurface,
             )
             Text(
                 if (!on && Store.pausedUntil > 0L) stringResource(
                     R.string.home_paused_until,
                     android.text.format.DateFormat.getTimeFormat(ctx).format(java.util.Date(Store.pausedUntil)),
                 ) else stringResource(if (on) R.string.home_on_hint else R.string.home_off_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = scheme.onSurfaceVariant,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 24.dp),
+                style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
             )
         }
+        Surface(shape = RoundedCornerShape(16.dp), color = scheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                listOf(
+                    "קבוצות חסימה פעילות" to "$groupsOn מתוך ${app.magen.lock.BlockGroups.groups.size}",
+                    "אפליקציות חסומות" to "$appCount",
+                    "חלקי הגדרות חסומים" to "${Store.blockedSettings.size}",
+                    "מילות מפתח" to "${Store.customKeywords.size}",
+                    "חסימות התקנה" to if (installs == 0) "כבויות" else "$installs מתוך 2",
+                ).forEachIndexed { i, (k, v) ->
+                    if (i > 0) androidx.compose.material3.HorizontalDivider(color = scheme.outlineVariant)
+                    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(k, color = scheme.onSurfaceVariant)
+                        Text(v, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+                    }
+                }
+            }
+        }
+        PrimaryButton(
+            if (on) "השהיית כל החסימות" else "הפעלת כל החסימות",
+            { dialog = if (Store.blockingEnabled) 1 else 2 },
+            Modifier.testTag("home_master"),
+        )
 
         if (problems.isNotEmpty() && hasAnyRule() && Store.blockingEnabled) {
             Surface(
@@ -423,9 +426,6 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
 
         Text(stringResource(R.string.home_quick), style = MaterialTheme.typography.titleMedium, color = scheme.onSurface, modifier = Modifier.padding(top = 8.dp))
         TileGrid {
-            tile { m ->
-                ActionTile(Icons.Outlined.Apps, stringResource(R.string.home_action_apps), "${Store.locked.size} ${stringResource(R.string.home_stat_apps)}", m) { Session.blockingsTarget = 0; onNavigate(Tabs.BLOCKINGS) }
-            }
             tile { m ->
                 ActionTile(Icons.Outlined.Shield, stringResource(R.string.home_action_protection), null, m) { onNavigate(Tabs.PROTECTION) }
             }
