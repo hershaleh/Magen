@@ -605,6 +605,7 @@ class MagenUiTest {
         shot("spec-05-tools-in-block")
         compose.onAllNodesWithContentDescription("חזרה")[0].performClick()
         compose.onNodeWithTag("group_back").performClick()
+        compose.onNodeWithTag("group_back").performClick()
         compose.onNodeWithTag("group_save").performClick()
 
         goToTab(R.string.nav_times)
