@@ -263,13 +263,17 @@ private fun TimesPage(g: Group, onChange: (Group) -> Unit, onDone: () -> Unit) {
 private fun SettingsPage(g: Group, onChange: (Group) -> Unit, onOpen: (GPage) -> Unit) {
     val appsCount = g.apps.size + listOf(g.blockPlay, g.blockApk).count { it }
     val moreCount = g.keywords.size
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            "בחר מה החסימה הזו תחסום. כל קטגוריה נפתחת במסך משלה, ואפשר לשלב בין כמה קטגוריות.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         TileGrid {
-            tile { m -> ActionTile(Icons.Filled.Apps, "חסימת אפליקציות", if (appsCount == 0) "לא מוגדר" else "$appsCount פריטים", m.testTag("gs_apps"), active = appsCount > 0) { onOpen(GPage.APPS) } }
-            tile { m -> ActionTile(Icons.Filled.Settings, "חסימת חלקי הגדרות", if (g.settings.isEmpty()) "לא מוגדר" else "${g.settings.size} חסומים", m.testTag("gs_system"), active = g.settings.isNotEmpty()) { onOpen(GPage.SYSTEM) } }
-            tile { m -> ActionTile(Icons.Filled.Wifi, "חסימות רשת", "בקרוב", m.testTag("gs_net")) { onOpen(GPage.NET) } }
-            tile { m -> ActionTile(Icons.Filled.Security, "חסימות נוספות", if (moreCount == 0) "מילות מפתח, VideoStop, כלים" else "$moreCount מילות מפתח", m.testTag("gs_more"), active = moreCount > 0) { onOpen(GPage.MORE) } }
-            tile { m -> ActionTile(Icons.Outlined.Tune, "בפיתוח", "${DEV_ITEMS.size} כלים", m.testTag("gs_dev"), active = g.planned.isNotEmpty()) { onOpen(GPage.DEV) } }
+            tile { m -> ActionTile(Icons.Filled.Apps, "חסימת אפליקציות", if (appsCount == 0) "אפליקציות שלא ייפתחו, וחסימת התקנות" else "$appsCount נבחרו", m.testTag("gs_apps"), active = appsCount > 0) { onOpen(GPage.APPS) } }
+            tile { m -> ActionTile(Icons.Filled.Settings, "חסימת חלקי הגדרות", if (g.settings.isEmpty()) "מסכי הגדרות שאי אפשר להיכנס אליהם" else "${g.settings.size} חסומים", m.testTag("gs_system"), active = g.settings.isNotEmpty()) { onOpen(GPage.SYSTEM) } }
+            tile { m -> ActionTile(Icons.Filled.Wifi, "חסימות רשת", "בקרוב: חסימת אינטרנט", m.testTag("gs_net")) { onOpen(GPage.NET) } }
+            tile { m -> ActionTile(Icons.Filled.Security, "חסימות נוספות", if (moreCount == 0) "מילות מפתח, וידאו וכלים מתקדמים" else "$moreCount מילות מפתח", m.testTag("gs_more"), active = moreCount > 0) { onOpen(GPage.MORE) } }
+            tile { m -> ActionTile(Icons.Outlined.Tune, "בפיתוח", if (g.planned.isEmpty()) "${DEV_ITEMS.size} כלים שעוד לא פעילים" else "${g.planned.size} נבחרו", m.testTag("gs_dev"), active = g.planned.isNotEmpty()) { onOpen(GPage.DEV) } }
         }
     }
 }
@@ -280,9 +284,14 @@ private fun AppsCategory(g: Group, onChange: (Group) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         SegmentedTabs(listOf("אפליקציות", "התקנות"), tab, { tab = it }, "gs_apps_tab_", Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         Box(Modifier.weight(1f)) {
-            if (tab == 0) AppsPage(g, onChange) else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-                SwitchListRow("חסימת Google Play", g.blockPlay, { onChange(g.copy(blockPlay = it)) }, supporting = "מונעת התקנה והסרה דרך החנות")
-                SwitchListRow("חסימת קובצי APK", g.blockApk, { onChange(g.copy(blockApk = it)) }, supporting = "מונעת התקנה מקובץ")
+            if (tab == 0) AppsPage(g, onChange) else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text(
+                    "כאן חוסמים התקנה של אפליקציות חדשות. הבחירה לא משפיעה על אפליקציות שכבר מותקנות.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                SwitchListRow("חסימת חנות Google Play", g.blockPlay, { onChange(g.copy(blockPlay = it)) }, supporting = "אי אפשר להתקין אפליקציות או להסיר אותן דרך חנות Google Play.")
+                SwitchListRow("חסימת קובצי APK", g.blockApk, { onChange(g.copy(blockApk = it)) }, supporting = "אי אפשר להתקין אפליקציה מקובץ שהורד מהאינטרנט או הועבר למכשיר.")
             }
         }
     }
@@ -291,7 +300,12 @@ private fun AppsCategory(g: Group, onChange: (Group) -> Unit) {
 @Composable
 private fun NetPage() {
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("חסימות רשת עדיין לא זמינות.", style = MaterialTheme.typography.bodyLarge)
+        Text("חסימות רשת עדיין לא זמינות", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "בקרוב כאן: חסימת אינטרנט לאפליקציה מסוימת, סינון אתרים, ואינטרנט רק דרך רשת מסוננת. אפשר לראות אותם כבר עכשיו בקטגוריה בפיתוח.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
     }
 }
 
@@ -299,9 +313,9 @@ private fun NetPage() {
 private fun MorePage(g: Group, onOpen: (GPage) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
         FlatSection(null) {
-            FlatRow(Icons.Filled.Security, "מילות מפתח", if (g.keywords.isEmpty()) "לא הוגדרו" else "${g.keywords.size} מילות מפתח", modifier = Modifier.testTag("gs_keywords")) { onOpen(GPage.KEYWORDS) }
-            FlatRow(Icons.Filled.PlayCircle, "VideoStop", "זיהוי וחסימת נגני וידאו", modifier = Modifier.testTag("gs_video")) { onOpen(GPage.VIDEO) }
-            FlatRow(Icons.Outlined.Tune, "כלים מתקדמים", "מיקוד, מחויבות, אתרים, מקום, NFC, שותף אחריות", modifier = Modifier.testTag("gs_tools")) { onOpen(GPage.TOOLS) }
+            FlatRow(Icons.Filled.Security, "מילות מפתח", if (g.keywords.isEmpty()) "חוסם מסכים שמופיעה בהם מילה שתבחר" else "${g.keywords.size} מילים נבחרו", modifier = Modifier.testTag("gs_keywords")) { onOpen(GPage.KEYWORDS) }
+            FlatRow(Icons.Filled.PlayCircle, "VideoStop", "מזהה נגני וידאו באפליקציות ובדפדפן ומאפשר לחסום אותם", modifier = Modifier.testTag("gs_video")) { onOpen(GPage.VIDEO) }
+            FlatRow(Icons.Outlined.Tune, "כלים מתקדמים", "מיקוד, מצב מחויבות, חסימת אתרים, חסימה לפי מקום, מפתח NFC ושותף אחריות", modifier = Modifier.testTag("gs_tools")) { onOpen(GPage.TOOLS) }
         }
     }
 }
@@ -312,6 +326,11 @@ private fun AppsPage(g: Group, onChange: (Group) -> Unit) {
     val apps = remember(AppsChanged.version) { launchableApps(ctx) }
     var query by rememberSaveable { mutableStateOf("") }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Text(
+            "סמן את האפליקציות שלא ניתן יהיה לפתוח כל עוד החסימה פעילה.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
         OutlinedTextField(
             value = query, onValueChange = { query = it }, placeholder = { Text("חיפוש אפליקציה") },
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
@@ -338,6 +357,11 @@ private fun AppsPage(g: Group, onChange: (Group) -> Unit) {
 private fun SystemPage(g: Group, onChange: (Group) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Text(
+            "סמן את חלקי ההגדרות שייחסמו, למשל Wi-Fi, VPN או הרשאות. מי שינסה להיכנס אליהם לא יוכל להשתמש בהם.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
         OutlinedTextField(
             value = query, onValueChange = { query = it }, placeholder = { Text("חיפוש בהגדרות") },
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
@@ -371,10 +395,10 @@ private fun KeywordsPage(g: Group, onChange: (Group) -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            "מסך שמופיע בו אחד הביטויים האלה ייחסם. אפשר לכתוב שם של מסך, למשל Wi-Fi או VPN.",
+            "כל מסך שבו מופיעה אחת המילים או הביטויים שתוסיף כאן ייחסם. למשל, אם תוסיף VPN, מסכים שכתוב בהם VPN ייחסמו. אפשר להוסיף כמה שרוצים.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        TextBox("מילת מפתח", text, { text = it }, Modifier.fillMaxWidth())
+        TextBox("מילה או ביטוי לחסימה", text, { text = it }, Modifier.fillMaxWidth())
         TonalButton("הוספה", {
             CustomKeyword.parse(text)?.let { onChange(g.copy(keywords = g.keywords + it)); text = "" }
         }, enabled = CustomKeyword.parse(text) != null)
@@ -392,6 +416,10 @@ private fun KeywordsPage(g: Group, onChange: (Group) -> Unit) {
 private fun VideoPage() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("זיהוי מסכי וידאו ונגנים באפליקציות ובדפדפן.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            "ההגדרות כאן חלות על כל המכשיר, לא רק על החסימה הזו.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         VideoStopEditor()
     }
 }
@@ -497,11 +525,22 @@ private val DEV_ITEMS = listOf(
     DevItem("huge_dns", "סיכון גבוה: לא מומלץ בינתיים", "רשימות DNS ענקיות", "מאות אלפי דומיינים. כבד ופוגע בפרטיות. רק רשימה קטנה ושקופה."),
 )
 
+private fun devNeeds(section: String): String = when {
+    section.startsWith("רשת") -> "דורש הרשאת VPN, ובחלק מהכלים גם שמגן יהיה בעל המכשיר (Device Owner)."
+    section.startsWith("חסימה בתוך") -> "דורש הרשאת נגישות."
+    section.startsWith("חיכוך") -> "דורש הרשאת נגישות והצגה מעל אפליקציות."
+    section.startsWith("נעילות") -> "לא דורש הרשאה מיוחדת."
+    section.startsWith("עמידות") -> "פנימי למגן, לא דורש הרשאה מיוחדת."
+    section.startsWith("סיכון") -> "לא מומלץ להפעיל. נשמר כאן רק כדי שנחליט בהמשך."
+    else -> "דורש שמגן יהיה בעל המכשיר (Device Owner)."
+}
+
 @Composable
 private fun DevPage(g: Group, onChange: (Group) -> Unit) {
+    var open by remember { mutableStateOf<DevItem?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(
-            "כלים מהמחקר שעדיין בפיתוח. הבחירה נשמרת בחסימה, אבל עדיין לא נאכפת על המכשיר.",
+            "כלים שעדיין לא פעילים. אפשר לבחור אותם עכשיו והבחירה נשמרת בחסימה, אבל הם יתחילו לחסום רק אחרי שנסיים לפתח אותם. לחיצה על שורה מציגה הסבר מלא.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(vertical = 8.dp),
         )
@@ -509,9 +548,38 @@ private fun DevPage(g: Group, onChange: (Group) -> Unit) {
         sections.forEachIndexed { i, sec ->
             FlatSection(sec, divider = i != sections.lastIndex) {
                 for (it in DEV_ITEMS.filter { d -> d.section == sec }) {
-                    SwitchListRow(it.title, it.id in g.planned, { on -> onChange(g.copy(planned = if (on) g.planned + it.id else g.planned - it.id)) }, supporting = it.info)
+                    Row(
+                        Modifier.fillMaxWidth().clickable { open = it }.padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(it.title, fontWeight = FontWeight.Medium)
+                            Text(it.info, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                        }
+                        Switch(checked = it.id in g.planned, onCheckedChange = { on -> onChange(g.copy(planned = if (on) g.planned + it.id else g.planned - it.id)) })
+                    }
                 }
             }
         }
+    }
+    open?.let { d ->
+        val chosen = d.id in g.planned
+        AlertDialog(
+            onDismissRequest = { open = null },
+            title = { Text(d.title) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(d.info)
+                    Text(devNeeds(d.section), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("מצב: בפיתוח. הבחירה נשמרת אבל עדיין לא נאכפת על המכשיר.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { onChange(g.copy(planned = if (chosen) g.planned - d.id else g.planned + d.id)); open = null }) {
+                    Text(if (chosen) "הסרה מהחסימה" else "הוספה לחסימה")
+                }
+            },
+            dismissButton = { TextButton(onClick = { open = null }) { Text("סגירה") } },
+        )
     }
 }
