@@ -34,6 +34,8 @@ object BlockGroups {
         val blockApk: Boolean = false,
         /** When the group blocks. Null means always. Applies to the group's apps. */
         val schedule: BlockSchedule? = null,
+        /** Tools from the research list that are chosen but not enforced yet ("בפיתוח"). Saved only. */
+        val planned: Set<String> = emptySet(),
     ) {
         val itemCount: Int get() = apps.size + settings.size + keywords.size + (if (blockPlay) 1 else 0) + (if (blockApk) 1 else 0)
     }
@@ -154,7 +156,8 @@ object BlockGroups {
                 .put("apps", JSONArray(g.apps.toList())).put("settings", JSONArray(g.settings.toList()))
                 .put("keywords", JSONArray(g.keywords.toList()))
                 .put("play", g.blockPlay).put("apk", g.blockApk)
-                .put("sched", g.schedule?.let { RuleCodec.encodeSchedule(it) } ?: ""),
+                .put("sched", g.schedule?.let { RuleCodec.encodeSchedule(it) } ?: "")
+                .put("planned", JSONArray(g.planned.toList())),
         )
         return arr.toString()
     }
@@ -171,6 +174,7 @@ object BlockGroups {
                 keywords = strings(o.optJSONArray("keywords")),
                 blockPlay = o.optBoolean("play", false), blockApk = o.optBoolean("apk", false),
                 schedule = o.optString("sched", "").takeIf { it.isNotEmpty() }?.let { RuleCodec.decodeSchedule(it) },
+                planned = strings(o.optJSONArray("planned")),
             )
         }
     }.getOrDefault(emptyList())

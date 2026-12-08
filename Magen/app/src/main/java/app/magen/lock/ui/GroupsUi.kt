@@ -60,7 +60,7 @@ import app.magen.lock.Catalog
 import app.magen.lock.R
 import app.magen.lock.core.CustomKeyword
 
-private enum class GPage { LIST, TIMES, SETTINGS, APPS, SYSTEM, NET, MORE, KEYWORDS, VIDEO, TOOLS }
+private enum class GPage { LIST, TIMES, SETTINGS, APPS, SYSTEM, NET, MORE, DEV, KEYWORDS, VIDEO, TOOLS }
 
 /** The Blockings tab: a list of named blocking groups. Everything else about blocking is reached through a group. */
 @Composable
@@ -77,7 +77,7 @@ fun BlockingsTab() {
     val g = draft
     if (g != null && page != GPage.LIST) {
         val back: () -> Unit = {
-            page = when (page) { GPage.APPS, GPage.SYSTEM, GPage.NET, GPage.MORE -> GPage.SETTINGS; GPage.KEYWORDS, GPage.VIDEO, GPage.TOOLS -> GPage.MORE; else -> GPage.LIST }
+            page = when (page) { GPage.APPS, GPage.SYSTEM, GPage.NET, GPage.MORE, GPage.DEV -> GPage.SETTINGS; GPage.KEYWORDS, GPage.VIDEO, GPage.TOOLS -> GPage.MORE; else -> GPage.LIST }
             if (page == GPage.LIST) dialog = true
         }
         BackHandler(onBack = back)
@@ -95,6 +95,7 @@ fun BlockingsTab() {
                     GPage.SYSTEM -> "חסימת חלקי הגדרות"
                     GPage.NET -> "חסימות רשת"
                     GPage.MORE -> "חסימות נוספות"
+                    GPage.DEV -> "בפיתוח"
                     GPage.VIDEO -> "VideoStop"
                     else -> "מילות מפתח"
                 },
@@ -106,6 +107,7 @@ fun BlockingsTab() {
                     GPage.SETTINGS -> SettingsPage(g, { draft = it }, onOpen = { page = it })
                     GPage.APPS -> AppsCategory(g) { draft = it }
                     GPage.NET -> NetPage()
+                    GPage.DEV -> DevPage(g) { draft = it }
                     GPage.MORE -> MorePage(g, onOpen = { page = it })
                     GPage.SYSTEM -> SystemPage(g) { draft = it }
                     GPage.VIDEO -> VideoPage()
@@ -267,6 +269,7 @@ private fun SettingsPage(g: Group, onChange: (Group) -> Unit, onOpen: (GPage) ->
             tile { m -> ActionTile(Icons.Filled.Settings, "חסימת חלקי הגדרות", if (g.settings.isEmpty()) "לא מוגדר" else "${g.settings.size} חסומים", m.testTag("gs_system"), active = g.settings.isNotEmpty()) { onOpen(GPage.SYSTEM) } }
             tile { m -> ActionTile(Icons.Filled.Wifi, "חסימות רשת", "בקרוב", m.testTag("gs_net")) { onOpen(GPage.NET) } }
             tile { m -> ActionTile(Icons.Filled.Security, "חסימות נוספות", if (moreCount == 0) "מילות מפתח, VideoStop, כלים" else "$moreCount מילות מפתח", m.testTag("gs_more"), active = moreCount > 0) { onOpen(GPage.MORE) } }
+            tile { m -> ActionTile(Icons.Outlined.Tune, "בפיתוח", "${DEV_ITEMS.size} כלים מהמחקר", m.testTag("gs_dev"), active = g.planned.isNotEmpty()) { onOpen(GPage.DEV) } }
         }
     }
 }
@@ -390,5 +393,69 @@ private fun VideoPage() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("זיהוי מסכי וידאו ונגנים באפליקציות ובדפדפן.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         VideoStopEditor()
+    }
+}
+
+private class DevItem(val id: String, val section: String, val title: String, val info: String)
+
+private val DEV_ITEMS = listOf(
+    DevItem("suspend", "הגנות מערכת (Device Owner)", "השעיית אפליקציות ברמת המערכת", "האפליקציה אינה נפתחת בכלל, בלי כיסוי מסך. הכיסוי נשאר כגיבוי. עלול לדרוש טיפול בשירותי נגישות זרים."),
+    DevItem("pdns", "הגנות מערכת (Device Owner)", "נעילת Private DNS לשרת מסנן", "קיבוע שרת DNS מסנן ונעילת ההגדרה, עם אימות אחרי החלה."),
+    DevItem("a11y", "הגנות מערכת (Device Owner)", "חסימת שירותי נגישות זרים", "רק שירותים מאושרים (כולל של מגן) יכולים לפעול."),
+    DevItem("profiles", "הגנות מערכת (Device Owner)", "חסימת משתמשים ופרופילים", "החלפת משתמש, פרופיל עבודה וחלל פרטי, וזיהוי פרופיל שנוצר בכל זאת."),
+    DevItem("lockscreen", "הגנות מערכת (Device Owner)", "סגירת דליפות במסך הנעילה", "כיבוי תכונות מסך נעילה שאפשר לעקוף דרכן."),
+    DevItem("clock", "הגנות מערכת (Device Owner)", "הגנת שעון", "מניעת שינוי תאריך ושעה והשוואה לשעון מונוטוני."),
+    DevItem("watchdog", "הגנות מערכת (Device Owner)", "מחיל הגבלות מחדש", "החלה מחדש של כל ההגבלות באתחול, בשינוי רשת ובטיימר."),
+    DevItem("do_airplane", "הגנות נוספות (אזהרה: משפיע על שימוש רגיל)", "חסימת מצב טיסה", "מונע הפעלת מצב טיסה."),
+    DevItem("do_netreset", "הגנות נוספות (אזהרה: משפיע על שימוש רגיל)", "חסימת איפוס רשת", "מונע איפוס הגדרות רשת."),
+    DevItem("do_location", "הגנות נוספות (אזהרה: משפיע על שימוש רגיל)", "חסימת שיתוף מיקום", "מונע שיתוף מיקום."),
+    DevItem("do_sms", "הגנות נוספות (אזהרה: משפיע על שימוש רגיל)", "חסימת SMS", "מונע שליחת הודעות."),
+    DevItem("do_calls", "הגנות נוספות (אזהרה: משפיע על שימוש רגיל)", "חסימת שיחות יוצאות", "מונע חיוג."),
+    DevItem("do_capture", "הגנות נוספות (אזהרה: משפיע על שימוש רגיל)", "חסימת צילום מסך והקלטת תוכן", "מונע צילום ותפיסת מסך."),
+    DevItem("do_bt", "הגנות נוספות (אזהרה: משפיע על שימוש רגיל)", "חסימת Bluetooth", "מונע שינוי והפעלה של Bluetooth."),
+    DevItem("do_camera", "הגנות נוספות (אזהרה: משפיע על שימוש רגיל)", "כיבוי מצלמה", "דורש שינוי ב-AdminReceiver ולכן אישור מפורש."),
+    DevItem("do_mic", "הגנות נוספות (אזהרה: משפיע על שימוש רגיל)", "חסימת ביטול השתקת מיקרופון", "מונע הפעלת המיקרופון."),
+    DevItem("do_statusbar", "הגנות נוספות (אזהרה: משפיע על שימוש רגיל)", "נעילת שורת מצב", "מונע משיכת שורת ההתראות וההגדרות המהירות."),
+    DevItem("do_play", "הגנות נוספות (אזהרה: משפיע על שימוש רגיל)", "הסתרת חנות Play", "הסתרת האפליקציה במקום כיסוי."),
+    DevItem("do_frp", "הגנות נוספות (אזהרה: משפיע על שימוש רגיל)", "הגנת איפוס יצרן", "דורש חשבון מאושר אחרי איפוס."),
+    DevItem("chrome", "רשת ואתרים", "מדיניות מנהלת לכרום", "רשימות חסימה והיתר של כתובות, SafeSearch, מצב מוגבל ביוטיוב וביטול גלישה בסתר."),
+    DevItem("web_lists", "רשת ואתרים", "רשימת לבנים ושחורים לאתרים", "בקשה חוזרת מהקהילה, כולל ייבוא רשימה נפוצה."),
+    DevItem("vpn_lock", "רשת ואתרים", "אינטרנט רק דרך רשת מסוננת", "VPN קבוע עם נעילה, כך שאין אינטרנט מחוץ לחיבור המאושר."),
+    DevItem("app_net", "רשת ואתרים", "חסימת אינטרנט לאפליקציה", "VPN מקומי לאפליקציות החסומות בלבד, או פקודת מערכת עם Shizuku/Root."),
+    DevItem("shorts", "חסימה בתוך אפליקציה", "Shorts, Reels ו-TikTok", "זיהוי משטח לפי מזהי תצוגה, עם מכסה נפרדת לכל משטח, מונה גלילות ובעיטה למסך הבית."),
+    DevItem("node_picker", "חסימה בתוך אפליקציה", "בחירת רכיב מסך לחסימה", "בחירה ידנית של חלק באפליקציה שייחסם."),
+    DevItem("wait_open", "חיכוך במקום חומה", "המתנה לפני פתיחה / החזק כדי לפתוח", "השעון רץ רק כשהאצבע על המסך."),
+    DevItem("challenge", "חיכוך במקום חומה", "אתגר לפתיחה", "מאות לחיצות, כפתורים מוסתרים או אישור בטקסט."),
+    DevItem("daily_two", "חיכוך במקום חומה", "2 דקות פעם ביום", "וכן אפליקציות חלופיות כבועות על מסך החסימה."),
+    DevItem("jump_check", "חיכוך במקום חומה", "בדיקת קפיצה בין אפליקציות חסומות", "עצירה קצרה כשעוברים מחסומה לחסומה."),
+    DevItem("device_quota", "חיכוך במקום חומה", "מכסה יומית ומגבלת פתיחות לכל המכשיר", "הגבלה כללית ולא רק לאפליקציה."),
+    DevItem("media_stop", "חיכוך במקום חומה", "עצירת מדיה ברקע", "דרך MediaSession, דורש גישה להתראות."),
+    DevItem("grayscale", "חיכוך במקום חומה", "גווני אפור לאפליקציה", "דורש הרשאה שנתנת ב-ADB."),
+    DevItem("emergency", "חיכוך במקום חומה", "בלם חירום", "לזמן קבוע הכול ננעל, ללא השהיה, וסיום מוקדם דורש המתנה."),
+    DevItem("add_only", "נעילות ושחרור חכמים", "נעילת הוספה בלבד", "אפשר להחמיר חוק נעול אך לא להקל."),
+    DevItem("install_wait", "נעילות ושחרור חכמים", "המתנה להתקנה", "אפליקציה מוגבלת מחכה 24 שעות ומאושרת בחלון זמן קבוע."),
+    DevItem("key_timer", "נעילות ושחרור חכמים", "מפתח חד-פעמי ושעון נעילה", "מפתח נשמר רק כגיבוב, נעילה שמסתיימת מעצמה, והמתנה ארוכה אחרי \"שכחתי קוד\"."),
+    DevItem("home", "מסך בית מוגבל", "רשימת מותרים במסך הבית", "משגר שמציג רק אפליקציות מאושרות ואנשי קשר. מוצר שונה מנעילת אפליקציות, נחליט אם בכלל."),
+    DevItem("dnd", "אחר", "לא להפריע כברירת מחדל והשבתה מלאה של אפליקציה", "כולל אייקון והתראות."),
+    DevItem("earned", "אחר", "זמן מסך שמרוויחים במשימות", "ההורה מאשר משימות."),
+    DevItem("radio", "אחר", "חסימת אפליקציית רדיו", "בקשה מהקהילה."),
+)
+
+@Composable
+private fun DevPage(g: Group, onChange: (Group) -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(
+            "כלים מהמחקר שעדיין בפיתוח. הבחירה נשמרת בחסימה, אבל עדיין לא נאכפת על המכשיר.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(vertical = 8.dp),
+        )
+        val sections = DEV_ITEMS.map { it.section }.distinct()
+        sections.forEachIndexed { i, sec ->
+            FlatSection(sec, divider = i != sections.lastIndex) {
+                for (it in DEV_ITEMS.filter { d -> d.section == sec }) {
+                    SwitchListRow(it.title, it.id in g.planned, { on -> onChange(g.copy(planned = if (on) g.planned + it.id else g.planned - it.id)) }, supporting = it.info)
+                }
+            }
+        }
     }
 }
