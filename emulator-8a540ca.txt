@@ -1,0 +1,41 @@
+branch=design/google-magen sha=8a540ca02809c19f4455fe027ebcb3b2145d17ed
+app.magen.lock.MagenUiTest:..........s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+Error in recordedWalkthroughShowsEveryMainArea(app.magen.lock.MagenUiTest):
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'group_save')
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+	at app.magen.lock.MagenUiTest.recordedWalkthroughShowsEveryMainArea(MagenUiTest.kt:608)
+........
+Time: 103.605
+There was 1 failure:
+1) recordedWalkthroughShowsEveryMainArea(app.magen.lock.MagenUiTest)
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'group_save')
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+	at app.magen.lock.MagenUiTest.recordedWalkthroughShowsEveryMainArea(MagenUiTest.kt:608)
+FAILURES!!!
+Tests run: 19,  Failures: 1
+total 6284
+drwxr-xr-x 4 runner runner    4096 Dec  8 11:18 .
+drwxr-xr-x 8 runner runner    4096 Dec  8 11:16 ..
+drwxr-xr-x 2 runner runner    4096 Dec  8 11:18 failure-screenshots
+-rw-r--r-- 1 runner runner 1328462 Dec  8 11:18 final-screen.png
+-rw-r--r-- 1 runner runner    2017 Dec  8 11:18 instrumentation.txt
+-rw-r--r-- 1 runner runner       0 Dec  8 11:18 logcat-crash.txt
+-rw-r--r-- 1 runner runner 1888322 Dec  8 11:18 logcat-full.txt
+-rw-r--r-- 1 runner runner       0 Dec  8 11:18 screenrecord.log
+-rw-r--r-- 1 runner runner 3183934 Dec  8 11:18 ui-test-video.mp4
+-rw-r--r-- 1 runner runner    1996 Dec  8 11:18 walkthrough-instrumentation.txt
+drwxr-xr-x 2 runner runner    4096 Dec  8 11:18 walkthrough-screenshots
