@@ -458,7 +458,7 @@ class MagenUiTest {
         compose.onNodeWithTag("group_new").performClick()
         compose.onNodeWithTag("group_name").performTextInput("בדיקה")
         compose.onNodeWithTag("group_settings").performClick()
-        compose.await("אפליקציות חסומות")
+        compose.await("חסימת אפליקציות")
     }
 
     @Test
@@ -478,6 +478,7 @@ class MagenUiTest {
         compose.await("חיפוש בהגדרות").assertIsDisplayed()
         compose.onAllNodesWithText("VPN")[0].performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("group_back").performClick()
+        compose.onNodeWithTag("gs_more").performScrollTo().performClick()
         compose.onNodeWithTag("gs_video").performScrollTo().performClick()
         compose.await("זיהוי מסכי וידאו ונגנים באפליקציות ובדפדפן.").assertIsDisplayed()
         compose.onNodeWithTag("group_back").performClick()
@@ -513,6 +514,7 @@ class MagenUiTest {
     fun advancedToolsAreReachable() {
         openMainScreenDirectly()
         openNewBlockSettings()
+        compose.onNodeWithTag("gs_more").performScrollTo().performClick()
         compose.onNodeWithTag("gs_tools").performScrollTo().performClick()
         compose.await("מיקוד").assertIsDisplayed()
         fun open(row: String, landmark: String) {
@@ -577,7 +579,7 @@ class MagenUiTest {
         compose.onNodeWithTag("group_name").performTextInput("ילדים")
         shot("groups-02-dialog")
         compose.onNodeWithTag("group_settings").performClick()
-        compose.await("אפליקציות חסומות")
+        compose.await("חסימת אפליקציות")
         shot("groups-03-settings")
         compose.onNodeWithTag("gs_system").performClick()
         compose.await("חיפוש בהגדרות")
@@ -593,6 +595,7 @@ class MagenUiTest {
         shot("groups-06-list")
         compose.onNodeWithTag("group_row_0").performClick()
         compose.onNodeWithTag("group_settings").performClick()
+        compose.onNodeWithTag("gs_more").performScrollTo().performClick()
         compose.onNodeWithTag("gs_video").performScrollTo().performClick()
         compose.await("זיהוי מסכי וידאו ונגנים באפליקציות ובדפדפן.").assertIsDisplayed()
         shot("spec-04-videostop")
@@ -655,12 +658,14 @@ class MagenUiTest {
         goToTab(R.string.nav_blockings)
         compose.onNodeWithTag("group_row_0").performClick()
         compose.onNodeWithTag("group_settings").performClick()
+        compose.onNodeWithTag("gs_more").performScrollTo().performClick()
         compose.onNodeWithTag("gs_video").performScrollTo().performClick()
         compose.await("זיהוי מסכי וידאו ונגנים באפליקציות ובדפדפן.").assertIsDisplayed()
         Thread.sleep(1000)
         shot("design-more-blocking")
         goToTab(R.string.nav_home)
         openNewBlockSettings()
+        compose.onNodeWithTag("gs_more").performScrollTo().performClick()
         compose.onNodeWithTag("gs_tools").performScrollTo().performClick()
         compose.await("מיקוד").assertIsDisplayed()
         Thread.sleep(1000)

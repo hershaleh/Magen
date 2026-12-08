@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
@@ -41,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -58,7 +60,7 @@ import app.magen.lock.Catalog
 import app.magen.lock.R
 import app.magen.lock.core.CustomKeyword
 
-private enum class GPage { LIST, TIMES, SETTINGS, APPS, SYSTEM, KEYWORDS, VIDEO, TOOLS }
+private enum class GPage { LIST, TIMES, SETTINGS, APPS, SYSTEM, NET, MORE, KEYWORDS, VIDEO, TOOLS }
 
 /** The Blockings tab: a list of named blocking groups. Everything else about blocking is reached through a group. */
 @Composable
@@ -75,7 +77,7 @@ fun BlockingsTab() {
     val g = draft
     if (g != null && page != GPage.LIST) {
         val back: () -> Unit = {
-            page = when (page) { GPage.APPS, GPage.SYSTEM, GPage.KEYWORDS, GPage.VIDEO, GPage.TOOLS -> GPage.SETTINGS; else -> GPage.LIST }
+            page = when (page) { GPage.APPS, GPage.SYSTEM, GPage.NET, GPage.MORE -> GPage.SETTINGS; GPage.KEYWORDS, GPage.VIDEO, GPage.TOOLS -> GPage.MORE; else -> GPage.LIST }
             if (page == GPage.LIST) dialog = true
         }
         BackHandler(onBack = back)
@@ -89,8 +91,10 @@ fun BlockingsTab() {
                 title = when (page) {
                     GPage.TIMES -> "זמני פעולה"
                     GPage.SETTINGS -> "הגדרת החסימה"
-                    GPage.APPS -> "אפליקציות חסומות"
-                    GPage.SYSTEM -> "חלקי הגדרות"
+                    GPage.APPS -> "חסימת אפליקציות"
+                    GPage.SYSTEM -> "חסימת חלקי הגדרות"
+                    GPage.NET -> "חסימות רשת"
+                    GPage.MORE -> "חסימות נוספות"
                     GPage.VIDEO -> "VideoStop"
                     else -> "מילות מפתח"
                 },
@@ -100,7 +104,9 @@ fun BlockingsTab() {
                 when (page) {
                     GPage.TIMES -> TimesPage(g, { draft = it }, onDone = back)
                     GPage.SETTINGS -> SettingsPage(g, { draft = it }, onOpen = { page = it })
-                    GPage.APPS -> AppsPage(g) { draft = it }
+                    GPage.APPS -> AppsCategory(g) { draft = it }
+                    GPage.NET -> NetPage()
+                    GPage.MORE -> MorePage(g, onOpen = { page = it })
                     GPage.SYSTEM -> SystemPage(g) { draft = it }
                     GPage.VIDEO -> VideoPage()
                     else -> KeywordsPage(g) { draft = it }
@@ -127,7 +133,7 @@ fun BlockingsTab() {
                         label = { Text("שם החסימה") }, singleLine = true, colors = fieldColors(),
                         shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().testTag("group_name"),
                     )
-                    DialogRow("זמני פעולה", if (d.schedule == null) "תמיד פעילה" else "${d.schedule.windows.size} חלונות זמן", Modifier.testTag("group_times")) {
+                    DialogRow("זמני פעולה", if (d.schedule == null) "אופציונלי. ללא הגדרה - החסימה תעבוד תמיד" else "${d.schedule.windows.size} חלונות זמן", Modifier.testTag("group_times")) {
                         dialog = false; page = GPage.TIMES
                     }
                     DialogRow("הגדרת החסימה", itemsSummary(d), Modifier.testTag("group_settings")) {
@@ -253,22 +259,45 @@ private fun TimesPage(g: Group, onChange: (Group) -> Unit, onDone: () -> Unit) {
 
 @Composable
 private fun SettingsPage(g: Group, onChange: (Group) -> Unit, onOpen: (GPage) -> Unit) {
+    val appsCount = g.apps.size + listOf(g.blockPlay, g.blockApk).count { it }
+    val moreCount = g.keywords.size
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
+        TileGrid {
+            tile { m -> ActionTile(Icons.Filled.Apps, "חסימת אפליקציות", if (appsCount == 0) "לא מוגדר" else "$appsCount פריטים", m.testTag("gs_apps"), active = appsCount > 0) { onOpen(GPage.APPS) } }
+            tile { m -> ActionTile(Icons.Filled.Settings, "חסימת חלקי הגדרות", if (g.settings.isEmpty()) "לא מוגדר" else "${g.settings.size} חסומים", m.testTag("gs_system"), active = g.settings.isNotEmpty()) { onOpen(GPage.SYSTEM) } }
+            tile { m -> ActionTile(Icons.Filled.Wifi, "חסימות רשת", "בקרוב", m.testTag("gs_net")) { onOpen(GPage.NET) } }
+            tile { m -> ActionTile(Icons.Filled.Security, "חסימות נוספות", if (moreCount == 0) "מילות מפתח, VideoStop, כלים" else "$moreCount מילות מפתח", m.testTag("gs_more"), active = moreCount > 0) { onOpen(GPage.MORE) } }
+        }
+    }
+}
+
+@Composable
+private fun AppsCategory(g: Group, onChange: (Group) -> Unit) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize()) {
+        SegmentedTabs(listOf("אפליקציות", "התקנות"), tab, { tab = it }, "gs_apps_tab_", Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        Box(Modifier.weight(1f)) {
+            if (tab == 0) AppsPage(g, onChange) else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                SwitchListRow("חסימת Google Play", g.blockPlay, { onChange(g.copy(blockPlay = it)) }, supporting = "מונעת התקנה והסרה דרך החנות")
+                SwitchListRow("חסימת קובצי APK", g.blockApk, { onChange(g.copy(blockApk = it)) }, supporting = "מונעת התקנה מקובץ")
+            }
+        }
+    }
+}
+
+@Composable
+private fun NetPage() {
+    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("חסימות רשת עדיין לא זמינות.", style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun MorePage(g: Group, onOpen: (GPage) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
-        FlatSection("אפליקציות") {
-            FlatRow(Icons.Filled.Apps, "אפליקציות חסומות", if (g.apps.isEmpty()) "לא נבחרו" else "${g.apps.size} נבחרו", modifier = Modifier.testTag("gs_apps")) { onOpen(GPage.APPS) }
-        }
-        FlatSection("הגדרות מערכת") {
-            FlatRow(Icons.Filled.Settings, "חלקי הגדרות", if (g.settings.isEmpty()) "לא נבחרו" else "${g.settings.size} חסומים", modifier = Modifier.testTag("gs_system")) { onOpen(GPage.SYSTEM) }
-        }
-        FlatSection("התקנות") {
-            SwitchListRow("חסימת Google Play", g.blockPlay, { onChange(g.copy(blockPlay = it)) }, supporting = "מונעת התקנה והסרה דרך החנות")
-            SwitchListRow("חסימת קובצי APK", g.blockApk, { onChange(g.copy(blockApk = it)) }, supporting = "מונעת התקנה מקובץ")
-        }
-        FlatSection("תוכן") {
+        FlatSection(null) {
             FlatRow(Icons.Filled.Security, "מילות מפתח", if (g.keywords.isEmpty()) "לא הוגדרו" else "${g.keywords.size} מילות מפתח", modifier = Modifier.testTag("gs_keywords")) { onOpen(GPage.KEYWORDS) }
             FlatRow(Icons.Filled.PlayCircle, "VideoStop", "זיהוי וחסימת נגני וידאו", modifier = Modifier.testTag("gs_video")) { onOpen(GPage.VIDEO) }
-        }
-        FlatSection("כלים מתקדמים", divider = false) {
             FlatRow(Icons.Outlined.Tune, "כלים מתקדמים", "מיקוד, מחויבות, אתרים, מקום, NFC, שותף אחריות", modifier = Modifier.testTag("gs_tools")) { onOpen(GPage.TOOLS) }
         }
     }
