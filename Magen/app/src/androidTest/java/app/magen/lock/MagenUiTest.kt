@@ -600,7 +600,7 @@ class MagenUiTest {
         compose.onNodeWithTag("gs_tools").performScrollTo().performClick()
         compose.await("מיקוד").assertIsDisplayed()
         shot("spec-05-tools-in-block")
-        compose.onNodeWithContentDescription("חזרה").performClick()
+        compose.onAllNodesWithContentDescription("חזרה")[0].performClick()
         compose.onNodeWithTag("group_back").performClick()
         compose.onNodeWithTag("group_save").performClick()
 
