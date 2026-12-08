@@ -475,7 +475,6 @@ class MagenUiTest {
         openNewBlockSettings()
         compose.onNodeWithTag("gs_dev").performScrollTo().performClick()
         compose.await("השעיית אפליקציות ברמת המערכת").assertIsDisplayed()
-        shot("design-in-development")
     }
 
     @Test
