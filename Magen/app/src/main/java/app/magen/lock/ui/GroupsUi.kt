@@ -21,6 +21,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Schedule
@@ -56,33 +58,31 @@ import app.magen.lock.Catalog
 import app.magen.lock.R
 import app.magen.lock.core.CustomKeyword
 
-private enum class GPage { LIST, TIMES, SETTINGS, APPS, SYSTEM, KEYWORDS }
+private enum class GPage { LIST, TIMES, SETTINGS, APPS, SYSTEM, KEYWORDS, VIDEO, TOOLS }
 
 /** The Blockings tab: a list of named blocking groups. Everything else about blocking is reached through a group. */
 @Composable
 fun BlockingsTab() {
-    var legacy by rememberSaveable { mutableStateOf(false) }
     var page by remember { mutableStateOf(GPage.LIST) }
     var draft by remember { mutableStateOf<Group?>(null) }
     var isNew by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf(false) }
     val seen = remember { NavReset.tick }
     LaunchedEffect(NavReset.tick) {
-        if (NavReset.tick != seen) { legacy = false; page = GPage.LIST; draft = null; dialog = false }
+        if (NavReset.tick != seen) { page = GPage.LIST; draft = null; dialog = false }
     }
-    LaunchedEffect(Session.blockingsTarget) { if (Session.blockingsTarget != null) legacy = true }
 
-    if (legacy) {
-        BlockingsHub(onExit = { legacy = false })
-        return
-    }
     val g = draft
     if (g != null && page != GPage.LIST) {
         val back: () -> Unit = {
-            page = when (page) { GPage.APPS, GPage.SYSTEM, GPage.KEYWORDS -> GPage.SETTINGS; else -> GPage.LIST }
+            page = when (page) { GPage.APPS, GPage.SYSTEM, GPage.KEYWORDS, GPage.VIDEO, GPage.TOOLS -> GPage.SETTINGS; else -> GPage.LIST }
             if (page == GPage.LIST) dialog = true
         }
         BackHandler(onBack = back)
+        if (page == GPage.TOOLS) {
+            ToolsHub(onExit = back)
+            return
+        }
         Column(Modifier.fillMaxSize()) {
             BackBar(
                 onBack = back,
@@ -91,6 +91,7 @@ fun BlockingsTab() {
                     GPage.SETTINGS -> "הגדרת החסימה"
                     GPage.APPS -> "אפליקציות חסומות"
                     GPage.SYSTEM -> "חלקי הגדרות"
+                    GPage.VIDEO -> "VideoStop"
                     else -> "מילות מפתח"
                 },
                 tag = "group_back",
@@ -101,6 +102,7 @@ fun BlockingsTab() {
                     GPage.SETTINGS -> SettingsPage(g, { draft = it }, onOpen = { page = it })
                     GPage.APPS -> AppsPage(g) { draft = it }
                     GPage.SYSTEM -> SystemPage(g) { draft = it }
+                    GPage.VIDEO -> VideoPage()
                     else -> KeywordsPage(g) { draft = it }
                 }
             }
@@ -111,14 +113,13 @@ fun BlockingsTab() {
     GroupList(
         onCreate = { draft = Group(BlockGroups.newId(), ""); isNew = true; dialog = true },
         onEdit = { draft = it; isNew = false; dialog = true },
-        onLegacy = { legacy = true },
     )
     val d = draft
     if (dialog && d != null) {
         val close = { dialog = false; draft = null }
         AlertDialog(
             onDismissRequest = close,
-            title = { Text(if (isNew) "קבוצת חסימה חדשה" else "קבוצת חסימה") },
+            title = { Text(if (isNew) "חסימה חדשה" else "חסימה") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
@@ -173,7 +174,7 @@ private fun DialogRow(title: String, summary: String, modifier: Modifier = Modif
 }
 
 @Composable
-private fun GroupList(onCreate: () -> Unit, onEdit: (Group) -> Unit, onLegacy: () -> Unit) {
+private fun GroupList(onCreate: () -> Unit, onEdit: (Group) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var confirmDelete by remember { mutableStateOf<Group?>(null) }
     val scheme = MaterialTheme.colorScheme
@@ -183,7 +184,7 @@ private fun GroupList(onCreate: () -> Unit, onEdit: (Group) -> Unit, onLegacy: (
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         PageTitle("חסימות")
-        PrimaryButton("יצירת קבוצת חסימה חדשה", onCreate, Modifier.testTag("group_new"), icon = Icons.Filled.Add)
+        PrimaryButton("יצירת חסימה חדשה", onCreate, Modifier.testTag("group_new"), icon = Icons.Filled.Add)
         if (BlockGroups.groups.size > 4) OutlinedTextField(
             value = query, onValueChange = { query = it }, placeholder = { Text("חיפוש לפי שם") },
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
@@ -191,8 +192,8 @@ private fun GroupList(onCreate: () -> Unit, onEdit: (Group) -> Unit, onLegacy: (
         )
         if (shown.isEmpty()) {
             Text(
-                if (BlockGroups.groups.isEmpty()) "עוד אין חסימות. צור קבוצה ראשונה: בחר בה אפליקציות והגדרות לחסום, ואת הזמנים שבהם היא פועלת."
-                else "לא נמצאה קבוצה בשם הזה.",
+                if (BlockGroups.groups.isEmpty()) "עוד אין חסימות. צור חסימה ראשונה: בחר בה אפליקציות והגדרות לחסום, ואת הזמנים שבהם היא פועלת."
+                else "לא נמצאה חסימה בשם הזה.",
                 style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
             )
         } else Surface(shape = RoundedCornerShape(16.dp), color = scheme.surface, border = BorderStroke(1.dp, scheme.outlineVariant)) {
@@ -224,9 +225,6 @@ private fun GroupList(onCreate: () -> Unit, onEdit: (Group) -> Unit, onLegacy: (
                     if (i < shown.lastIndex) HorizontalDivider(color = scheme.outlineVariant)
                 }
             }
-        }
-        FlatSection(null) {
-            FlatRow(Icons.Filled.Settings, "חסימות כלליות וכלים נוספים", "VideoStop, חסימה לפי אפליקציה ועוד", modifier = Modifier.testTag("blocking_legacy"), onClick = onLegacy)
         }
     }
     confirmDelete?.let { g ->
@@ -266,8 +264,12 @@ private fun SettingsPage(g: Group, onChange: (Group) -> Unit, onOpen: (GPage) ->
             SwitchListRow("חסימת Google Play", g.blockPlay, { onChange(g.copy(blockPlay = it)) }, supporting = "מונעת התקנה והסרה דרך החנות")
             SwitchListRow("חסימת קובצי APK", g.blockApk, { onChange(g.copy(blockApk = it)) }, supporting = "מונעת התקנה מקובץ")
         }
-        FlatSection("תוכן", divider = false) {
+        FlatSection("תוכן") {
             FlatRow(Icons.Filled.Security, "מילות מפתח", if (g.keywords.isEmpty()) "לא הוגדרו" else "${g.keywords.size} מילות מפתח", modifier = Modifier.testTag("gs_keywords")) { onOpen(GPage.KEYWORDS) }
+            FlatRow(Icons.Filled.PlayCircle, "VideoStop", "זיהוי וחסימת נגני וידאו", modifier = Modifier.testTag("gs_video")) { onOpen(GPage.VIDEO) }
+        }
+        FlatSection("כלים מתקדמים", divider = false) {
+            FlatRow(Icons.Outlined.Tune, "כלים מתקדמים", "מיקוד, מחויבות, אתרים, מקום, NFC, שותף אחריות", modifier = Modifier.testTag("gs_tools")) { onOpen(GPage.TOOLS) }
         }
     }
 }
@@ -351,5 +353,13 @@ private fun KeywordsPage(g: Group, onChange: (Group) -> Unit) {
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
+    }
+}
+
+@Composable
+private fun VideoPage() {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("זיהוי מסכי וידאו ונגנים באפליקציות ובדפדפן.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        VideoStopEditor()
     }
 }

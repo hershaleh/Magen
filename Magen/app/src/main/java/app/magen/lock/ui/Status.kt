@@ -429,9 +429,6 @@ fun HomeTab(onNavigate: (Int) -> Unit) {
             tile { m ->
                 ActionTile(Icons.Outlined.Shield, stringResource(R.string.home_action_protection), null, m) { onNavigate(Tabs.PROTECTION) }
             }
-            tile { m ->
-                ActionTile(Icons.Outlined.Tune, stringResource(R.string.home_action_tools), null, m) { Session.route = "tools" }
-            }
         }
     }
 }
