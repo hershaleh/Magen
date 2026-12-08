@@ -1,0 +1,24 @@
+branch=design/google-magen sha=bf1a347d24cb9fd929bf22838f44039ea8569575
+w: file:///home/runner/work/Magen/Magen/Magen/app/src/main/java/app/magen/lock/Catalog.kt:252:53 'val Icons.Filled.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.VolumeUp.
+w: file:///home/runner/work/Magen/Magen/Magen/app/src/main/java/app/magen/lock/ui/Status.kt:224:33 'val Icons.Filled.HelpOutline: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.HelpOutline.
+
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:mergeExtDexDebug
+> Task :app:bundleDebugClassesToCompileJar
+--
+> Task :app:compileDebugAndroidTestKotlin FAILED
+e: file:///home/runner/work/Magen/Magen/Magen/app/src/androidTest/java/app/magen/lock/MagenUiTest.kt:478:9 Unresolved reference 'shot'.
+
+> Task :app:mergeExtDexDebugAndroidTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/validation-1796729671027.json
+
+--
+* What went wrong:
+Execution failed for task ':app:compileDebugAndroidTestKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+--
+BUILD FAILED in 2m 13s
+93 actionable tasks: 93 executed
