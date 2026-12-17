@@ -37,6 +37,7 @@ import app.magen.lock.core.AppRule
 import app.magen.lock.core.BlockSource
 import app.magen.lock.core.Decision
 import app.magen.lock.core.Focus
+import app.magen.lock.core.SelfGuard
 import app.magen.lock.core.WebFilter
 import app.magen.lock.core.VideoDetector
 import app.magen.lock.core.VideoSignals
@@ -412,7 +413,7 @@ class GuardService : AccessibilityService() {
 
     /** Apps that are never blocked by quotas, schedules or Shabbat: Magen, the launcher, calls, the system and the installer. */
     private fun isEssential(pkg: String): Boolean {
-        if (pkg == packageName || pkg in Catalog.SETTINGS || pkg in Catalog.INSTALLERS || isTransient(pkg)) return true
+        if (pkg == packageName || SelfGuard.isProtected(pkg) || pkg in Catalog.SETTINGS || pkg in Catalog.INSTALLERS || isTransient(pkg)) return true
         if (pkg == "com.android.systemui" || pkg == "com.android.emergency" || pkg == launcherPackage() || pkg == dialerPackage()) return true
         return false
     }
@@ -492,6 +493,7 @@ class GuardService : AccessibilityService() {
     }
 
     private fun enforceExtra(@StringRes reason: Int, pkg: String) {
+        if (SelfGuard.isProtected(pkg)) return
         performGlobalAction(GLOBAL_ACTION_HOME)
         block(reason, pkg)
     }
@@ -524,6 +526,7 @@ class GuardService : AccessibilityService() {
     }
 
     private fun enforceBlock(d: Decision, pkg: String) {
+        if (SelfGuard.isProtected(pkg)) return
         val reason = when (d.primary) {
             BlockSource.SHABBAT -> R.string.blocked_shabbat
             BlockSource.SCHEDULE -> R.string.blocked_schedule
@@ -576,6 +579,8 @@ class GuardService : AccessibilityService() {
     private fun activeIs(pkg: String) = rootInActiveWindow?.packageName?.toString() == pkg
 
     private fun enforceLock(pkg: String) {
+        // Never lock Magen itself (its own lock screen would then lock itself in a loop) or its Keeper.
+        if (SelfGuard.isProtected(pkg)) return
         val mode = Store.locked[pkg] ?: return
         if (pkg in tempUnlocked) return
         if (mode == LockMode.MAIN && pkg in Store.mainUnlocked) return

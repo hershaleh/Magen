@@ -38,7 +38,7 @@ class RuleConfig(
     val video: VideoRule = VideoRule(),
 ) {
     fun withApp(pkg: String, rule: AppRule): RuleConfig =
-        RuleConfig(if (rule.isEmpty) apps - pkg else apps + (pkg to rule), groups, shabbat, deviceSchedule, video)
+        if (SelfGuard.isProtectedLoose(pkg)) this else RuleConfig(if (rule.isEmpty) apps - pkg else apps + (pkg to rule), groups, shabbat, deviceSchedule, video)
 
     fun withGroup(id: String, g: GroupRule): RuleConfig = RuleConfig(apps, groups + (id to g), shabbat, deviceSchedule, video)
 
@@ -57,14 +57,22 @@ class RuleConfig(
 
     /** Moves [pkg] to [groupId] (or out of every group when null). Earlier usage of the old group is kept by the ledger. */
     fun withGroupMembership(pkg: String, groupId: String?): RuleConfig {
+        if (SelfGuard.isProtectedLoose(pkg)) return this
         val old = apps[pkg] ?: AppRule()
         return withApp(pkg, AppRule(old.schedule, old.quota, groupId?.takeIf { it in groups }))
     }
 
     fun policyFor(pkg: String, essential: Boolean, permanent: Boolean, customRuleActive: Boolean): AppPolicy {
+        // Magen and its Keeper are never blockable, whatever the caller or a stored rule says.
+        if (SelfGuard.isProtected(pkg)) return AppPolicy(essential = true)
         val r = apps[pkg]
         return AppPolicy(essential, permanent, r?.schedule, r?.quota, r?.groupId, customRuleActive, deviceSchedule)
     }
+
+    /** The same rules without any rule that targets Magen or its Keeper (a stored or imported value cannot bring one in). */
+    fun sanitized(): RuleConfig =
+        if (apps.keys.none { SelfGuard.isProtectedLoose(it) }) this
+        else RuleConfig(SelfGuard.withoutProtected(apps), groups, shabbat, deviceSchedule, video)
 
     val groupDefs: Map<String, QuotaDef> get() = groups.mapValues { it.value.quota }
 }

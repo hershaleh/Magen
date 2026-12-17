@@ -54,7 +54,7 @@ object Focus {
 
     /** True when [pkg] must be blocked right now because of the session. Essential apps and allowed apps never are. */
     fun blocks(s: FocusSession?, nowMs: Long, pkg: String, essential: Boolean): Boolean {
-        if (essential || s == null) return false
+        if (essential || s == null || SelfGuard.isProtected(pkg)) return false
         return state(s, nowMs).phase == FocusPhase.WORK && pkg !in s.allowed
     }
 

@@ -104,6 +104,8 @@ class RuleRunner(
      * @param essential the app may never be blocked (Magen, launcher, dialer, system UI, installer, Settings)
      */
     fun step(wallMs: Long, elapsed: Long, boot: Int, offsetMs: Long, pkg: String?, essential: Boolean, customActive: Boolean = false): Step {
+        // Defence in depth: whatever the caller says, Magen and its Keeper are never counted or blocked.
+        val essential = essential || SelfGuard.isProtected(pkg)
         val reading = clock.read(wallMs, elapsed, boot)
         val trusted = reading.trustedWall
         val day = CivilDate.localEpochDay(trusted, offsetMs)

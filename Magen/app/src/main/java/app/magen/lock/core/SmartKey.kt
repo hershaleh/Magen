@@ -40,7 +40,7 @@ object Geo {
 /** What a location rule does while the person is inside its place. */
 class PlaceRule(val placeName: String, val blockAllExceptAllowed: Boolean, val allowed: Set<String>, val blocked: Set<String>) {
     fun blocks(pkg: String, essential: Boolean): Boolean {
-        if (essential) return false
+        if (essential || SelfGuard.isProtected(pkg)) return false
         return if (blockAllExceptAllowed) pkg !in allowed else pkg in blocked
     }
 

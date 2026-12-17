@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import app.magen.lock.core.Credential
 import app.magen.lock.core.CustomKeyword
 import app.magen.lock.core.Deadline
+import app.magen.lock.core.SelfGuard
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
@@ -75,6 +76,12 @@ object Store {
             val i = s.lastIndexOf(':')
             if (i < 0) null else runCatching { s.substring(0, i) to LockMode.valueOf(s.substring(i + 1)) }.getOrNull()
         }.toMap()
+        if (locked.keys.any { SelfGuard.isProtectedLoose(it) }) {
+            // A saved or restored list that contains Magen itself is repaired before anything can act on it.
+            locked = SelfGuard.withoutProtected(locked)
+            sp.edit().putStringSet("locked", locked.map { "${it.key}:${it.value.name}" }.toSet()).apply()
+            runCatching { EventLog.record("selfguard.sanitized", "Magen הוצאה מרשימת החסימה", "נמצאה חבילת מגן ברשימת החסימות הנשמרת והיא הוסרה.", "selfguard_sanitize_locked", EventSeverity.HIGH) }
+        }
         blockPlay = sp.getBoolean("blockPlay", false)
         blockApk = sp.getBoolean("blockApk", false)
         blockedSettings = sp.getStringSet("blockedSettings", emptySet()) ?: emptySet()
@@ -217,6 +224,11 @@ object Store {
     // ---- app locking -------------------------------------------------------------------------
 
     fun setMode(pkg: String, mode: LockMode?) {
+        if (mode != null && SelfGuard.refuses(pkg)) {
+            // Magen can never lock itself. Refuse loudly instead of pretending the lock was saved.
+            EventLog.record("selfguard.refused", "נחסמה ניסיון לנעול את מגן", "בקשה לנעול את חבילת $pkg נדחתה: מגן מוחרגת מכל חסימה.", "selfguard_refuse_lock:$pkg", EventSeverity.HIGH)
+            return
+        }
         if (mode == null && ExtrasStore.commitmentActive()) return
         val changed = locked[pkg] != mode
         locked = if (mode == null) locked - pkg else locked + (pkg to mode)

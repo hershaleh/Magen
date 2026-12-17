@@ -39,7 +39,7 @@ object RuleStore {
         sp = ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         val raw = sp.getString("config", "") ?: ""
         val decoded = RuleCodec.decode(raw)
-        config = decoded ?: RuleConfig()
+        config = (decoded ?: RuleConfig()).sanitized()
         events = StateCodec.decodeEvents(sp.getString("events", "") ?: "") ?: emptyList()
         if (decoded == null) {
             // Keep the unreadable text for diagnosis and say so in the log; never guess a configuration.
@@ -55,7 +55,7 @@ object RuleStore {
     @Synchronized
     fun updateConfig(change: (RuleConfig) -> RuleConfig): Boolean {
         if (readOnly) return false
-        val next = change(config)
+        val next = change(config).sanitized()
         sp.edit().putString("config", RuleCodec.encode(next)).commit()
         config = next
         return true

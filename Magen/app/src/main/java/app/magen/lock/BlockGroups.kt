@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.magen.lock.core.AppRule
 import app.magen.lock.core.BlockSchedule
+import app.magen.lock.core.SelfGuard
 import app.magen.lock.core.RuleCodec
 import org.json.JSONArray
 import org.json.JSONObject
@@ -107,7 +108,7 @@ object BlockGroups {
         val wantPlay = on.any { it.blockPlay }
         val wantApk = on.any { it.blockApk }
 
-        for (p in wantLocked) if (p !in Store.locked) Store.setMode(p, LockMode.PIN)
+        for (p in SelfGuard.withoutProtected(wantLocked)) if (p !in Store.locked) Store.setMode(p, LockMode.PIN)
         for (p in managedLocked - wantLocked) Store.setMode(p, null)
         for (s in wantSettings) if (s !in Store.blockedSettings) Store.setBlockedSetting(s, true)
         for (s in managedSettings - wantSettings) Store.setBlockedSetting(s, false)
