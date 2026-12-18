@@ -34,6 +34,9 @@ interface SuspendApi {
 
     /** What Android reports now, or null when it cannot be read. */
     fun isSuspended(pkg: String): Boolean?
+
+    /** False only when the package is really gone; a failed lookup must answer true (never drop on doubt). */
+    fun isInstalled(pkg: String): Boolean
 }
 
 /**
@@ -73,6 +76,7 @@ class SyncResult(
  * - When suspension is not available (not Device Owner, old Android, the safety gate refuses), everything Magen
  *   suspended is resumed (rollback), and nothing is suspended.
  * - A failure to resume (refused, or still suspended / unreadable afterwards) never removes the package from the managed list.
+ * - A managed app that was uninstalled is dropped from the list (its suspension is gone with it).
  * - Success is reported only after Android reads the package back as suspended.
  */
 class AppEnforcer(
@@ -101,6 +105,14 @@ class AppEnforcer(
             if (SelfGuard.isProtectedLoose(pkg) || essential(pkg)) {
                 statuses += AppBlockStatus(pkg, emptyList(), Mechanism.NONE, Verification.UNVERIFIED, "אפליקציה חיונית או מוגנת: לא נחסמת לעולם")
             } else wanted[pkg] = src
+        }
+
+        // An app that was uninstalled takes its suspension with it. Keeping it listed would make every resume fail,
+        // retry forever and block the release of Device Owner, so it is dropped (only when it is really gone).
+        val gone = managed.filter { !api.isInstalledSafe(it) }.toSet()
+        if (gone.isNotEmpty()) {
+            managed = managed - gone
+            if (!persist(managed)) error = error ?: "לא ניתן היה לשמור את רשימת האפליקציות המושעות"
         }
 
         // ---- resume: everything Magen holds that is no longer wanted, or everything when suspension is off ----
@@ -192,6 +204,8 @@ class AppEnforcer(
         }
         return SyncResult(statuses, resumeFailed, error, managed, unmanaged)
     }
+
+    private fun SuspendApi.isInstalledSafe(pkg: String): Boolean = try { isInstalled(pkg) } catch (t: Throwable) { true }
 
     private fun SuspendApi.isSuspendedSafe(pkg: String): Boolean? = try { isSuspended(pkg) } catch (t: Throwable) { null }
 }

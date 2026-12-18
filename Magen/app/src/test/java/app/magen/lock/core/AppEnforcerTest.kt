@@ -22,6 +22,9 @@ class AppEnforcerTest {
         var lie = false // says success but does nothing
         var unreadable = false
         var onCall: (() -> Unit)? = null
+        val uninstalled = HashSet<String>()
+
+        override fun isInstalled(pkg: String): Boolean = pkg !in uninstalled
 
         override fun setSuspended(pkgs: List<String>, suspended: Boolean): List<String> {
             calls += pkgs to suspended
@@ -337,5 +340,41 @@ class AppEnforcerTest {
         e.sync(emptyMap(), none, SuspendCapability.ok(), false)
         assertTrue(api.suspended.isEmpty())
         assertTrue(saved.set.isEmpty())
+    }
+
+    // ---- an app that was uninstalled while suspended ------------------------------------------------------------
+
+    @Test
+    fun anUninstalledSuspendedAppIsForgottenInsteadOfBlockingEveryLaterResume() {
+        val api = FakeApi(); val saved = Saved(); val e = enforcer(api, saved)
+        e.sync(mapOf(a to src, b to src), none, SuspendCapability.ok(), true)
+        api.uninstalled += a; api.suspended -= a
+        api.refuse = setOf(a) // Android would list the unknown package as failed
+        val r = e.sync(mapOf(b to src), none, SuspendCapability.ok(), true)
+        assertTrue(r.resumeFailed.isEmpty())
+        assertEquals(setOf(b), e.managedPackages)
+        assertEquals(setOf(b), saved.set)
+        assertTrue(api.calls.none { it.first.contains(a) && !it.second })
+    }
+
+    @Test
+    fun theLastUninstalledAppLeavesNothingToWatchOrToBlockARelease() {
+        val api = FakeApi(); val e = enforcer(api, initial = setOf(a))
+        api.uninstalled += a
+        e.sync(emptyMap(), none, SuspendCapability.unavailable("שחרור"), false)
+        assertTrue(e.managedPackages.isEmpty())
+    }
+
+    @Test
+    fun aFailedInstalledLookupNeverDropsAnApp() {
+        val api = object : SuspendApi {
+            val inner = FakeApi()
+            override fun setSuspended(pkgs: List<String>, suspended: Boolean) = inner.setSuspended(pkgs, suspended)
+            override fun isSuspended(pkg: String) = inner.isSuspended(pkg)
+            override fun isInstalled(pkg: String): Boolean = throw IllegalStateException("lookup failed")
+        }
+        val e = AppEnforcer(api, setOf(a)) { true }
+        e.sync(mapOf(a to src), none, SuspendCapability.ok(), true)
+        assertTrue(a in e.managedPackages)
     }
 }

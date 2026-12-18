@@ -77,4 +77,15 @@ class ReleaseWiringTest {
         assertTrue(t.contains("Policy.isOwner(ctx)"))
         assertEquals("one place calls the real suspend API", 1, allIndexes(t, ".setPackagesSuspended(").size)
     }
+
+    @Test
+    fun noSuspensionCanStartWhileOwnershipIsBeingGivenUp() {
+        val f = File(listOf("src/main/java/app/magen/lock/AppSuspender.kt", "app/src/main/java/app/magen/lock/AppSuspender.kt", "Magen/app/src/main/java/app/magen/lock/AppSuspender.kt").first { File(it).exists() })
+        val t = f.readText()
+        // Checked twice: when deciding, and again inside the call that reaches Android (a sync that began earlier).
+        assertEquals(2, allIndexes(t, "ownerRemovalPending").size)
+        assertTrue(t.contains("suspended && Policy.ownerRemovalPending"))
+        val policy = policySource()
+        assertTrue(policy.contains("@Volatile\n    var ownerRemovalPending"))
+    }
 }

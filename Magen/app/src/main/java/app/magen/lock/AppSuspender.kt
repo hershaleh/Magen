@@ -73,11 +73,15 @@ object AppSuspender {
 
         override fun setSuspended(pkgs: List<String>, suspended: Boolean): List<String> {
             if (Build.VERSION.SDK_INT < 24) throw UnsupportedOperationException("API < 24")
+            // While Device Owner is being released nothing may be suspended again, even by a sync that began earlier.
+            if (suspended && Policy.ownerRemovalPending) throw IllegalStateException("release in progress")
             // Never reaches Android with Magen, its Keeper or an empty list.
             val safe = SelfGuard.withoutProtected(pkgs)
             if (safe.isEmpty()) return emptyList()
             return d.setPackagesSuspended(a, safe.toTypedArray(), suspended).toList()
         }
+
+        override fun isInstalled(pkg: String): Boolean = installed(ctx, pkg, lookupFailureMeansInstalled = true)
 
         override fun isSuspended(pkg: String): Boolean? =
             if (Build.VERSION.SDK_INT < 24) null else runCatching { d.isPackageSuspended(a, pkg) }.getOrNull()
@@ -94,6 +98,7 @@ object AppSuspender {
     /** Suspension may be used only as Device Owner, on API 24+, with a verified release path and recovery path. */
     fun capability(ctx: Context): SuspendCapability {
         if (Build.VERSION.SDK_INT < 24) return SuspendCapability.unavailable("השעיה דורשת אנדרואיד 7 ומעלה")
+        if (Policy.ownerRemovalPending) return SuspendCapability.unavailable("שחרור Device Owner מתבצע כעת")
         if (!Policy.isOwner(ctx)) return SuspendCapability.unavailable("מגן אינה Device Owner")
         val v = Policy.strongProtectionVerdict(ctx)
         return if (v is Verdict.Refused) SuspendCapability.unavailable(v.reason) else SuspendCapability.ok()
@@ -118,8 +123,15 @@ object AppSuspender {
         return out
     }
 
-    private fun installed(ctx: Context, pkg: String): Boolean =
-        runCatching { ctx.packageManager.getApplicationInfo(pkg, 0); true }.getOrDefault(false)
+    /** False only when Android says the package does not exist; any other failure counts as installed when asked to. */
+    private fun installed(ctx: Context, pkg: String, lookupFailureMeansInstalled: Boolean = false): Boolean =
+        try {
+            ctx.packageManager.getApplicationInfo(pkg, 0); true
+        } catch (e: PackageManager.NameNotFoundException) {
+            false
+        } catch (t: Throwable) {
+            lookupFailureMeansInstalled
+        }
 
     /**
      * Decides every app that has a rule of its own (schedule, quota, group) with the central engine, then enforces the
@@ -171,6 +183,7 @@ object AppSuspender {
         val api = RealApi(app)
         val out = ArrayList<String>()
         for (p in managed) {
+            if (!installed(app, p, lookupFailureMeansInstalled = true)) continue // gone with its suspension
             when (api.isSuspended(p)) {
                 true -> out += p
                 null -> return null

@@ -61,6 +61,7 @@ object Policy {
 
     /** Set after the root removal moved the owner file: stops [apply] from re-adding restrictions before the reboot. */
     @Volatile
+    @Volatile
     var ownerRemovalPending = false
 
     private const val OWNER_FILE_NEW = "/data/system/device_owner_2.xml"
