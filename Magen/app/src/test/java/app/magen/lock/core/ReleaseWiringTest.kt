@@ -1,0 +1,62 @@
+package app.magen.lock.core
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Source-level guard: every call that gives up or hands over Device Owner sits inside [ReleaseFlow.attempt]'s
+ * final step, so no path can skip the clear-and-verify gate. The release paths themselves need a device to run.
+ */
+class ReleaseWiringTest {
+    private fun policySource(): String {
+        val candidates = listOf(
+            "src/main/java/app/magen/lock/Policy.kt",
+            "app/src/main/java/app/magen/lock/Policy.kt",
+            "Magen/app/src/main/java/app/magen/lock/Policy.kt",
+        )
+        val f = candidates.map { File(it) }.firstOrNull { it.exists() }
+            ?: throw AssertionError("Policy.kt not found from ${File(".").absolutePath}")
+        return f.readText()
+    }
+
+    private fun allIndexes(text: String, needle: String): List<Int> {
+        val out = ArrayList<Int>()
+        var i = text.indexOf(needle)
+        while (i >= 0) { out += i; i = text.indexOf(needle, i + 1) }
+        return out
+    }
+
+    /** For each occurrence, the nearest earlier attempt( must come before a finalStep = that also precedes it. */
+    private fun assertInsideFinalStep(src: String, needle: String, expected: Int) {
+        val hits = allIndexes(src, needle)
+        assertEquals("occurrences of $needle", expected, hits.size)
+        for (h in hits) {
+            val attempt = src.lastIndexOf("ReleaseFlow.attempt(", h)
+            assertTrue("$needle must be inside ReleaseFlow.attempt", attempt >= 0)
+            val finalStep = src.indexOf("finalStep", attempt)
+            assertTrue("$needle must be in the finalStep of that attempt", finalStep in attempt until h)
+        }
+    }
+
+    @Test
+    fun everyPathUsesTheSameFlow() {
+        val src = policySource()
+        assertEquals("release, uninstall preparation, transfer and root removal", 4, allIndexes(src, "ReleaseFlow.attempt(").size)
+    }
+
+    @Test
+    fun givingUpOwnershipHappensOnlyInsideTheFinalStep() {
+        val src = policySource()
+        assertInsideFinalStep(src, ".clearDeviceOwnerApp(", 2)
+        assertInsideFinalStep(src, ".transferOwnership(", 1)
+        assertInsideFinalStep(src, "mv ${'$'}file ${'$'}backup", 1)
+    }
+
+    @Test
+    fun noPathStillUsesTheOldUncheckedFlow() {
+        val src = policySource()
+        assertEquals(0, allIndexes(src, "releaseVerdict(").size)
+    }
+}

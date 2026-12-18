@@ -17,10 +17,20 @@ object SelfGuard {
     @Volatile
     var packageName: String = DEFAULT_PACKAGE
 
-    /** Every package that must never be restricted: Magen itself and the Keeper that can take over Device Owner. */
-    fun protectedPackages(): Set<String> = setOf(packageName, KEEPER_PACKAGE)
+    /**
+     * The Keeper's package for the build that is running. A build variant that adds an applicationIdSuffix to Magen
+     * (for example ".debug") is assumed to add the same suffix to the Keeper, so the match never depends on one
+     * hard-coded name. The release name is always protected as well.
+     */
+    fun keeperPackage(): String {
+        val suffix = if (packageName.startsWith(DEFAULT_PACKAGE)) packageName.removePrefix(DEFAULT_PACKAGE) else ""
+        return KEEPER_PACKAGE + suffix
+    }
 
-    fun isProtected(pkg: String?): Boolean = pkg != null && (pkg == packageName || pkg == KEEPER_PACKAGE)
+    /** Every package that must never be restricted: Magen itself and the Keeper that can take over Device Owner. */
+    fun protectedPackages(): Set<String> = setOf(packageName, keeperPackage(), KEEPER_PACKAGE)
+
+    fun isProtected(pkg: String?): Boolean = pkg != null && (pkg == packageName || pkg == KEEPER_PACKAGE || pkg == keeperPackage())
 
     /** [pkg] without surrounding blanks is what a rule would see; compare that, never the raw text. */
     fun isProtectedLoose(pkg: String?): Boolean = isProtected(pkg?.trim())

@@ -46,6 +46,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -432,8 +433,60 @@ fun SpecRouteScreen(route: String, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         if (route != "tools") BackBar(onBack = onBack)
         Box(Modifier.weight(1f)) {
-            when (route) { "log" -> SecurityLogScreen(); "backup" -> BackupScreen(); "rules" -> RulesScreen(onClose = onBack); "tools" -> ToolsHub(onExit = onBack); else -> AppSettingsScreen() }
+            when (route) { "log" -> SecurityLogScreen(); "backup" -> BackupScreen(); "rules" -> RulesScreen(onClose = onBack); "safety" -> SafetyScreen(); "tools" -> ToolsHub(onExit = onBack); else -> AppSettingsScreen() }
         }
+    }
+}
+/**
+ * Safety and enforcement diagnostics. Every line comes from a real reading (Policy.diagnose and Policy.lastReport).
+ * A reading that failed or is missing is shown as unknown, and success is shown only when everything checked is fine.
+ * The only button re-runs the real enforcement check; there is no release button here.
+ */
+@Composable
+private fun SafetyScreen() {
+    val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var tick by rememberSaveable { mutableIntStateOf(0) }
+    var busy by rememberSaveable { mutableStateOf(false) }
+    // Policy.lastApplyError is Compose state, so the screen also refreshes by itself when an apply fails.
+    val applyErr = Policy.lastApplyError
+    val items = androidx.compose.runtime.remember(tick, applyErr) {
+        app.magen.lock.core.SafetyDiagnostics.build(Policy.diagnose(context))
+    }
+    SpecPage("אבחון בטיחות ואכיפה", "מצב ההגנה כפי שנקרא עכשיו מאנדרואיד. מידע שלא ניתן לקרוא מוצג כלא ידוע, ולא כהצלחה.", preview = false) {
+        val ok = app.magen.lock.core.SafetyDiagnostics.allOk(items)
+        SpecCard(
+            if (ok) "הכל תקין" else "לא הכל אומת",
+            if (ok) "כל הבדיקות שבוצעו עברו."
+            else "לפחות בדיקה אחת נכשלה, חלקית או לא ידועה. אין להסיק מכאן שההגנה פועלת במלואה.",
+        )
+        items.forEach { item ->
+            val mark = when (item.level) {
+                app.magen.lock.core.DiagLevel.OK -> "תקין"
+                app.magen.lock.core.DiagLevel.WARN -> "שים לב"
+                app.magen.lock.core.DiagLevel.BAD -> "בעיה"
+                app.magen.lock.core.DiagLevel.UNKNOWN -> "לא ידוע"
+            }
+            SpecCard(item.title + ": " + mark, item.detail)
+        }
+        Button(
+            enabled = !busy,
+            onClick = {
+                busy = true
+                scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    Policy.apply()
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                        tick++
+                        busy = false
+                    }
+                }
+            },
+        ) { Text(if (busy) "בודק..." else "בדוק עכשיו") }
+        Text(
+            "הבדיקה מריצה מחדש את האכיפה בפועל ומשווה אותה למצב ש-Android מדווח. היא אינה משחררת Device Owner.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 @Composable

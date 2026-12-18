@@ -12,7 +12,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.magen.lock.core.EnforcementReport
 import app.magen.lock.core.ProtectionGate
-import app.magen.lock.core.ReleaseGate
+import app.magen.lock.core.ReleaseFacts
+import app.magen.lock.core.ReleaseFlow
+import app.magen.lock.core.ReleaseOutcome
+import app.magen.lock.core.SafetySnapshot
 import app.magen.lock.core.Verdict
 
 /**
@@ -95,24 +98,25 @@ object Policy {
                         "Magen is not the active Device Owner. Refusing to move the system owner file because its policy state cannot be safely verified."
                     } else {
                         ownerRemovalPending = true
-                        val cleared = clearOwnerRestrictions(dpm(ctx), admin(ctx), ctx)
-                        val gate = if (cleared) releaseVerdict(dpm(ctx), admin(ctx), ctx) else Verdict.Allowed
-                        if (!cleared) {
-                            ownerRemovalPending = false
-                            lastUninstallError ?: "Could not clear Magen's uninstall block first. Nothing was changed."
-                        } else if (gate is Verdict.Refused) {
-                            ownerRemovalPending = false
-                            gate.reason
-                        } else {
-                        // A unique name each time, so an older backup is never overwritten.
-                        val backup = "$file.magen-backup-${System.currentTimeMillis() / 1000}"
-                        val (code, out) = su("test -e $backup || mv $file $backup")
-                        if (code == 0) {
+                        val d = dpm(ctx)
+                        val a = admin(ctx)
+                        // Same flow as every other way out of Device Owner: clear, read back, and only then move the file.
+                        val out = ReleaseFlow.attempt(
+                            clear = { clearOwnerRestrictions(d, a, ctx) },
+                            clearFailure = { lastUninstallError ?: "Could not clear Magen's uninstall block first. Nothing was changed." },
+                            readFacts = { releaseFacts(d, a, ctx) },
+                            finalStep = {
+                                // A unique name each time, so an older backup is never overwritten.
+                                val backup = "$file.magen-backup-${System.currentTimeMillis() / 1000}"
+                                val (code, out) = su("test -e $backup || mv $file $backup")
+                                if (code == 0) null else "Moving the file failed (exit $code): $out"
+                            },
+                        )
+                        if (out is ReleaseOutcome.Completed) {
                             null
                         } else {
                             ownerRemovalPending = false
-                            "Moving the file failed (exit $code): $out"
-                        }
+                            (out as ReleaseOutcome.Refused).reason
                         }
                     }
                 }
@@ -135,21 +139,21 @@ object Policy {
                 "Magen is not the Device Owner."
             } else {
                 val d = dpm(ctx)
+                val a = admin(ctx)
                 ownerRemovalPending = true
                 expectAdminLoss()
-                if (!clearOwnerRestrictions(d, admin(ctx), ctx)) {
-                    ownerRemovalPending = false
-                    return lastUninstallError ?: "Could not clear Magen's uninstall block first. Nothing was changed."
-                }
-                val gate = releaseVerdict(d, admin(ctx), ctx)
-                if (gate is Verdict.Refused) {
-                    ownerRemovalPending = false
-                    return gate.reason
-                }
-                val extras = PersistableBundle().apply { putString("from_package", ctx.packageName) }
-                d.transferOwnership(admin(ctx), target, extras)
+                val out = ReleaseFlow.attempt(
+                    clear = { clearOwnerRestrictions(d, a, ctx) },
+                    clearFailure = { lastUninstallError ?: "Could not clear Magen's uninstall block first. Nothing was changed." },
+                    readFacts = { releaseFacts(d, a, ctx) },
+                    finalStep = {
+                        val extras = PersistableBundle().apply { putString("from_package", ctx.packageName) }
+                        d.transferOwnership(a, target, extras)
+                        null
+                    },
+                )
                 ownerRemovalPending = false
-                null
+                if (out is ReleaseOutcome.Refused) out.reason else null
             }
         } catch (e: Throwable) {
             ownerRemovalPending = false
@@ -190,6 +194,41 @@ object Policy {
     var lastReport: EnforcementReport? = null
         private set
 
+    /** Strong restrictions the person wanted but Magen deliberately did not apply for lack of a verified recovery path. */
+    @Volatile
+    var lastWithheld: List<String> = emptyList()
+        private set
+
+    /**
+     * A snapshot of the real safety state for the diagnostics screen. Every value is read now or taken from the last
+     * apply; a value that cannot be read is null and is shown as unknown, never as success.
+     */
+    fun diagnose(ctx: Context): SafetySnapshot {
+        val d = dpm(ctx)
+        val a = admin(ctx)
+        val owner = isOwner(ctx)
+        val releasable = if (owner) runCatching { ownerReleasable(d, a, ctx) }.getOrNull() else false
+        val recovery = ProtectionGate.mayEnableStrongProtection(
+            ownerReleasable = releasable,
+            credentialSetNeedsRecovery = Store.hasPin,
+            hasRecoveryCode = Store.hasRecovery,
+            hasPartnerPath = partnerPathExists(ctx),
+        )
+        return SafetySnapshot(
+            isOwner = owner,
+            isAdmin = runCatching { isAdmin(ctx) }.getOrDefault(false),
+            report = lastReport,
+            applyError = lastApplyError,
+            withheld = lastWithheld,
+            ownerReleasable = releasable,
+            recovery = recovery,
+            hasPin = Store.hasPin,
+            hasRecoveryCode = Store.hasRecovery,
+            hasPartner = partnerPathExists(ctx),
+            apiLevel = Build.VERSION.SDK_INT,
+        )
+    }
+
     /** Which of [keys] Android reports as active for this admin, or null when the state cannot be read. */
     private fun activeKeys(d: DevicePolicyManager, a: ComponentName, ctx: Context, keys: Collection<String>): Set<String>? =
         runCatching {
@@ -197,21 +236,38 @@ object Policy {
             keys.filter { b.getBoolean(it) }.toSet()
         }.getOrNull()
 
-    /**
-     * Staged-release check, run after the restrictions were cleared and before Device Owner is given up.
-     * Reads Android again (not Magen's memory) and refuses when anything may remain or cannot be read.
-     */
-    private fun releaseVerdict(d: DevicePolicyManager, a: ComponentName, ctx: Context): Verdict {
-        val keys = (Catalog.settings.mapNotNull { it.restriction } + listOf(
+    private fun releaseKeys(): List<String> =
+        (Catalog.settings.mapNotNull { it.restriction } + listOf(
             UserManager.DISALLOW_SAFE_BOOT,
             UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES,
             UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES_GLOBALLY,
         )).distinct()
-        val remaining = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) activeKeys(d, a, ctx, keys)?.sorted() else emptyList()
+
+    /**
+     * Staged-release readings, taken after the restrictions were cleared and before Device Owner is given up.
+     * Reads Android again (not Magen's memory). On every API level the restriction list is really read: on Android 6
+     * it is the combined list of all admins, which the gate treats as proof only when it is empty.
+     */
+    private fun releaseFacts(d: DevicePolicyManager, a: ComponentName, ctx: Context): ReleaseFacts {
+        val remaining = activeKeys(d, a, ctx, releaseKeys())?.sorted()
         val uninstallCleared = runCatching { !d.isUninstallBlocked(a, ctx.packageName) }.getOrNull()
+        // setUserControlDisabledPackages exists (and is ever called) only from API 30, so below that nothing can remain.
         val control: List<String>? =
             if (Build.VERSION.SDK_INT >= 30) runCatching { d.getUserControlDisabledPackages(a).toList() }.getOrNull() else emptyList()
-        return ReleaseGate.mayGiveUpOwner(remaining, uninstallCleared, control)
+        return ReleaseFacts(remaining, Build.VERSION.SDK_INT < Build.VERSION_CODES.N, uninstallCleared, control)
+    }
+
+    /**
+     * Whether Magen can really read back its own restrictions and its uninstall state, which the staged release
+     * depends on. true = both readings worked now; false = Android is not Device Owner for Magen; null = a reading
+     * failed, so it could not be determined. Never a constant.
+     */
+    private fun ownerReleasable(d: DevicePolicyManager, a: ComponentName, ctx: Context): Boolean? {
+        if (!isOwner(ctx)) return false
+        activeKeys(d, a, ctx, releaseKeys()) ?: return null
+        runCatching { d.isUninstallBlocked(a, ctx.packageName) }.getOrNull() ?: return null
+        if (Build.VERSION.SDK_INT >= 30 && runCatching { d.getUserControlDisabledPackages(a) }.getOrNull() == null) return null
+        return true
     }
 
     /** Re-applies every restriction from the current Store values without hiding failures. */
@@ -229,8 +285,11 @@ object Policy {
             if (d.isUninstallBlocked(a, ctx.packageName)) {
                 throw IllegalStateException("Android still reports Magen as uninstall-blocked")
             }
+            // Real reading, never a constant: can Magen read back its restrictions and release itself right now?
+            val releasable = ownerReleasable(d, a, ctx)
             if (Build.VERSION.SDK_INT >= 30) {
-                val expected = if (protectNow) listOf(ctx.packageName) else emptyList()
+                // Protecting Magen from user control makes removal harder, so it also needs a verified release path.
+                val expected = if (protectNow && releasable == true) listOf(ctx.packageName) else emptyList()
                 d.setUserControlDisabledPackages(a, expected)
                 if (d.getUserControlDisabledPackages(a).toSet() != expected.toSet()) {
                     throw IllegalStateException("Android did not apply the expected user-control package list")
@@ -253,32 +312,44 @@ object Policy {
                     throw IllegalStateException("Android did not apply restriction: " + key)
                 }
             }
-            // Safe-boot blocking limits the person, so it is switched on only while a recovery path is defined.
+            // Every strong restriction (anything that is not purely cosmetic) is applied only while a verified
+            // recovery path exists: Magen can read back and release its own restrictions, and a forgotten code
+            // can be recovered through a recovery code or a partner.
             val gate = ProtectionGate.mayEnableStrongProtection(
-                ownerReleasable = true,
+                ownerReleasable = releasable,
                 credentialSetNeedsRecovery = Store.hasPin,
                 hasRecoveryCode = Store.hasRecovery,
                 hasPartnerPath = partnerPathExists(ctx),
             )
-            if (protectNow && gate is Verdict.Refused) {
+            val withheld = ArrayList<String>()
+            fun gated(key: String, wanted: Boolean): Boolean {
+                if (!wanted) return false
+                if (ProtectionGate.mayApply(key, gate) is Verdict.Refused) {
+                    withheld += key
+                    return false
+                }
+                return true
+            }
+            applyAndVerify(UserManager.DISALLOW_SAFE_BOOT, gated(UserManager.DISALLOW_SAFE_BOOT, protectNow))
+            applyAndVerify(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, gated(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, Store.blockingEnabled && Store.blockApk))
+            if (Build.VERSION.SDK_INT >= 29) {
+                applyAndVerify(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES_GLOBALLY, gated(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES_GLOBALLY, Store.blockingEnabled && Store.blockApk))
+            }
+            Catalog.settings.filter { it.restriction != null }.groupBy { it.restriction!! }.forEach { (key, cats) ->
+                applyAndVerify(key, gated(key, Store.blockingEnabled && cats.any { it.id in Store.blockedSettings }))
+            }
+            lastWithheld = withheld.distinct().sorted()
+            if (lastWithheld.isNotEmpty() && gate is Verdict.Refused) {
                 EventLog.record(
                     type = "policy.recovery.missing",
                     title = "הגנה חזקה לא הופעלה: אין מסלול שחרור",
-                    message = "חסימת מצב בטוח לא הופעלה כי אין קוד שחזור או שותף. צרו קוד שחזור כדי להפעיל אותה.",
+                    message = gate.reason + " לא הופעלו: " + lastWithheld.joinToString() + ".",
                     technical = "recovery_path_missing",
                     severity = EventSeverity.MEDIUM,
                     state = EventState.ACTIVE,
                 )
             } else {
                 EventLog.resolve("policy.recovery.missing", "recovery_path_missing", "מסלול השחרור מוגדר.")
-            }
-            applyAndVerify(UserManager.DISALLOW_SAFE_BOOT, protectNow && gate.ok)
-            applyAndVerify(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, Store.blockingEnabled && Store.blockApk)
-            if (Build.VERSION.SDK_INT >= 29) {
-                applyAndVerify(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES_GLOBALLY, Store.blockingEnabled && Store.blockApk)
-            }
-            Catalog.settings.filter { it.restriction != null }.groupBy { it.restriction!! }.forEach { (key, cats) ->
-                applyAndVerify(key, Store.blockingEnabled && cats.any { it.id in Store.blockedSettings })
             }
             // Desired and actual are kept apart: success is claimed only when Android's own report matches exactly.
             val report = EnforcementReport(desired, activeKeys(d, a, ctx, desired.keys))
@@ -379,21 +450,22 @@ object Policy {
             if (!isOwner(ctx)) return true
             val d = dpm(ctx)
             val a = admin(ctx)
-            if (!clearOwnerRestrictions(d, a, ctx)) {
-                lastReleaseOwnerError = lastUninstallError ?: "Could not verify that the uninstall block was cleared."
-                return false
+            val out = ReleaseFlow.attempt(
+                clear = { clearOwnerRestrictions(d, a, ctx) },
+                clearFailure = { lastUninstallError ?: "Could not verify that the uninstall block was cleared." },
+                readFacts = { releaseFacts(d, a, ctx) },
+                finalStep = {
+                    d.clearDeviceOwnerApp(ctx.packageName)
+                    if (!isOwner(ctx)) null
+                    else "Android returned from clearDeviceOwnerApp(), but still reports this app as Device Owner.\n${deviceInfo()}"
+                },
+            )
+            if (out is ReleaseOutcome.Refused) {
+                lastReleaseOwnerError = out.reason
+                false
+            } else {
+                true
             }
-            val gate = releaseVerdict(d, a, ctx)
-            if (gate is Verdict.Refused) {
-                lastReleaseOwnerError = gate.reason
-                return false
-            }
-            d.clearDeviceOwnerApp(ctx.packageName)
-            val released = !isOwner(ctx)
-            if (!released) {
-                lastReleaseOwnerError = "Android returned from clearDeviceOwnerApp(), but still reports this app as Device Owner.\n${deviceInfo()}"
-            }
-            released
         } catch (e: Throwable) {
             lastReleaseOwnerError = "${e.javaClass.name}: ${e.message ?: "no details"}\n${deviceInfo()}"
             false
@@ -441,15 +513,17 @@ object Policy {
             val d = dpm(ctx)
             val a = admin(ctx)
             if (isOwner(ctx)) {
-                if (!clearOwnerRestrictions(d, a, ctx)) return false
-                val gate = releaseVerdict(d, a, ctx)
-                if (gate is Verdict.Refused) {
-                    lastUninstallError = gate.reason
-                    return false
-                }
-                d.clearDeviceOwnerApp(ctx.packageName)
-                if (isOwner(ctx)) {
-                    lastUninstallError = "Android did not release Device Owner. Magen has not opened the uninstall screen."
+                val out = ReleaseFlow.attempt(
+                    clear = { clearOwnerRestrictions(d, a, ctx) },
+                    clearFailure = { lastUninstallError ?: "Could not clear Magen's uninstall block first." },
+                    readFacts = { releaseFacts(d, a, ctx) },
+                    finalStep = {
+                        d.clearDeviceOwnerApp(ctx.packageName)
+                        if (isOwner(ctx)) "Android did not release Device Owner. Magen has not opened the uninstall screen." else null
+                    },
+                )
+                if (out is ReleaseOutcome.Refused) {
+                    lastUninstallError = out.reason
                     return false
                 }
             }

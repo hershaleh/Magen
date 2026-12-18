@@ -34,6 +34,15 @@ class SelfGuardTest {
     }
 
     @Test
+    fun aBuildVariantWithASuffixProtectsTheMatchingKeeperToo() {
+        SelfGuard.packageName = "app.magen.lock.debug"
+        assertEquals("app.magen.keeper.debug", SelfGuard.keeperPackage())
+        assertTrue(SelfGuard.isProtected("app.magen.keeper.debug"))
+        assertTrue("the release Keeper name stays protected", SelfGuard.isProtected(keeper))
+        assertTrue(SelfGuard.protectedPackages().containsAll(setOf("app.magen.lock.debug", "app.magen.keeper.debug", keeper)))
+    }
+
+    @Test
     fun blanksAroundThePackageDoNotHideIt() {
         assertTrue(SelfGuard.isProtectedLoose("  $self\n"))
         assertTrue(SelfGuard.refuses(" $keeper "))
