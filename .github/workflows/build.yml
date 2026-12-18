@@ -55,7 +55,7 @@ jobs:
         if: always() && steps.validation.outcome != 'skipped'
         working-directory: ${{ steps.loc.outputs.dir }}
         run: |
-          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import glob, xml.etree.ElementTree as ET
           rows = []; t = f = e = k = 0
           for p in sorted(glob.glob('app/build/test-results/testDebugUnitTest/*.xml')):
