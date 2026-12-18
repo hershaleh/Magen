@@ -56,6 +56,17 @@ object RuleRuntime {
     private fun bootCount(ctx: Context): Int =
         runCatching { Settings.Global.getInt(ctx.contentResolver, "boot_count") }.getOrDefault(-1)
 
+    /** The apps among [candidates] that the central policy blocks right now, with the reasons. Counts nothing. */
+    @Synchronized
+    fun blockedNow(ctx: Context, candidates: Collection<String>, essential: (String) -> Boolean): Map<String, List<app.magen.lock.core.BlockSource>> {
+        val r = runner()
+        r.config = RuleStore.config
+        val wall = System.currentTimeMillis()
+        return app.magen.lock.core.AppPolicyEngine.blocked(
+            r, candidates, wall, SystemClock.elapsedRealtime(), bootCount(ctx), TimeZone.getDefault().getOffset(wall).toLong(), essential,
+        )
+    }
+
     /** One tick. [pkg] is the app in front (null when none or the screen is off). */
     @Synchronized
     fun step(ctx: Context, pkg: String?, essential: Boolean, customActive: Boolean = false): RuleRunner.Step {

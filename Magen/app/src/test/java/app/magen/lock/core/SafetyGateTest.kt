@@ -14,7 +14,8 @@ class SafetyGateTest {
         combinedOnly: Boolean = false,
         uninstallCleared: Boolean? = true,
         control: List<String>? = emptyList(),
-    ) = ReleaseFacts(remaining, combinedOnly, uninstallCleared, control)
+        suspended: List<String>? = emptyList(),
+    ) = ReleaseFacts(remaining, combinedOnly, uninstallCleared, control, suspended)
 
     // ---- ReleaseGate -----------------------------------------------------------------------------
 
@@ -65,6 +66,14 @@ class SafetyGateTest {
     fun protectedPackageListsThatAreUnknownOrNotEmptyRefuse() {
         assertFalse(ReleaseGate.mayGiveUpOwner(facts(control = null)).ok)
         assertFalse(ReleaseGate.mayGiveUpOwner(facts(control = listOf("app.magen.lock"))).ok)
+    }
+
+    @Test
+    fun appsStillSuspendedOrUnreadableRefuseTheRelease() {
+        val v = ReleaseGate.mayGiveUpOwner(facts(suspended = listOf("com.example.game")))
+        assertFalse(v.ok)
+        assertTrue(refusedReason(v).contains("com.example.game"))
+        assertFalse(ReleaseGate.mayGiveUpOwner(facts(suspended = null)).ok)
     }
 
     // ---- ProtectionGate ----------------------------------------------------------------------------

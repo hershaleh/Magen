@@ -477,7 +477,9 @@ class GuardService : AccessibilityService() {
             val video = pkg != null && videoPkg == pkg && SystemClock.uptimeMillis() - videoSeenAt < VIDEO_HOLD_MS
             val step = RuleRuntime.step(this, pkg, essential, video)
             RuleRuntime.notify(this, step.warnings)
-            if (pkg != null && !essential) {
+            // A stale foreground event must not block an app that is no longer in front.
+            val inFront = pkg == null || rootInActiveWindow?.packageName?.toString().let { it == null || it == pkg }
+            if (pkg != null && !essential && inFront) {
                 val d = step.decision
                 val now = ExtrasStore.now()
                 when {
@@ -545,6 +547,7 @@ class GuardService : AccessibilityService() {
             lastMaint = n
             Policy.apply()
         }
+        AppSuspender.sync(this, accessibilityRunning = true)
     }
 
     // ---- app lock ----------------------------------------------------------------------------

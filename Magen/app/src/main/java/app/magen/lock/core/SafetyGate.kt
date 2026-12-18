@@ -17,12 +17,14 @@ sealed class Verdict {
  *   remaining key cannot be attributed to Magen. An empty reading is still a real proof that none of Magen's remain.
  * @param uninstallBlockCleared Android no longer blocks uninstalling Magen, or null when unknown
  * @param controlPackagesRemaining packages still protected from user control, or null when unknown
+ * @param suspendedRemaining apps Magen suspended that Android still reports as suspended, or null when unknown
  */
 class ReleaseFacts(
     val restrictionsRemaining: List<String>?,
     val combinedOnly: Boolean,
     val uninstallBlockCleared: Boolean?,
     val controlPackagesRemaining: List<String>?,
+    val suspendedRemaining: List<String>?,
 )
 
 /**
@@ -46,6 +48,9 @@ object ReleaseGate {
             f.uninstallBlockCleared == false -> Verdict.Refused("אנדרואיד עדיין חוסם הסרה של מגן, ולכן Device Owner נשמר.")
             f.controlPackagesRemaining == null -> Verdict.Refused("לא ניתן לאמת את רשימת החבילות המוגנות, ולכן Device Owner נשמר.")
             f.controlPackagesRemaining.isNotEmpty() -> Verdict.Refused("עדיין יש חבילות המוגנות משליטת המשתמש, ולכן Device Owner נשמר.")
+            f.suspendedRemaining == null -> Verdict.Refused("לא ניתן לאמת שכל האפליקציות שמגן השעתה שוחררו, ולכן Device Owner נשמר.")
+            f.suspendedRemaining.isNotEmpty() ->
+                Verdict.Refused("אפליקציות עדיין מושעות (${f.suspendedRemaining.joinToString()}), ולכן Device Owner נשמר.")
             else -> Verdict.Allowed
         }
     }

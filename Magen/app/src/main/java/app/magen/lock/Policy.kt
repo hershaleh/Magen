@@ -226,6 +226,23 @@ object Policy {
             hasRecoveryCode = Store.hasRecovery,
             hasPartner = partnerPathExists(ctx),
             apiLevel = Build.VERSION.SDK_INT,
+            apps = AppSuspender.statuses,
+            appError = AppSuspender.lastError,
+            suspendUnavailable = AppSuspender.unavailableReason,
+        )
+    }
+
+    /**
+     * The safety gate for strong protection, from real readings: is this Device Owner, can Magen read back and release
+     * itself, and does a recovery path exist. Used by every enforcement that needs Device Owner (suspension).
+     */
+    fun strongProtectionVerdict(ctx: Context): Verdict {
+        val releasable = if (isOwner(ctx)) runCatching { ownerReleasable(dpm(ctx), admin(ctx), ctx) }.getOrNull() else false
+        return ProtectionGate.mayEnableStrongProtection(
+            ownerReleasable = releasable,
+            credentialSetNeedsRecovery = Store.hasPin,
+            hasRecoveryCode = Store.hasRecovery,
+            hasPartnerPath = partnerPathExists(ctx),
         )
     }
 
@@ -254,7 +271,7 @@ object Policy {
         // setUserControlDisabledPackages exists (and is ever called) only from API 30, so below that nothing can remain.
         val control: List<String>? =
             if (Build.VERSION.SDK_INT >= 30) runCatching { d.getUserControlDisabledPackages(a).toList() }.getOrNull() else emptyList()
-        return ReleaseFacts(remaining, Build.VERSION.SDK_INT < Build.VERSION_CODES.N, uninstallCleared, control)
+        return ReleaseFacts(remaining, Build.VERSION.SDK_INT < Build.VERSION_CODES.N, uninstallCleared, control, AppSuspender.remaining(ctx))
     }
 
     /**
@@ -403,6 +420,11 @@ object Policy {
             UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES_GLOBALLY,
         )
         return try {
+            // Apps Magen suspended must be resumed before Device Owner can be given up.
+            val stillSuspended = AppSuspender.resumeAll(ctx)
+            if (stillSuspended == null || stillSuspended.isNotEmpty()) {
+                throw IllegalStateException("Android still reports suspended apps: " + (stillSuspended?.joinToString() ?: "unknown"))
+            }
             keys.forEach { key ->
                 d.clearUserRestriction(a, key)
                 if (restrictions(d, a, ctx).getBoolean(key)) {

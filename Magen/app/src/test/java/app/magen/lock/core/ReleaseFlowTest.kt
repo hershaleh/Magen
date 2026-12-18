@@ -11,7 +11,7 @@ import org.junit.Test
  * [ReleaseFlow]. These tests use fakes for the steps; the Policy wiring is checked in [ReleaseWiringTest].
  */
 class ReleaseFlowTest {
-    private val clean = ReleaseFacts(emptyList(), false, true, emptyList())
+    private val clean = ReleaseFacts(emptyList(), false, true, emptyList(), emptyList())
 
     private class Recorder {
         var finalCalls = 0
@@ -48,7 +48,7 @@ class ReleaseFlowTest {
     @Test
     fun partialRemovalWhereSomeRestrictionsRemainRefuses() {
         val r = Recorder()
-        val facts = ReleaseFacts(listOf("no_safe_boot"), false, true, emptyList())
+        val facts = ReleaseFacts(listOf("no_safe_boot"), false, true, emptyList(), emptyList())
         val out = ReleaseFlow.attempt({ true }, { null }, { facts }, r.step)
         assertTrue(out is ReleaseOutcome.Refused)
         assertEquals(0, r.finalCalls)
@@ -66,7 +66,7 @@ class ReleaseFlowTest {
     @Test
     fun api23WhereTheStateCannotBeVerifiedRefuses() {
         val r = Recorder()
-        val unverifiable = ReleaseFacts(null, combinedOnly = true, uninstallBlockCleared = true, controlPackagesRemaining = emptyList())
+        val unverifiable = ReleaseFacts(null, combinedOnly = true, uninstallBlockCleared = true, controlPackagesRemaining = emptyList(), suspendedRemaining = emptyList())
         val out = ReleaseFlow.attempt({ true }, { null }, { unverifiable }, r.step)
         assertTrue(out is ReleaseOutcome.Refused)
         assertEquals(0, r.finalCalls)

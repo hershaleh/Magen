@@ -15,7 +15,10 @@ class SafetyDiagnosticsTest {
         releasable: Boolean? = true,
         recovery: Verdict? = Verdict.Allowed,
         api: Int = 34,
-    ) = SafetySnapshot(owner, owner, report, error, withheld, releasable, recovery, hasPin = true, hasRecoveryCode = true, hasPartner = false, apiLevel = api)
+        apps: List<AppBlockStatus> = emptyList(),
+        appError: String? = null,
+        suspendUnavailable: String? = null,
+    ) = SafetySnapshot(owner, owner, report, error, withheld, releasable, recovery, hasPin = true, hasRecoveryCode = true, hasPartner = false, apiLevel = api, apps = apps, appError = appError, suspendUnavailable = suspendUnavailable)
 
     private fun item(items: List<DiagItem>, title: String) = items.first { it.title.startsWith(title) }
 
@@ -107,5 +110,39 @@ class SafetyDiagnosticsTest {
     @Test
     fun anEmptyListIsNeverOk() {
         assertFalse(SafetyDiagnostics.allOk(emptyList()))
+    }
+
+    private fun app(v: Verification, m: Mechanism, note: String? = null) =
+        AppBlockStatus("com.example.game", listOf(BlockSource.SCHEDULE), m, v, note)
+
+    @Test
+    fun aVerifiedBlockedAppIsOkAndNamesTheMechanismAndReason() {
+        val items = SafetyDiagnostics.build(snap(apps = listOf(app(Verification.VERIFIED, Mechanism.DEVICE_OWNER_SUSPEND))))
+        val i = item(items, "חסימת אפליקציה")
+        assertEquals(DiagLevel.OK, i.level)
+        assertTrue(i.detail.contains("לוח זמנים"))
+        assertTrue(i.detail.contains("Device Owner"))
+        assertTrue(SafetyDiagnostics.allOk(items))
+    }
+
+    @Test
+    fun anUnverifiedBlockedAppIsNeverOk() {
+        val items = SafetyDiagnostics.build(snap(apps = listOf(app(Verification.UNVERIFIED, Mechanism.ACCESSIBILITY, "ללא הוכחה")), suspendUnavailable = "מגן אינה Device Owner"))
+        assertEquals(DiagLevel.UNKNOWN, item(items, "חסימת אפליקציה").level)
+        assertTrue(items.any { it.title.startsWith("השעיית אפליקציות לא זמינה") })
+        assertFalse(SafetyDiagnostics.allOk(items))
+    }
+
+    @Test
+    fun aFailedBlockedAppIsAProblem() {
+        val items = SafetyDiagnostics.build(snap(apps = listOf(app(Verification.FAILED, Mechanism.NONE))))
+        assertEquals(DiagLevel.BAD, item(items, "חסימת אפליקציה").level)
+    }
+
+    @Test
+    fun anAppEnforcementErrorIsAProblemEvenWithNothingBlocked() {
+        val items = SafetyDiagnostics.build(snap(appError = "שחרור השעיה נכשל"))
+        assertEquals(DiagLevel.BAD, item(items, "אכיפת אפליקציות").level)
+        assertFalse(SafetyDiagnostics.allOk(items))
     }
 }

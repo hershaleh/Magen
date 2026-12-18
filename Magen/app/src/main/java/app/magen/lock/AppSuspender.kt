@@ -1,0 +1,168 @@
+package app.magen.lock
+
+import android.app.admin.DevicePolicyManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.SystemClock
+import android.provider.Telephony
+import android.view.inputmethod.InputMethodManager
+import app.magen.lock.core.AppBlockStatus
+import app.magen.lock.core.AppEnforcer
+import app.magen.lock.core.SelfGuard
+import app.magen.lock.core.SuspendApi
+import app.magen.lock.core.SuspendCapability
+import app.magen.lock.core.Verdict
+
+/**
+ * Android side of whole-app blocking through Device Owner suspension (API 24+). The decisions come from the central
+ * policy ([RuleRuntime] / BlockEngine); the safety gate decides whether suspension may be used at all; the logic that
+ * calls Android and verifies it is [AppEnforcer], tested on the JVM with a fake. This file only wires real Android.
+ *
+ * Suspension needs Device Owner. Without it (or when the gate refuses) nothing is suspended and the accessibility
+ * service stays the only mechanism, reported as unverified.
+ */
+object AppSuspender {
+    private const val PREFS = "magen_suspend"
+    private const val KEY = "managed"
+    private const val EVERY_MS = 5_000L
+
+    @Volatile
+    var statuses: List<AppBlockStatus> = emptyList()
+        private set
+
+    @Volatile
+    var lastError: String? = null
+        private set
+
+    /** Why suspension is not in use right now, or null while it is available. */
+    @Volatile
+    var unavailableReason: String? = null
+        private set
+
+    @Volatile
+    private var lastRun = 0L
+    private var enforcer: AppEnforcer? = null
+    private var enforcerCtx: Context? = null
+
+    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private fun loadManaged(ctx: Context): Set<String> =
+        prefs(ctx).getStringSet(KEY, emptySet())?.toSet() ?: emptySet()
+
+    private fun saveManaged(ctx: Context, s: Set<String>): Boolean =
+        prefs(ctx).edit().putStringSet(KEY, s.toSet()).commit()
+
+    private class RealApi(val ctx: Context) : SuspendApi {
+        val d: DevicePolicyManager = ctx.getSystemService(DevicePolicyManager::class.java)
+        val a: ComponentName = Policy.admin(ctx)
+
+        override fun setSuspended(pkgs: List<String>, suspended: Boolean): List<String> {
+            if (Build.VERSION.SDK_INT < 24) throw UnsupportedOperationException("API < 24")
+            // Never reaches Android with Magen, its Keeper or an empty list.
+            val safe = SelfGuard.withoutProtected(pkgs)
+            if (safe.isEmpty()) return emptyList()
+            return d.setPackagesSuspended(a, safe.toTypedArray(), suspended).toList()
+        }
+
+        override fun isSuspended(pkg: String): Boolean? =
+            if (Build.VERSION.SDK_INT < 24) null else runCatching { d.isPackageSuspended(a, pkg) }.getOrNull()
+    }
+
+    @Synchronized
+    private fun enforcer(ctx: Context): AppEnforcer {
+        val app = ctx.applicationContext
+        val e = enforcer
+        if (e != null && enforcerCtx === app) return e
+        return AppEnforcer(RealApi(app), loadManaged(app)) { saveManaged(app, it) }.also { enforcer = it; enforcerCtx = app }
+    }
+
+    /** Suspension may be used only as Device Owner, on API 24+, with a verified release path and recovery path. */
+    fun capability(ctx: Context): SuspendCapability {
+        if (Build.VERSION.SDK_INT < 24) return SuspendCapability.unavailable("השעיה דורשת אנדרואיד 7 ומעלה")
+        if (!Policy.isOwner(ctx)) return SuspendCapability.unavailable("מגן אינה Device Owner")
+        val v = Policy.strongProtectionVerdict(ctx)
+        return if (v is Verdict.Refused) SuspendCapability.unavailable(v.reason) else SuspendCapability.ok()
+    }
+
+    /** Packages that must never be suspended: Magen, Keeper, the system parts the person needs to reach help and recovery. */
+    fun essentialPackages(ctx: Context): Set<String> {
+        val out = HashSet<String>(SelfGuard.protectedPackages())
+        out += Catalog.SETTINGS
+        out += Catalog.INSTALLERS
+        out += Catalog.TRANSIENT
+        out += listOf("android", "com.android.systemui", "com.android.emergency", "com.android.phone", "com.android.server.telecom")
+        runCatching {
+            ctx.packageManager.resolveActivity(
+                android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME),
+                PackageManager.MATCH_DEFAULT_ONLY,
+            )?.activityInfo?.packageName?.let { out += it }
+        }
+        runCatching { ctx.getSystemService(android.telecom.TelecomManager::class.java)?.defaultDialerPackage?.let { out += it } }
+        runCatching { Telephony.Sms.getDefaultSmsPackage(ctx)?.let { out += it } }
+        runCatching { ctx.getSystemService(InputMethodManager::class.java).enabledInputMethodList.forEach { out += it.packageName } }
+        return out
+    }
+
+    private fun installed(ctx: Context, pkg: String): Boolean =
+        runCatching { ctx.packageManager.getApplicationInfo(pkg, 0); true }.getOrDefault(false)
+
+    /**
+     * Decides every app that has a rule of its own (schedule, quota, group) with the central engine, then enforces the
+     * result and records what was really achieved. Throttled; safe to call often. Never throws.
+     */
+    fun sync(ctx: Context, accessibilityRunning: Boolean, force: Boolean = false) {
+        val now = SystemClock.uptimeMillis()
+        if (!force && now - lastRun < EVERY_MS) return
+        lastRun = now
+        try {
+            val app = ctx.applicationContext
+            val essential = essentialPackages(app)
+            val candidates = RuleStore.config.apps.keys.filter { installed(app, it) }
+            val desired = RuleRuntime.blockedNow(app, candidates) { it in essential }
+            val cap = capability(app)
+            unavailableReason = cap.reason
+            val r = enforcer(app).sync(desired, { it in essential }, cap, accessibilityRunning)
+            statuses = r.statuses
+            lastError = r.error ?: if (r.resumeFailed.isNotEmpty()) "לא ניתן היה לשחרר: ${r.resumeFailed.joinToString()}" else null
+        } catch (t: Throwable) {
+            lastError = "סנכרון האכיפה נכשל: ${t.javaClass.simpleName}"
+        }
+    }
+
+    /**
+     * Resumes everything Magen suspended. Used by the staged release, so Device Owner is never given up while an app
+     * is still suspended. Returns the apps Android still reports as suspended, or null when that could not be read.
+     */
+    fun resumeAll(ctx: Context): List<String>? {
+        val app = ctx.applicationContext
+        return try {
+            val e = enforcer(app)
+            val cap = SuspendCapability.unavailable("שחרור")
+            e.sync(emptyMap(), { false }, cap, false)
+            remaining(app)
+        } catch (t: Throwable) {
+            null
+        }
+    }
+
+    /** Managed apps Android still reports as suspended; null when a reading failed. */
+    fun remaining(ctx: Context): List<String>? {
+        val app = ctx.applicationContext
+        val managed = loadManaged(app)
+        if (managed.isEmpty()) return emptyList()
+        if (Build.VERSION.SDK_INT < 24) return null
+        val api = RealApi(app)
+        val out = ArrayList<String>()
+        for (p in managed) {
+            when (api.isSuspended(p)) {
+                true -> out += p
+                null -> return null
+                false -> Unit
+            }
+        }
+        // Magen's own record lists it as managed but Android says it is not suspended: nothing remains for it.
+        return out.sorted()
+    }
+}

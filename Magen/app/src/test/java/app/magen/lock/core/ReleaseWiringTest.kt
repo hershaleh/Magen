@@ -59,4 +59,22 @@ class ReleaseWiringTest {
         val src = policySource()
         assertEquals(0, allIndexes(src, "releaseVerdict(").size)
     }
+
+    @Test
+    fun theClearStepResumesSuspendedAppsAndTheFactsReadThemBack() {
+        val src = policySource()
+        assertTrue(src.contains("AppSuspender.resumeAll(ctx)"))
+        assertTrue(src.contains("AppSuspender.remaining(ctx)"))
+        val clear = src.indexOf("private fun clearOwnerRestrictions")
+        assertTrue(src.indexOf("AppSuspender.resumeAll(ctx)") > clear)
+    }
+
+    @Test
+    fun suspensionIsGatedByTheSameStrongProtectionVerdict() {
+        val f = File(listOf("src/main/java/app/magen/lock/AppSuspender.kt", "app/src/main/java/app/magen/lock/AppSuspender.kt", "Magen/app/src/main/java/app/magen/lock/AppSuspender.kt").first { File(it).exists() })
+        val t = f.readText()
+        assertTrue(t.contains("Policy.strongProtectionVerdict(ctx)"))
+        assertTrue(t.contains("Policy.isOwner(ctx)"))
+        assertEquals("one place calls the real suspend API", 1, allIndexes(t, ".setPackagesSuspended(").size)
+    }
 }

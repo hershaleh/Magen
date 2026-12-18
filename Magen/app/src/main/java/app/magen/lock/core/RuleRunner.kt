@@ -90,6 +90,25 @@ class RuleRunner(
     val warned: Set<String> get() = warnedKeys
     val warnedDay: Long get() = warnedForDay
 
+    /**
+     * The same central decision for an app that is not necessarily in front (used by enforcement that acts on the
+     * whole device, such as suspension). Reads the ledger only: it counts nothing, so calling it never changes a quota.
+     * Magen and its Keeper, and anything the caller marks essential, are never blocked.
+     */
+    fun decideFor(wallMs: Long, elapsed: Long, boot: Int, offsetMs: Long, pkg: String, essential: Boolean, customActive: Boolean = false): Decision {
+        if (essential || SelfGuard.isProtectedLoose(pkg)) return Decision(emptyList())
+        val trusted = clock.read(wallMs, elapsed, boot).trustedWall
+        val day = CivilDate.localEpochDay(trusted, offsetMs)
+        val minute = CivilDate.localMinuteIndex(trusted, offsetMs)
+        val dow = CivilDate.dayOfWeek(day)
+        val sh = shabbat.status(trusted, offsetMs, config.shabbat)
+        val rule = config.apps[pkg]
+        return BlockEngine.decide(
+            config.policyFor(pkg, false, permanent = false, customRuleActive = customActive),
+            EvalContext(minute, dow, tracker.ledger.personalUsed(pkg), rule?.groupId?.let { tracker.ledger.groupUsed(it) } ?: 0L, config.groupDefs, sh.active),
+        )
+    }
+
     class Step(
         val decision: Decision,
         val clockChangedByMs: Long,

@@ -19,6 +19,9 @@ class DiagItem(val level: DiagLevel, val title: String, val detail: String)
  * @param hasRecoveryCode a recovery code exists
  * @param hasPartner an accountability partner exists
  * @param apiLevel the Android API level, used to explain the Android 6 limitation
+ * @param apps what enforcement really achieved for each app the policy wants blocked (see [AppEnforcer])
+ * @param appError a problem in app enforcement that is not tied to one app
+ * @param suspendUnavailable why Device Owner suspension is not in use, or null while it is available
  */
 class SafetySnapshot(
     val isOwner: Boolean,
@@ -32,6 +35,9 @@ class SafetySnapshot(
     val hasRecoveryCode: Boolean,
     val hasPartner: Boolean,
     val apiLevel: Int,
+    val apps: List<AppBlockStatus> = emptyList(),
+    val appError: String? = null,
+    val suspendUnavailable: String? = null,
 )
 
 object SafetyDiagnostics {
@@ -51,6 +57,8 @@ object SafetyDiagnostics {
 
         // 2. Desired versus actual
         items += enforcement(s)
+
+        items += appItems(s)
 
         // 3. Withheld
         if (s.withheld.isNotEmpty()) {
@@ -97,6 +105,49 @@ object SafetyDiagnostics {
         val rec = if (s.hasRecoveryCode) "יש קוד שחזור" else "אין קוד שחזור"
         val partner = if (s.hasPartner) "יש שותף" else "אין שותף"
         return "($code, $rec, $partner.)"
+    }
+
+    private fun sourceName(b: BlockSource) = when (b) {
+        BlockSource.SHABBAT -> "שבת/חג"
+        BlockSource.PERMANENT -> "נעילה קבועה"
+        BlockSource.SCHEDULE -> "לוח זמנים"
+        BlockSource.PERSONAL_QUOTA -> "מכסה אישית"
+        BlockSource.GROUP_QUOTA -> "מכסת קבוצה"
+        BlockSource.CUSTOM_RULE -> "כלל מותאם"
+    }
+
+    private fun mechanismName(m: Mechanism) = when (m) {
+        Mechanism.DEVICE_OWNER_SUSPEND -> "השעיה דרך Device Owner"
+        Mechanism.ACCESSIBILITY -> "שירות נגישות"
+        Mechanism.NONE -> "אין מנגנון"
+    }
+
+    /** One line per blocked app, plus a line for any general error or for suspension being unavailable. */
+    private fun appItems(s: SafetySnapshot): List<DiagItem> {
+        val out = ArrayList<DiagItem>()
+        val blocked = s.apps.filter { it.blockedByPolicy }
+        if (s.appError != null) out += DiagItem(DiagLevel.BAD, "אכיפת אפליקציות", s.appError)
+        if (blocked.isNotEmpty() && s.suspendUnavailable != null) {
+            out += DiagItem(DiagLevel.WARN, "השעיית אפליקציות לא זמינה", "${s.suspendUnavailable}. החסימה נשענת על שירות הנגישות בלבד.")
+        }
+        for (a in blocked) {
+            val level = when (a.verification) {
+                Verification.VERIFIED -> DiagLevel.OK
+                Verification.UNVERIFIED -> DiagLevel.UNKNOWN
+                Verification.FAILED -> DiagLevel.BAD
+            }
+            val state = when (a.verification) {
+                Verification.VERIFIED -> "אומת"
+                Verification.UNVERIFIED -> "לא אומת"
+                Verification.FAILED -> "נכשל"
+            }
+            out += DiagItem(
+                level, "חסימת אפליקציה: ${a.pkg}",
+                "חסומה לפי מדיניות (${a.sources.joinToString { sourceName(it) }}). מנגנון: ${mechanismName(a.mechanism)}. מצב: $state." +
+                    (a.note?.let { " $it" } ?: ""),
+            )
+        }
+        return out
     }
 
     private fun release(s: SafetySnapshot): DiagItem {
