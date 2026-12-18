@@ -1,0 +1,17 @@
+branch=design/google-magen sha=5c5544e6c7de94c79b84faea19bb34e3823701fb
+> Task :app:compileDebugKotlin FAILED
+e: file:///home/runner/work/Magen/Magen/Magen/app/src/main/java/app/magen/lock/Policy.kt:64:5 This annotation is not repeatable.
+
+> Task :keeper:lintAnalyzeDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/validation-1797559566324.json
+
+--
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+--
+BUILD FAILED in 46s
+39 actionable tasks: 39 executed
