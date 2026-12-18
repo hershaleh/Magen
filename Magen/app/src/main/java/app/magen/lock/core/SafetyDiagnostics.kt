@@ -22,6 +22,9 @@ class DiagItem(val level: DiagLevel, val title: String, val detail: String)
  * @param apps what enforcement really achieved for each app the policy wants blocked (see [AppEnforcer])
  * @param appError a problem in app enforcement that is not tied to one app
  * @param suspendUnavailable why Device Owner suspension is not in use, or null while it is available
+ * @param unmanagedSuspended apps Android reports as suspended that Magen does not manage
+ * @param reportAgeMs how long ago [report] was taken, or null when never. Old data is shown as unknown.
+ * @param appsAgeMs how long ago [apps] was taken, or null when never. Old data is shown as unknown.
  */
 class SafetySnapshot(
     val isOwner: Boolean,
@@ -38,7 +41,13 @@ class SafetySnapshot(
     val apps: List<AppBlockStatus> = emptyList(),
     val appError: String? = null,
     val suspendUnavailable: String? = null,
+    val unmanagedSuspended: List<String> = emptyList(),
+    val reportAgeMs: Long? = null,
+    val appsAgeMs: Long? = null,
 )
+
+/** A reading older than this is not shown as current. */
+const val DIAG_STALE_MS = 5 * 60_000L
 
 object SafetyDiagnostics {
     fun build(s: SafetySnapshot): List<DiagItem> {
@@ -56,7 +65,14 @@ object SafetyDiagnostics {
         }
 
         // 2. Desired versus actual
-        items += enforcement(s)
+        items += enforcement(s).let { e ->
+            val age = s.reportAgeMs
+            when {
+                e.level != DiagLevel.OK -> e
+                age == null || age > DIAG_STALE_MS -> DiagItem(DiagLevel.UNKNOWN, e.title, "הנתונים ישנים או לא עודכנו לאחרונה, ולכן אינם נחשבים עדכניים. לחץ \"בדוק עכשיו\".")
+                else -> e
+            }
+        }
 
         items += appItems(s)
 
@@ -130,8 +146,15 @@ object SafetyDiagnostics {
         if (blocked.isNotEmpty() && s.suspendUnavailable != null) {
             out += DiagItem(DiagLevel.WARN, "השעיית אפליקציות לא זמינה", "${s.suspendUnavailable}. החסימה נשענת על שירות הנגישות בלבד.")
         }
+        if (s.unmanagedSuspended.isNotEmpty()) {
+            out += DiagItem(
+                DiagLevel.WARN, "אפליקציות מושעות שמגן אינה מנהלת",
+                "אנדרואיד מדווח שהן מושעות אך הן אינן ברשימה של מגן: ${s.unmanagedSuspended.joinToString()}. מגן לא תשחרר אותן אוטומטית.",
+            )
+        }
+        val appsStale = s.appsAgeMs == null || s.appsAgeMs > DIAG_STALE_MS
         for (a in blocked) {
-            val level = when (a.verification) {
+            val level = if (appsStale && a.verification == Verification.VERIFIED) DiagLevel.UNKNOWN else when (a.verification) {
                 Verification.VERIFIED -> DiagLevel.OK
                 Verification.UNVERIFIED -> DiagLevel.UNKNOWN
                 Verification.FAILED -> DiagLevel.BAD
@@ -144,7 +167,7 @@ object SafetyDiagnostics {
             out += DiagItem(
                 level, "חסימת אפליקציה: ${a.pkg}",
                 "חסומה לפי מדיניות (${a.sources.joinToString { sourceName(it) }}). מנגנון: ${mechanismName(a.mechanism)}. מצב: $state." +
-                    (a.note?.let { " $it" } ?: ""),
+                    (a.note?.let { " $it" } ?: "") + if (appsStale) " הנתונים ישנים או לא עודכנו, ולכן אינם נחשבים עדכניים." else "",
             )
         }
         return out

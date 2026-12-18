@@ -18,7 +18,10 @@ class SafetyDiagnosticsTest {
         apps: List<AppBlockStatus> = emptyList(),
         appError: String? = null,
         suspendUnavailable: String? = null,
-    ) = SafetySnapshot(owner, owner, report, error, withheld, releasable, recovery, hasPin = true, hasRecoveryCode = true, hasPartner = false, apiLevel = api, apps = apps, appError = appError, suspendUnavailable = suspendUnavailable)
+        unmanaged: List<String> = emptyList(),
+        reportAge: Long? = 1_000L,
+        appsAge: Long? = 1_000L,
+    ) = SafetySnapshot(owner, owner, report, error, withheld, releasable, recovery, hasPin = true, hasRecoveryCode = true, hasPartner = false, apiLevel = api, apps = apps, appError = appError, suspendUnavailable = suspendUnavailable, unmanagedSuspended = unmanaged, reportAgeMs = reportAge, appsAgeMs = appsAge)
 
     private fun item(items: List<DiagItem>, title: String) = items.first { it.title.startsWith(title) }
 
@@ -143,6 +146,42 @@ class SafetyDiagnosticsTest {
     fun anAppEnforcementErrorIsAProblemEvenWithNothingBlocked() {
         val items = SafetyDiagnostics.build(snap(appError = "שחרור השעיה נכשל"))
         assertEquals(DiagLevel.BAD, item(items, "אכיפת אפליקציות").level)
+        assertFalse(SafetyDiagnostics.allOk(items))
+    }
+
+    @Test
+    fun anOldReportIsNeverShownAsCurrentEvenIfItWasInSync() {
+        val items = SafetyDiagnostics.build(snap(reportAge = DIAG_STALE_MS + 1))
+        assertEquals(DiagLevel.UNKNOWN, item(items, "מצב רצוי").level)
+        assertFalse(SafetyDiagnostics.allOk(items))
+    }
+
+    @Test
+    fun aReportThatWasNeverTakenIsUnknown() {
+        val items = SafetyDiagnostics.build(snap(reportAge = null))
+        assertEquals(DiagLevel.UNKNOWN, item(items, "מצב רצוי").level)
+    }
+
+    @Test
+    fun anOldAppVerificationIsNotShownAsVerified() {
+        val items = SafetyDiagnostics.build(snap(apps = listOf(app(Verification.VERIFIED, Mechanism.DEVICE_OWNER_SUSPEND)), appsAge = DIAG_STALE_MS + 1))
+        val i = item(items, "חסימת אפליקציה")
+        assertEquals(DiagLevel.UNKNOWN, i.level)
+        assertTrue(i.detail.contains("ישנים"))
+    }
+
+    @Test
+    fun aFailedAppStaysAProblemEvenWhenTheDataIsOld() {
+        val items = SafetyDiagnostics.build(snap(apps = listOf(app(Verification.FAILED, Mechanism.NONE)), appsAge = null))
+        assertEquals(DiagLevel.BAD, item(items, "חסימת אפליקציה").level)
+    }
+
+    @Test
+    fun suspendedAppsThatMagenDoesNotManageAreReportedAsAWarning() {
+        val items = SafetyDiagnostics.build(snap(unmanaged = listOf("com.example.stuck")))
+        val w = item(items, "אפליקציות מושעות שמגן אינה מנהלת")
+        assertEquals(DiagLevel.WARN, w.level)
+        assertTrue(w.detail.contains("com.example.stuck"))
         assertFalse(SafetyDiagnostics.allOk(items))
     }
 }

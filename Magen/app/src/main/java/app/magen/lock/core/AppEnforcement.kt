@@ -55,6 +55,11 @@ class SyncResult(
     val error: String?,
     /** Apps Magen currently holds suspended. */
     val managed: Set<String>,
+    /**
+     * Apps Android reports as suspended that are not on Magen's list. Android does not say who suspended them, so
+     * Magen never resumes them; it reports them so a list that no longer matches reality is visible.
+     */
+    val unmanagedSuspended: Set<String> = emptySet(),
 )
 
 /**
@@ -85,6 +90,8 @@ class AppEnforcer(
         essential: (String) -> Boolean,
         capability: SuspendCapability,
         accessibilityRunning: Boolean,
+        /** Every app that has a rule of its own, wanted or not, so a leftover suspension of one of them is noticed. */
+        known: Collection<String> = emptyList(),
     ): SyncResult {
         var error: String? = null
         val statuses = ArrayList<AppBlockStatus>()
@@ -178,7 +185,12 @@ class AppEnforcer(
                 }
             }
         }
-        return SyncResult(statuses, resumeFailed, error, managed)
+        val unmanaged = LinkedHashSet<String>()
+        for (pkg in (known + wanted.keys).toSet()) {
+            if (SelfGuard.isProtectedLoose(pkg) || essential(pkg) || pkg in managed) continue
+            if (api.isSuspendedSafe(pkg) == true) unmanaged += pkg
+        }
+        return SyncResult(statuses, resumeFailed, error, managed, unmanaged)
     }
 
     private fun SuspendApi.isSuspendedSafe(pkg: String): Boolean? = try { isSuspended(pkg) } catch (t: Throwable) { null }

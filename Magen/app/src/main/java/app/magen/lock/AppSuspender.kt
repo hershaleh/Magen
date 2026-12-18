@@ -41,6 +41,19 @@ object AppSuspender {
     var unavailableReason: String? = null
         private set
 
+    /** Apps Android reports as suspended that Magen does not manage (from the last sync). */
+    @Volatile
+    var unmanagedSuspended: List<String> = emptyList()
+        private set
+
+    /** Uptime of the last completed sync, or 0 when none ran in this process. */
+    @Volatile
+    var lastSyncAt = 0L
+        private set
+
+    /** How old the last sync is, or null when none ran in this process. */
+    fun ageMs(): Long? = if (lastSyncAt == 0L) null else SystemClock.elapsedRealtime() - lastSyncAt
+
     @Volatile
     private var lastRun = 0L
     private var enforcer: AppEnforcer? = null
@@ -123,8 +136,10 @@ object AppSuspender {
             val desired = RuleRuntime.blockedNow(app, candidates) { it in essential }
             val cap = capability(app)
             unavailableReason = cap.reason
-            val r = enforcer(app).sync(desired, { it in essential }, cap, accessibilityRunning)
+            val r = enforcer(app).sync(desired, { it in essential }, cap, accessibilityRunning, candidates)
             statuses = r.statuses
+            unmanagedSuspended = r.unmanagedSuspended.sorted()
+            lastSyncAt = SystemClock.elapsedRealtime()
             lastError = r.error ?: if (r.resumeFailed.isNotEmpty()) "לא ניתן היה לשחרר: ${r.resumeFailed.joinToString()}" else null
         } catch (t: Throwable) {
             lastError = "סנכרון האכיפה נכשל: ${t.javaClass.simpleName}"
@@ -164,5 +179,54 @@ object AppSuspender {
         }
         // Magen's own record lists it as managed but Android says it is not suspended: nothing remains for it.
         return out.sorted()
+    }
+
+    // ---- keeping the sync alive without the accessibility service --------------------------------------------
+
+    private const val ALARM_CODE = 7301
+    private const val ALARM_EVERY_MS = 60_000L
+
+    /** True while there is something to keep in step: an app with a rule, or an app Magen holds suspended. */
+    fun needsWatching(ctx: Context): Boolean =
+        RuleStore.config.apps.isNotEmpty() || loadManaged(ctx.applicationContext).isNotEmpty()
+
+    private fun alarmIntent(ctx: Context): android.app.PendingIntent =
+        android.app.PendingIntent.getBroadcast(
+            ctx.applicationContext, ALARM_CODE,
+            android.content.Intent(ctx.applicationContext, SyncReceiver::class.java),
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
+        )
+
+    /**
+     * Arms one inexact alarm (no extra permission, no background service). Each alarm runs [sync] and arms the next
+     * one only while [needsWatching]. Android may delay it in Doze, and a force-stop or reboot clears it, which is why
+     * boot, app update, a rule change and every service tick also call this. It is a safety net, not a promise of
+     * exact timing.
+     */
+    fun schedule(ctx: Context) {
+        val app = ctx.applicationContext
+        runCatching {
+            val am = app.getSystemService(android.app.AlarmManager::class.java)
+            val pi = alarmIntent(app)
+            if (!needsWatching(app)) { am.cancel(pi); return }
+            val at = SystemClock.elapsedRealtime() + ALARM_EVERY_MS
+            if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pi)
+            else am.set(android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pi)
+        }
+    }
+
+    /** Runs a forced sync on a worker thread (for a rule change, boot or the alarm) and re-arms the alarm. */
+    fun requestSync(ctx: Context, done: (() -> Unit)? = null) {
+        val app = ctx.applicationContext
+        Thread {
+            try {
+                sync(app, accessibilityRunning = Policy.accessibilityOn(app), force = true)
+            } catch (t: Throwable) {
+                lastError = "סנכרון האכיפה נכשל: ${t.javaClass.simpleName}"
+            } finally {
+                schedule(app)
+                done?.invoke()
+            }
+        }.start()
     }
 }

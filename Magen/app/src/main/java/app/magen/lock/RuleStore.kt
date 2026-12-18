@@ -58,6 +58,8 @@ object RuleStore {
         val next = change(config).sanitized()
         sp.edit().putString("config", RuleCodec.encode(next)).commit()
         config = next
+        // A rule that was added, changed or removed must reach enforcement even if the service is not running.
+        runCatching { AppSuspender.requestSync(Store.app) }
         return true
     }
 

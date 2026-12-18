@@ -269,4 +269,73 @@ class AppEnforcerTest {
         assertEquals(Verification.VERIFIED, status(r, a).verification)
         assertTrue(a in api.suspended)
     }
+
+    // ---- a saved list that no longer matches the device ------------------------------------------------------
+
+    @Test
+    fun anAppSuspendedButNotOnTheListIsReportedAndNeverResumed() {
+        val api = FakeApi().apply { suspended += a } // list lost, app still suspended
+        val r = enforcer(api).sync(emptyMap(), none, SuspendCapability.ok(), true, known = listOf(a, b))
+        assertEquals(setOf(a), r.unmanagedSuspended)
+        assertTrue(api.calls.isEmpty())
+        assertTrue(a in api.suspended)
+    }
+
+    @Test
+    fun aListedAppThatAndroidDoesNotHaveSuspendedIsDroppedWithoutHarm() {
+        val api = FakeApi(); val saved = Saved()
+        val e = enforcer(api, saved, initial = setOf(a))
+        val r = e.sync(emptyMap(), none, SuspendCapability.ok(), true)
+        assertTrue(e.managedPackages.isEmpty())
+        assertTrue(r.resumeFailed.isEmpty())
+        assertTrue(saved.set.isEmpty())
+    }
+
+    @Test
+    fun aListedAppThatIsReallySuspendedIsResumedWhenItsRuleEnds() {
+        val api = FakeApi().apply { suspended += a }
+        val e = enforcer(api, initial = setOf(a))
+        e.sync(emptyMap(), none, SuspendCapability.ok(), true, known = listOf(a))
+        assertFalse(a in api.suspended)
+    }
+
+    @Test
+    fun protectedPackagesInTheKnownListAreNeverReportedOrTouched() {
+        SelfGuard.packageName = SelfGuard.DEFAULT_PACKAGE
+        val api = FakeApi().apply { suspended += SelfGuard.KEEPER_PACKAGE }
+        val r = enforcer(api).sync(emptyMap(), none, SuspendCapability.ok(), true, known = listOf(SelfGuard.KEEPER_PACKAGE))
+        assertTrue(r.unmanagedSuspended.isEmpty())
+        assertTrue(api.calls.isEmpty())
+    }
+
+    @Test
+    fun repeatedSyncsAreIdempotentAndCallAndroidOnlyWhenSomethingChanged() {
+        val api = FakeApi(); val e = enforcer(api)
+        repeat(5) { e.sync(mapOf(a to src), none, SuspendCapability.ok(), true) }
+        assertEquals(1, api.calls.size)
+        repeat(5) { e.sync(emptyMap(), none, SuspendCapability.ok(), true) }
+        assertEquals(2, api.calls.size)
+    }
+
+    @Test
+    fun aBlockThatEndsAndStartsAgainIsFollowedExactly() {
+        val api = FakeApi(); val e = enforcer(api)
+        e.sync(mapOf(a to src), none, SuspendCapability.ok(), false)
+        assertTrue(a in api.suspended)
+        e.sync(emptyMap(), none, SuspendCapability.ok(), false) // rule ended while the service was down
+        assertFalse(a in api.suspended)
+        e.sync(mapOf(a to src), none, SuspendCapability.ok(), false)
+        assertTrue(a in api.suspended)
+    }
+
+    @Test
+    fun aRestartAfterAnInterruptedSuspendStillKnowsWhatToResume() {
+        // The list was saved, the process died before Android was called or before the result was recorded.
+        val api = FakeApi().apply { suspended += a }
+        val saved = Saved().also { it.set = setOf(a, b) }
+        val e = enforcer(api, saved, initial = saved.set)
+        e.sync(emptyMap(), none, SuspendCapability.ok(), false)
+        assertTrue(api.suspended.isEmpty())
+        assertTrue(saved.set.isEmpty())
+    }
 }

@@ -471,6 +471,9 @@ class GuardService : AccessibilityService() {
 
     private fun tickRules() {
         runCatching { Store.resumeIfDue() }
+        // Every few seconds, not only on events, so a rule that ends releases its app on an idle screen too.
+        AppSuspender.sync(this, accessibilityRunning = true)
+        AppSuspender.schedule(this)
         runCatching {
             val pkg = currentApp.takeIf { it.isNotEmpty() }
             val essential = pkg == null || isEssential(pkg)
@@ -547,7 +550,7 @@ class GuardService : AccessibilityService() {
             lastMaint = n
             Policy.apply()
         }
-        AppSuspender.sync(this, accessibilityRunning = true)
+
     }
 
     // ---- app lock ----------------------------------------------------------------------------

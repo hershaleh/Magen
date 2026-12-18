@@ -194,6 +194,11 @@ object Policy {
     var lastReport: EnforcementReport? = null
         private set
 
+    /** Uptime when [lastReport] was taken, or 0 before the first apply in this process. */
+    @Volatile
+    var lastReportAt = 0L
+        private set
+
     /** Strong restrictions the person wanted but Magen deliberately did not apply for lack of a verified recovery path. */
     @Volatile
     var lastWithheld: List<String> = emptyList()
@@ -229,6 +234,9 @@ object Policy {
             apps = AppSuspender.statuses,
             appError = AppSuspender.lastError,
             suspendUnavailable = AppSuspender.unavailableReason,
+            unmanagedSuspended = AppSuspender.unmanagedSuspended,
+            reportAgeMs = if (lastReportAt == 0L) null else android.os.SystemClock.elapsedRealtime() - lastReportAt,
+            appsAgeMs = AppSuspender.ageMs(),
         )
     }
 
@@ -371,6 +379,7 @@ object Policy {
             // Desired and actual are kept apart: success is claimed only when Android's own report matches exactly.
             val report = EnforcementReport(desired, activeKeys(d, a, ctx, desired.keys))
             lastReport = report
+            lastReportAt = android.os.SystemClock.elapsedRealtime()
             // API 23 reports one aggregate for the whole user, so a restriction held by another admin is not Magen's leftover.
             val synced = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) report.inSync else (!report.unknown && report.missing.isEmpty())
             if (!synced) throw IllegalStateException("Enforcement differs from the desired state: " + report.describe())

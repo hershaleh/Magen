@@ -54,6 +54,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import app.magen.lock.AppSuspender
 import app.magen.lock.Catalog
 import app.magen.lock.Policy
 import app.magen.lock.SettingsCat
@@ -450,6 +451,16 @@ private fun SafetyScreen() {
     var busy by rememberSaveable { mutableStateOf(false) }
     // Policy.lastApplyError is Compose state, so the screen also refreshes by itself when an apply fails.
     val applyErr = Policy.lastApplyError
+    // Take a fresh reading when the screen opens, so it never shows what was true some time ago.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        busy = true
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            Policy.apply()
+            AppSuspender.sync(context, accessibilityRunning = Policy.accessibilityOn(context), force = true)
+        }
+        tick++
+        busy = false
+    }
     val items = androidx.compose.runtime.remember(tick, applyErr) {
         app.magen.lock.core.SafetyDiagnostics.build(Policy.diagnose(context))
     }
@@ -475,6 +486,7 @@ private fun SafetyScreen() {
                 busy = true
                 scope.launch(kotlinx.coroutines.Dispatchers.IO) {
                     Policy.apply()
+                    AppSuspender.sync(context, accessibilityRunning = Policy.accessibilityOn(context), force = true)
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                         tick++
                         busy = false

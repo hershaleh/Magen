@@ -11,7 +11,14 @@ import android.content.Intent
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            // Alarms are cleared by an update: bring the suspension sync back.
+            AppSuspender.requestSync(context)
+            return
+        }
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        // Suspension survives a restart but the alarm does not: sync now and re-arm, whether or not accessibility is on.
+        AppSuspender.requestSync(context)
         val now = System.currentTimeMillis()
         runCatching { RuleRuntime.reset() }
         if (!Policy.accessibilityOn(context)) {

@@ -50,6 +50,34 @@ jobs:
           set -o pipefail
           gradle :app:lintDebug :keeper:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :keeper:assembleDebug --no-daemon --console=plain 2>&1 | tee "$GITHUB_WORKSPACE/validation.log"
 
+      # Shows what the JVM and Robolectric tests really did (executed, skipped, failed) instead of only "BUILD SUCCESSFUL".
+      - name: Summarize unit test results
+        if: always() && steps.validation.outcome != 'skipped'
+        working-directory: ${{ steps.loc.outputs.dir }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          rows = []; t = f = e = k = 0
+          for p in sorted(glob.glob('app/build/test-results/testDebugUnitTest/*.xml')):
+              r = ET.parse(p).getroot()
+              n, fl, er, sk = (int(r.get(a, 0)) for a in ('tests', 'failures', 'errors', 'skipped'))
+              t += n; f += fl; e += er; k += sk
+              rows.append((r.get('name'), n, fl + er, sk))
+          print('## Unit test results (JVM + Robolectric)')
+          print(f'**total {t}, failed {f + e}, skipped {k}, classes {len(rows)}**')
+          if t == 0: print('WARNING: no test results were found; tests did not run.')
+          print('| class | tests | failed | skipped |'); print('|---|---|---|---|')
+          for r in rows: print('| %s | %d | %d | %d |' % r)
+          PY
+
+      - name: Upload unit test reports
+        if: always() && steps.validation.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: ${{ steps.loc.outputs.dir }}/app/build/test-results/testDebugUnitTest
+          if-no-files-found: warn
+
       # Validation already builds the debug APK; reuse it instead of launching a second Gradle process.
       - name: Upload UI preview APK
         if: steps.validation.outcome == 'success'
