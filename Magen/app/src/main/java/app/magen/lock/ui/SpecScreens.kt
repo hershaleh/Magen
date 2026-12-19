@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +57,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import app.magen.lock.AppSuspender
 import app.magen.lock.Catalog
+import app.magen.lock.GuardService
+import app.magen.lock.ScreenRuleStore
 import app.magen.lock.Policy
 import app.magen.lock.SettingsCat
 import app.magen.lock.Store
@@ -434,7 +437,7 @@ fun SpecRouteScreen(route: String, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         if (route != "tools") BackBar(onBack = onBack)
         Box(Modifier.weight(1f)) {
-            when (route) { "log" -> SecurityLogScreen(); "backup" -> BackupScreen(); "rules" -> RulesScreen(onClose = onBack); "safety" -> SafetyScreen(); "tools" -> ToolsHub(onExit = onBack); else -> AppSettingsScreen() }
+            when (route) { "log" -> SecurityLogScreen(); "backup" -> BackupScreen(); "rules" -> RulesScreen(onClose = onBack); "safety" -> SafetyScreen(); "screenrules" -> ScreenRulesScreen(); "tools" -> ToolsHub(onExit = onBack); else -> AppSettingsScreen() }
         }
     }
 }
@@ -501,6 +504,70 @@ private fun SafetyScreen() {
         )
     }
 }
+@Composable
+private fun ScreenRulesScreen() {
+    val context = LocalContext.current
+    val rules = ScreenRuleStore.rules
+    val service = GuardService.instance
+    val statuses = service?.screenGuard?.statuses ?: emptyMap()
+    SpecPage(
+        "חסימת מסכים ורכיבים",
+        "חסימה של מסך או רכיב בתוך אפליקציה, בלי לחסום את שאר האפליקציה. הזיהוי נשען על מה שהאפליקציה חושפת לשירות הנגישות.",
+        preview = false,
+    ) {
+        if (service == null) {
+            SpecCard("שירות הנגישות כבוי", "בלעדיו הכללים אינם נאכפים. הפעל את מגן בהגדרות הנגישות.")
+        }
+        Button(
+            enabled = service != null,
+            onClick = {
+                service?.armScreenCapture()
+                android.widget.Toast.makeText(context, "פתח את האפליקציה והמסך הרצויים, ולחץ על הכפתור הצף", android.widget.Toast.LENGTH_LONG).show()
+            },
+        ) { Text("הוסף חסימה מתוך מסך") }
+        if (rules.isEmpty()) SpecCard("אין כללים", "כללים נוצרים רק מתוך מסך אמיתי: מזהים יציבים נדרשים, ואפליקציה שאינה חושפת אותם לא תוצע לחסימה.")
+        rules.forEach { r ->
+            val st = statuses[r.id]
+            val stateText = when {
+                !r.enabled -> "כבוי"
+                !r.verified -> "ממתין לאישור, אינו נאכף"
+                service == null -> "לא ידוע: השירות כבוי"
+                st == null -> "לא ידוע: טרם נבדק"
+                else -> when (st.state) {
+                    app.magen.lock.core.EnfState.DISABLED -> "כבוי"
+                    app.magen.lock.core.EnfState.UNVERIFIED_RULE -> "ממתין לאישור, אינו נאכף"
+                    app.magen.lock.core.EnfState.EXCLUDED -> "מוחרג (אפליקציה מוגנת)"
+                    app.magen.lock.core.EnfState.NOT_DETECTED -> "המסך אינו מוצג כעת"
+                    app.magen.lock.core.EnfState.DETECTED_UNCERTAIN -> "זוהה, לא ודאי: לא נחסם"
+                    app.magen.lock.core.EnfState.NEEDS_REVALIDATION -> "נדרש אימות מחדש: לא נחסם"
+                    app.magen.lock.core.EnfState.ENFORCED_VERIFIED -> "נאכף ואומת"
+                    app.magen.lock.core.EnfState.ENFORCED_UNCERTAIN -> "נאכף, לא מאומת"
+                    app.magen.lock.core.EnfState.FAILED -> "האכיפה נכשלה"
+                }
+            }
+            val kind = if (r.kind == app.magen.lock.core.RuleKind.SCREEN) "מסך" else "רכיב"
+            SpecCard("$kind: ${r.label}", "אפליקציה: ${r.pkg}. מצב: $stateText." + (st?.detail?.takeIf { it.isNotBlank() && r.enabled && r.verified }?.let { " $it" } ?: ""))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = {
+                    if (!ScreenRuleStore.setEnabled(r.id, !r.enabled)) {
+                        android.widget.Toast.makeText(context, "השינוי נעול כעת", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }) { Text(if (r.enabled) "כבה" else "הפעל") }
+                OutlinedButton(onClick = {
+                    if (!ScreenRuleStore.remove(r.id)) {
+                        android.widget.Toast.makeText(context, "השינוי נעול כעת", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }) { Text("מחק") }
+            }
+        }
+        Text(
+            "מגבלות: כיסוי על רכיב אינו הוכחה שהפעולה חסומה (קיצורי דרך והתראות עוקפים). אפליקציות עם ממשק גרפי מלא, WebView או רכיבים בלי מזהה לא ניתנות לחסימה אמינה. מגן, ה-Keeper והגדרות המערכת מוחרגים תמיד.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun SecurityLogScreen() {
     EventLogPanel(

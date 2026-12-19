@@ -791,6 +791,7 @@ fun MoreTab(onChangePin: () -> Unit, onRecovery: () -> Unit, onOpenHome: () -> U
 
         SectionCard("כלים ומידע", "יומן אבטחה, גיבוי והגדרות תצוגה.") {
             OutlinedButton(onClick = { onNavigate("safety") }) { Text("אבחון בטיחות ואכיפה") }
+            OutlinedButton(onClick = { onNavigate("screenrules") }) { Text("חסימת מסכים ורכיבים") }
             OutlinedButton(onClick = { onNavigate("log") }) { Text("יומן אבטחה") }
             OutlinedButton(onClick = { onNavigate("backup") }) { Text("גיבוי ושחזור") }
             OutlinedButton(onClick = { onNavigate("settings") }) { Text("הגדרות תצוגה ופרטיות") }

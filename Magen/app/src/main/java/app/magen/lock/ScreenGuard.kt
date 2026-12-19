@@ -1,0 +1,286 @@
+package app.magen.lock
+
+import android.graphics.Color
+import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.os.SystemClock
+import android.util.DisplayMetrics
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.magen.lock.core.Candidate
+import app.magen.lock.core.RuleStatus
+import app.magen.lock.core.ScreenAction
+import app.magen.lock.core.ScreenRule
+import app.magen.lock.core.ScreenRuleEngine
+import app.magen.lock.core.ScreenSnapshot
+import app.magen.lock.core.SelfGuard
+import app.magen.lock.core.SignatureBuilder
+import app.magen.lock.core.UiNode
+
+/**
+ * Screen and component blocking inside the one accessibility service ([GuardService] owns this object; there is no
+ * second service). It reads the accessibility tree of the app in front, hands the snapshot to the pure
+ * [ScreenRuleEngine], and carries out what the engine decides: go back, or place a touch-blocking cover over one
+ * component. All calls arrive on the main thread.
+ *
+ * Limits (also in docs): only what the app exposes can be recognised; a cover is not proof that an action is blocked;
+ * nothing here suspends or blocks a whole app.
+ */
+class ScreenGuard(private val svc: GuardService) {
+    private val engine = ScreenRuleEngine { svc.isEssentialPackage(it) }
+    private val covers = HashMap<String, View>()
+    private var lastScanAt = 0L
+    private var lastPkg = ""
+    private var activity: String? = null
+
+    /** Status of every rule as the engine last saw it. Compose state, so the rules screen follows it. */
+    var statuses by mutableStateOf<Map<String, RuleStatus>>(emptyMap())
+        private set
+
+    // ---- enforcement -------------------------------------------------------------------------------------
+
+    /** Called for every accessibility event of an app other than Magen. */
+    fun onEvent(pkg: String, className: String?, isStateChange: Boolean) {
+        if (SelfGuard.isProtectedLoose(pkg)) return
+        // A keyboard or a system popup over the app is not "leaving" it, and says nothing about the app's screen.
+        if (svc.isTransientPackage(pkg)) return
+        if (pkg != lastPkg) {
+            apply(engine.onPackageLeft(lastPkg, ScreenRuleStore.rules))
+            lastPkg = pkg
+            activity = null
+        }
+        if (isStateChange && className != null && !className.startsWith("android.widget.") && !className.startsWith("android.view.")) activity = className
+        val rules = ScreenRuleStore.rules
+        val mine = rules.filter { it.pkg == pkg }
+        if (mine.isEmpty()) {
+            apply(engine.retain(rules.map { it.id }.toSet()))
+            publish()
+            return
+        }
+        val now = SystemClock.uptimeMillis()
+        if (!isStateChange && now - lastScanAt < SCAN_GAP_MS) return
+        lastScanAt = now
+        val snap = snapshot(pkg, now) ?: return
+        apply(engine.retain(rules.map { it.id }.toSet()))
+        apply(engine.evaluate(rules, snap, now))
+        publish()
+    }
+
+    /** Called from the rule tick: removes covers that belong to an app that is no longer in front. */
+    fun onTick(currentPkg: String) {
+        if (covers.isEmpty()) return
+        val front = svc.frontPackage()
+        if (front != null && front != lastPkg) {
+            apply(engine.onPackageLeft(lastPkg, ScreenRuleStore.rules))
+            lastPkg = front
+            publish()
+        }
+        if (currentPkg.isEmpty()) return
+    }
+
+    /** Blocking is paused or the service is stopping: every cover goes and nothing is enforced. */
+    fun clear() {
+        covers.keys.toList().forEach { removeCover(it) }
+        removeCapture()
+        statuses = emptyMap()
+    }
+
+    private fun publish() {
+        val s = engine.statuses
+        if (s != statuses) statuses = s
+    }
+
+    private fun apply(actions: List<ScreenAction>) {
+        for (a in actions) when (a) {
+            is ScreenAction.GoBack -> { svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); note("screen_rule_back", a.ruleId) }
+            is ScreenAction.GoHome -> { svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME); note("screen_rule_home", a.ruleId) }
+            is ScreenAction.Cover -> engine.onCoverResult(a.ruleId, placeCover(a.ruleId, a.left, a.top, a.right, a.bottom))
+            is ScreenAction.Uncover -> removeCover(a.ruleId)
+            is ScreenAction.AutoDisable -> {
+                ScreenRuleStore.setEnabled(a.ruleId, false, force = true)
+                note("screen_rule_autodisabled", a.ruleId, a.reason)
+            }
+        }
+    }
+
+    private fun note(type: String, ruleId: String, extra: String = "") {
+        runCatching { RuleStore.record(type, ruleId, System.currentTimeMillis(), "Screen rule action", extra) }
+    }
+
+    // ---- reading the screen ----------------------------------------------------------------------------------
+
+    private fun screenSize(): Pair<Int, Int> {
+        val wm = svc.getSystemService(WindowManager::class.java)
+        return if (Build.VERSION.SDK_INT >= 30) {
+            val b = wm.currentWindowMetrics.bounds
+            b.width() to b.height()
+        } else {
+            val dm = DisplayMetrics()
+            @Suppress("DEPRECATION")
+            wm.defaultDisplay.getRealMetrics(dm)
+            dm.widthPixels to dm.heightPixels
+        }
+    }
+
+    /**
+     * Reads the active window now. Returns null when the window is gone or belongs to another package than the event,
+     * which is exactly the stale-event case: such a read must not drive any enforcement.
+     */
+    fun snapshot(eventPkg: String?, nowMs: Long): ScreenSnapshot? {
+        val root = svc.rootInActiveWindow ?: return null
+        val rootPkg = root.packageName?.toString() ?: return null
+        if (eventPkg != null && eventPkg != rootPkg) return null
+        val nodes = ArrayList<UiNode>()
+        val r = Rect()
+        fun walk(n: AccessibilityNodeInfo, parent: Int, depth: Int) {
+            if (nodes.size >= MAX_NODES || depth > MAX_DEPTH) return
+            val idx = nodes.size
+            runCatching {
+                n.getBoundsInScreen(r)
+                nodes += UiNode(
+                    idx, parent, depth, n.viewIdResourceName, n.className?.toString(),
+                    n.text?.toString() ?: "", n.contentDescription?.toString() ?: "",
+                    n.isClickable, n.isEnabled, n.isVisibleToUser, r.left, r.top, r.right, r.bottom,
+                )
+            }.onFailure { return } // a node that became invalid mid-read: give up this node, not the app
+            for (i in 0 until n.childCount) {
+                val c = runCatching { n.getChild(i) }.getOrNull() ?: continue
+                walk(c, idx, depth + 1)
+            }
+        }
+        runCatching { walk(root, -1, 0) }
+        if (nodes.isEmpty()) return null
+        val (w, h) = screenSize()
+        return ScreenSnapshot(rootPkg, eventPkg, activity, nodes, w, h, nowMs, nowMs)
+    }
+
+    // ---- covers --------------------------------------------------------------------------------------------------
+
+    private fun placeCover(id: String, l: Int, t: Int, r: Int, b: Int): Boolean {
+        removeCover(id)
+        val v = FrameLayout(svc).apply {
+            setBackgroundColor(0xE6222222.toInt())
+            addView(
+                TextView(context).apply { text = "חסום"; setTextColor(Color.WHITE); textSize = 11f; gravity = Gravity.CENTER },
+                FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT),
+            )
+        }
+        val lp = svc.overlayParams(r - l, b - t, Gravity.TOP or Gravity.LEFT, t).also { it.x = l }
+        return if (svc.addOverlayView(v, lp)) { covers[id] = v; true } else false
+    }
+
+    private fun removeCover(id: String) {
+        covers.remove(id)?.let { svc.removeOverlayView(it) }
+    }
+
+    // ---- creating a rule from the screen ---------------------------------------------------------------------------
+
+    private var captureButton: View? = null
+    private var capturePanel: View? = null
+    private var armedAt = 0L
+
+    /** Arms "pick from screen": while armed, a button floats over any ordinary app. */
+    fun armCapture() { armedAt = SystemClock.uptimeMillis(); removeCapture() }
+
+    private fun armed() = armedAt != 0L && SystemClock.uptimeMillis() - armedAt < CAPTURE_WINDOW_MS
+
+    /** Shows or hides the floating button for the app now in front. */
+    fun updateCapture(pkg: String) {
+        if (!armed()) { if (armedAt != 0L) { armedAt = 0L; removeCapture() }; return }
+        if (svc.isEssentialPackage(pkg) || SelfGuard.isProtectedLoose(pkg)) { if (capturePanel == null) removeCapture(); return }
+        if (captureButton != null || capturePanel != null) return
+        val v = TextView(svc).apply {
+            text = "חסום מסך או רכיב כאן"
+            setTextColor(Color.WHITE); textSize = 15f
+            setPadding(svc.dp(20), svc.dp(12), svc.dp(20), svc.dp(12))
+            background = GradientDrawable().apply { setColor(0xFF4F46E5.toInt()); cornerRadius = svc.dp(28).toFloat() }
+            setOnClickListener { showPanel() }
+        }
+        val lp = svc.overlayParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, svc.dp(110))
+        if (svc.addOverlayView(v, lp)) captureButton = v
+    }
+
+    private fun showPanel() {
+        val pkg = svc.frontPackage()
+        val snap = if (pkg != null) snapshot(pkg, SystemClock.uptimeMillis()) else null
+        if (snap == null || snap.pkg == null || svc.isEssentialPackage(snap.pkg) || SelfGuard.isProtectedLoose(snap.pkg)) {
+            Toast.makeText(svc, "לא ניתן לקרוא את המסך הזה", Toast.LENGTH_LONG).show(); return
+        }
+        removeOverlayOnly(captureButton); captureButton = null
+        val cands = SignatureBuilder.candidates(snap)
+        val usable = cands.filter { it.usable }
+        val unusable = cands.size - usable.size
+        val screenRule = SignatureBuilder.screenRule(newId(), snap, "מסך ב-${snap.pkg}")
+        val panel = LinearLayout(svc).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(svc.dp(20), svc.dp(18), svc.dp(20), svc.dp(10))
+            background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = svc.dp(24).toFloat() }
+            addView(label("מה לחסום? האפליקציה עצמה תישאר שמישה.", 16f))
+            if (screenRule != null) {
+                addView(Button(svc).apply {
+                    text = "חסום את המסך הנוכחי"; isAllCaps = false
+                    setOnClickListener { finish(screenRule) }
+                })
+            } else {
+                addView(label("אי אפשר לזהות את המסך הזה באופן אמין (האפליקציה לא חושפת מספיק מזהים).", 13f))
+            }
+            usable.take(MAX_SHOWN).forEach { c -> addView(Button(svc).apply {
+                text = "חסום רכיב: ${c.label.take(28)}"; isAllCaps = false
+                setOnClickListener { createComponent(snap, c) }
+            }) }
+            if (unusable > 0) addView(label("$unusable רכיבים אינם ניתנים לזיהוי אמין (אין מזהה, או שאינו ייחודי), ולכן לא מוצעים.", 12f))
+            addView(Button(svc).apply { text = "ביטול"; isAllCaps = false; setOnClickListener { armedAt = 0L; removeCapture() } })
+        }
+        val scroll = android.widget.ScrollView(svc).apply { addView(panel) }
+        if (svc.addOverlayView(scroll, svc.overlayParams(svc.dp(300), WindowManager.LayoutParams.WRAP_CONTENT, Gravity.CENTER))) capturePanel = scroll
+    }
+
+    private fun label(t: String, size: Float) = TextView(svc).apply {
+        text = t; setTextColor(0xFF1B1B2F.toInt()); textSize = size; setPadding(0, 0, 0, svc.dp(8))
+    }
+
+    private fun newId() = "sr" + java.lang.Long.toString(System.currentTimeMillis(), 36) + (0..999).random()
+
+    private fun createComponent(snap: ScreenSnapshot, c: Candidate) {
+        val rule = SignatureBuilder.componentRule(newId(), snap, c, c.label.take(40))
+        if (rule == null) { Toast.makeText(svc, "לא ניתן ליצור כלל אמין לרכיב הזה", Toast.LENGTH_LONG).show(); return }
+        finish(rule)
+    }
+
+    /**
+     * The person picked this on the real screen and the builder checked the proposal against that same screen, so the
+     * rule is marked verified. Rules that arrive any other way (import, restore) are not.
+     */
+    private fun finish(rule: ScreenRule) {
+        val ok = ScreenRuleStore.add(rule.copy(verified = true))
+        armedAt = 0L
+        removeCapture()
+        Toast.makeText(svc, if (ok) "הכלל נוסף. אפשר לראות את מצב האכיפה במסך \"חסימת מסכים ורכיבים\"" else "הכלל לא נוסף (השינויים נעולים כעת, או שהכלל אינו תקין)", Toast.LENGTH_LONG).show()
+    }
+
+    private fun removeOverlayOnly(v: View?) { if (v != null) svc.removeOverlayView(v) }
+
+    private fun removeCapture() {
+        removeOverlayOnly(captureButton); removeOverlayOnly(capturePanel)
+        captureButton = null; capturePanel = null
+    }
+
+    companion object {
+        private const val SCAN_GAP_MS = 200L
+        private const val MAX_NODES = 800
+        private const val MAX_DEPTH = 30
+        private const val CAPTURE_WINDOW_MS = 10 * 60_000L
+        private const val MAX_SHOWN = 6
+    }
+}

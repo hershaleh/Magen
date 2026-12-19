@@ -149,6 +149,7 @@ class GuardService : AccessibilityService() {
         RuleRuntime.flush()
         removeCover()
         removeCapture()
+        runCatching { screenGuard.clear() }
         // Warn when protection is switched off (by hand, by the system or by a crash of the service).
         if (Store.hasPin && Store.protect && !Store.uninstallAllowed()) notifyServiceOff()
         runCatching { unregisterReceiver(screenOff) }
@@ -195,9 +196,9 @@ class GuardService : AccessibilityService() {
 
     // ---- instant cover over locked apps ------------------------------------------------------
 
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    internal fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    private fun overlayParams(w: Int, h: Int, gravity: Int, y: Int = 0): WindowManager.LayoutParams =
+    internal fun overlayParams(w: Int, h: Int, gravity: Int, y: Int = 0): WindowManager.LayoutParams =
         WindowManager.LayoutParams(
             w, h, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -208,6 +209,10 @@ class GuardService : AccessibilityService() {
             it.gravity = gravity
             it.y = y
         }
+
+    internal fun addOverlayView(v: View, lp: WindowManager.LayoutParams): Boolean = addOverlay(v, lp)
+
+    internal fun removeOverlayView(v: View) = removeOverlay(v)
 
     private fun addOverlay(v: View, lp: WindowManager.LayoutParams): Boolean =
         runCatching { getSystemService(WindowManager::class.java).addView(v, lp) }.isSuccess
@@ -253,6 +258,8 @@ class GuardService : AccessibilityService() {
     // ---- pick a Settings page from the screen ------------------------------------------------
 
     /** Arms "pick from screen": a floating button appears in Settings; tapping it offers the page title to block. */
+    fun armScreenCapture() = screenGuard.armCapture()
+
     fun armCapture() {
         captureArmedAt = SystemClock.uptimeMillis()
         removeCapture()
@@ -389,6 +396,10 @@ class GuardService : AccessibilityService() {
 
         if (Store.blockingEnabled && Store.hasPin && Store.locked.containsKey(pkg) && (state || activeIs(pkg))) enforceLock(pkg)
         updateCapture(pkg, state)
+        if (pkg != packageName) {
+            runCatching { screenGuard.updateCapture(pkg) }
+            if (Store.blockingEnabled) runCatching { screenGuard.onEvent(pkg, e.className?.toString(), state) }
+        }
 
         scanVideo(pkg)
         runCatching { scanWeb(pkg) }
@@ -410,6 +421,16 @@ class GuardService : AccessibilityService() {
             }
         }
     }
+
+    internal fun isEssentialPackage(pkg: String): Boolean = isEssential(pkg)
+
+    internal fun isTransientPackage(pkg: String): Boolean = isTransient(pkg)
+
+    /** The package of the window in front right now, or null when it cannot be read. */
+    internal fun frontPackage(): String? = rootInActiveWindow?.packageName?.toString()
+
+    /** Screen and component blocking (see [ScreenGuard]). Same service, same events. */
+    val screenGuard by lazy { ScreenGuard(this) }
 
     /** Apps that are never blocked by quotas, schedules or Shabbat: Magen, the launcher, calls, the system and the installer. */
     private fun isEssential(pkg: String): Boolean {
@@ -474,6 +495,7 @@ class GuardService : AccessibilityService() {
         // Every few seconds, not only on events, so a rule that ends releases its app on an idle screen too.
         AppSuspender.sync(this, accessibilityRunning = true)
         AppSuspender.schedule(this)
+        runCatching { if (Store.blockingEnabled) screenGuard.onTick(currentApp) else screenGuard.clear() }
         runCatching {
             val pkg = currentApp.takeIf { it.isNotEmpty() }
             val essential = pkg == null || isEssential(pkg)
