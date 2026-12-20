@@ -91,7 +91,7 @@ class ScreenBlockingIntegrationTest {
         ua = inst.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
         targetClicks.set(0); otherClicks.set(0); fixtureResumed = false; homeResumed = false; targetRect = null; otherRect = null
         val f = IntentFilter(Bus.REPORT)
-        if (android.os.Build.VERSION.SDK_INT >= 33) ctx.registerReceiver(receiver, f, Context.RECEIVER_EXPORTED) else ctx.registerReceiver(receiver, f)
+        androidx.core.content.ContextCompat.registerReceiver(ctx, receiver, f, androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
         ScreenRuleStore.rules.map { it.id }.forEach { ScreenRuleStore.remove(it) }
         shell("settings put secure enabled_accessibility_services $service")
         shell("settings put secure accessibility_enabled 1")
