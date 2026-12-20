@@ -80,16 +80,20 @@ class ScreenGuard(private val svc: GuardService) {
         publish()
     }
 
-    /** Called from the rule tick: removes covers that belong to an app that is no longer in front. */
+    /**
+     * Called from the rule tick. Removes covers that belong to an app that is no longer in front, and re-reads the screen
+     * of the app in front: a rule that was just added, or a change that raised no accessibility event (a scroll, a
+     * view moved by an animation), is then picked up without waiting for the next event.
+     */
     fun onTick(currentPkg: String) {
-        if (covers.isEmpty()) return
-        val front = svc.frontPackage()
-        if (front != null && front != lastPkg) {
+        // A keyboard or a system window (the notification shade) over the app is not the app being left.
+        val front = svc.frontPackage()?.takeUnless { svc.isTransientPackage(it) }
+        if (covers.isNotEmpty() && front != null && front != lastPkg) {
             apply(engine.onPackageLeft(lastPkg, ScreenRuleStore.rules))
             lastPkg = front
             publish()
         }
-        if (currentPkg.isEmpty()) return
+        if (front != null && front != svc.packageName && ScreenRuleStore.rules.any { it.pkg == front }) onEvent(front, null, false)
     }
 
     /** Blocking is paused or the service is stopping: every cover goes and nothing is enforced. */
