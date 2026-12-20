@@ -216,7 +216,7 @@ jobs:
             done
             ls -la "$GITHUB_WORKSPACE/emulator-output" 2>&1 | head -30
             echo "--- logcat (test app, crashes, activity starts) ---"
-            grep -E 'app\.magen\.lock\.test|FATAL EXCEPTION|AndroidRuntime|MagenFixture' "$GITHUB_WORKSPACE/emulator-output/logcat-full.txt" 2>/dev/null | tail -60
+            grep -E 'app\.magen\.lock\.test|FATAL EXCEPTION|AndroidRuntime|MagenFixture' "$GITHUB_WORKSPACE/emulator-output/logcat-full.txt" 2>/dev/null | grep -v AppsFilter | tail -80
           } > "emulator-${GITHUB_SHA::7}.txt"
           git init -q && git checkout -q -b ci-feedback-emulator
           git config user.name "ci" && git config user.email "ci@users.noreply.github.com"

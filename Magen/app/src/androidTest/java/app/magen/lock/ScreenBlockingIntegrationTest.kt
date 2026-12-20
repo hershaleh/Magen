@@ -111,22 +111,29 @@ class ScreenBlockingIntegrationTest {
 
     // ---- helpers -------------------------------------------------------------------------------------------
 
+    private var lastStart = ""
+    /** Starts an activity of the test app like `adb shell am start` (a background process may not start activities itself). */
+    private fun start(cls: String, flags: Int) {
+        lastStart = shell("am start -W -n $testPkg/$cls -f 0x${Integer.toHexString(flags)}").trim().replace("\n", " ")
+    }
+    private val NEW_CLEAR = 0x10008000
+    private val NEW_REORDER = 0x10020000
+
     private fun launchFixture() {
-        ctx.startActivity(Intent().setClassName(testPkg, FixtureActivity::class.java.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        start(FixtureActivity::class.java.name, NEW_CLEAR)
         try {
             waitFor("fixture activity resumed and reporting its bounds") { if (fixtureResumed && targetRect != null) true else null }
         } catch (e: AssertionError) {
             val top = runCatching { shell("dumpsys activity activities").lines().filter { it.contains("topResumedActivity") || it.contains("mResumedActivity") }.joinToString(" | ") }.getOrNull()
-            throw AssertionError(e.message + "; fixtureResumed=$fixtureResumed targetRect=$targetRect top=$top", e)
+            throw AssertionError(e.message + "; start=[$lastStart] fixtureResumed=$fixtureResumed targetRect=$targetRect top=$top", e)
         }
     }
 
     private fun launchHomeThenFixture() {
-        ctx.startActivity(Intent().setClassName(testPkg, HomeFixtureActivity::class.java.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        start(HomeFixtureActivity::class.java.name, NEW_CLEAR)
         waitFor("home fixture resumed") { if (homeResumed) true else null }
         // Opened by tapping the real button, like a person would; it also puts Home underneath in the back stack.
-        val fx = Intent().setClassName(testPkg, FixtureActivity::class.java.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        ctx.startActivity(fx)
+        start(FixtureActivity::class.java.name, 0x10000000)
         waitFor("fixture activity resumed and reporting its bounds") { if (fixtureResumed && targetRect != null) true else null }
     }
 
@@ -215,11 +222,11 @@ class ScreenBlockingIntegrationTest {
         launchHomeThenFixture()
         createComponentRule()
         waitUntil("cover placed") { coverMatchesTarget() }
-        ctx.startActivity(Intent().setClassName(testPkg, HomeFixtureActivity::class.java.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        start(HomeFixtureActivity::class.java.name, NEW_REORDER)
         waitUntil("home in front") { homeResumed }
         waitUntil("cover removed when the screen is not the rule's screen") { guard.coverBounds().isEmpty() }
         assertTrue("state is not 'enforced' on a screen the rule does not describe", state("itc1") != EnfState.ENFORCED_UNCERTAIN && state("itc1") != EnfState.ENFORCED_VERIFIED)
-        ctx.startActivity(Intent().setClassName(testPkg, FixtureActivity::class.java.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        start(FixtureActivity::class.java.name, NEW_REORDER)
         waitUntil("cover back on return") { coverMatchesTarget() }
     }
 
