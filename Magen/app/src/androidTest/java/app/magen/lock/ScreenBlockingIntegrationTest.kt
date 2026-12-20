@@ -113,7 +113,12 @@ class ScreenBlockingIntegrationTest {
 
     private fun launchFixture() {
         ctx.startActivity(Intent().setClassName(testPkg, FixtureActivity::class.java.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        waitFor("fixture activity resumed and reporting its bounds") { if (fixtureResumed && targetRect != null) true else null }
+        try {
+            waitFor("fixture activity resumed and reporting its bounds") { if (fixtureResumed && targetRect != null) true else null }
+        } catch (e: AssertionError) {
+            val top = runCatching { shell("dumpsys activity activities").lines().filter { it.contains("topResumedActivity") || it.contains("mResumedActivity") }.joinToString(" | ") }.getOrNull()
+            throw AssertionError(e.message + "; fixtureResumed=$fixtureResumed targetRect=$targetRect top=$top", e)
+        }
     }
 
     private fun launchHomeThenFixture() {
