@@ -137,4 +137,26 @@ class ScreenRulesTest {
         val blank = ScreenRule(" ", Tree.PKG, RuleKind.SCREEN, "x", Tree.reelsSignature)
         assertEquals(1, ScreenRuleSet.sanitize(listOf(a, a, blank)).size)
     }
+
+    // ---- which class names count as the app's own screen ----------------------------------------------------
+
+    @Test
+    fun onlyTheAppsOwnScreensReplaceTheRememberedActivity() {
+        assertTrue(ActivityNames.accepts("com.example.social.ReelsActivity", "com.example.social"))
+        assertTrue(ActivityNames.accepts("com.example.social.ui.Reels", "com.example.social"))
+        assertTrue(ActivityNames.accepts("org.other.lib.MainActivity", "com.example.social"))
+        assertFalse(ActivityNames.accepts("android.app.AlertDialog", "com.example.social"))
+        assertFalse(ActivityNames.accepts("androidx.appcompat.app.AlertDialog", "com.example.social"))
+        assertFalse(ActivityNames.accepts("android.widget.PopupWindow\$PopupDecorView", "com.example.social"))
+        assertFalse(ActivityNames.accepts("com.google.android.material.bottomsheet.BottomSheetDialog", "com.example.social"))
+        assertFalse(ActivityNames.accepts(null, "com.example.social"))
+        assertFalse(ActivityNames.accepts("", "com.example.social"))
+    }
+
+    @Test
+    fun anEventOlderThanTheFreshnessLimitIsNotUsed() {
+        // The read happens now, but the event that triggered it was delayed far longer than the limit.
+        assertFalse(snap(Tree.reels(), at = 5_000L, eventAt = 2_000L).isFresh(5_100L))
+        assertTrue(snap(Tree.reels(), at = 5_000L, eventAt = 4_500L).isFresh(5_100L))
+    }
 }

@@ -5,7 +5,9 @@ import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.SystemClock
+import android.hardware.display.DisplayManager
 import android.util.DisplayMetrics
+import android.view.Display
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -18,6 +20,7 @@ import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.magen.lock.core.ActivityNames
 import app.magen.lock.core.Candidate
 import app.magen.lock.core.RuleStatus
 import app.magen.lock.core.ScreenAction
@@ -51,7 +54,7 @@ class ScreenGuard(private val svc: GuardService) {
     // ---- enforcement -------------------------------------------------------------------------------------
 
     /** Called for every accessibility event of an app other than Magen. */
-    fun onEvent(pkg: String, className: String?, isStateChange: Boolean) {
+    fun onEvent(pkg: String, className: String?, isStateChange: Boolean, eventTimeMs: Long? = null) {
         if (SelfGuard.isProtectedLoose(pkg)) return
         // A keyboard or a system popup over the app is not "leaving" it, and says nothing about the app's screen.
         if (svc.isTransientPackage(pkg)) return
@@ -60,7 +63,7 @@ class ScreenGuard(private val svc: GuardService) {
             lastPkg = pkg
             activity = null
         }
-        if (isStateChange && className != null && !className.startsWith("android.widget.") && !className.startsWith("android.view.")) activity = className
+        if (isStateChange && ActivityNames.accepts(className, pkg)) activity = className
         val rules = ScreenRuleStore.rules
         val mine = rules.filter { it.pkg == pkg }
         if (mine.isEmpty()) {
@@ -71,7 +74,7 @@ class ScreenGuard(private val svc: GuardService) {
         val now = SystemClock.uptimeMillis()
         if (!isStateChange && now - lastScanAt < SCAN_GAP_MS) return
         lastScanAt = now
-        val snap = snapshot(pkg, now) ?: return
+        val snap = snapshot(pkg, now, eventTimeMs) ?: return
         apply(engine.retain(rules.map { it.id }.toSet()))
         apply(engine.evaluate(rules, snap, now))
         publish()
@@ -120,24 +123,20 @@ class ScreenGuard(private val svc: GuardService) {
 
     // ---- reading the screen ----------------------------------------------------------------------------------
 
+    /** The real size of the display in its current rotation (what node bounds are measured in). */
     private fun screenSize(): Pair<Int, Int> {
-        val wm = svc.getSystemService(WindowManager::class.java)
-        return if (Build.VERSION.SDK_INT >= 30) {
-            val b = wm.currentWindowMetrics.bounds
-            b.width() to b.height()
-        } else {
-            val dm = DisplayMetrics()
-            @Suppress("DEPRECATION")
-            wm.defaultDisplay.getRealMetrics(dm)
-            dm.widthPixels to dm.heightPixels
-        }
+        val dm = DisplayMetrics()
+        val display = svc.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
+        @Suppress("DEPRECATION")
+        display.getRealMetrics(dm)
+        return dm.widthPixels to dm.heightPixels
     }
 
     /**
      * Reads the active window now. Returns null when the window is gone or belongs to another package than the event,
      * which is exactly the stale-event case: such a read must not drive any enforcement.
      */
-    fun snapshot(eventPkg: String?, nowMs: Long): ScreenSnapshot? {
+    fun snapshot(eventPkg: String?, nowMs: Long, eventTimeMs: Long? = null): ScreenSnapshot? {
         val root = svc.rootInActiveWindow ?: return null
         val rootPkg = root.packageName?.toString() ?: return null
         if (eventPkg != null && eventPkg != rootPkg) return null
@@ -162,7 +161,7 @@ class ScreenGuard(private val svc: GuardService) {
         runCatching { walk(root, -1, 0) }
         if (nodes.isEmpty()) return null
         val (w, h) = screenSize()
-        return ScreenSnapshot(rootPkg, eventPkg, activity, nodes, w, h, nowMs, nowMs)
+        return ScreenSnapshot(rootPkg, eventPkg, activity, nodes, w, h, nowMs, eventTimeMs ?: nowMs)
     }
 
     // ---- covers --------------------------------------------------------------------------------------------------
@@ -176,11 +175,23 @@ class ScreenGuard(private val svc: GuardService) {
                 FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT),
             )
         }
-        val lp = svc.overlayParams(r - l, b - t, Gravity.TOP or Gravity.LEFT, t).also { it.x = l }
-        return if (svc.addOverlayView(v, lp)) { covers[id] = v; true } else false
+        val lp = svc.overlayParams(r - l, b - t, Gravity.TOP or Gravity.LEFT, t).also {
+            it.x = l
+            // Without this a display cutout shifts the cover in landscape and it no longer sits on the component.
+            if (Build.VERSION.SDK_INT >= 30) it.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            else if (Build.VERSION.SDK_INT >= 28) it.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        placed[id] = Rect(l, t, r, b)
+        return if (svc.addOverlayView(v, lp)) { covers[id] = v; true } else { placed.remove(id); false }
     }
 
+    /** Where each cover was asked to sit, by rule id (for diagnostics and tests). */
+    private val placed = HashMap<String, Rect>()
+
+    fun coverBounds(): Map<String, Rect> = placed.mapValues { Rect(it.value) }
+
     private fun removeCover(id: String) {
+        placed.remove(id)
         covers.remove(id)?.let { svc.removeOverlayView(it) }
     }
 

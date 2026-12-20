@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="fixture_title" type="id" />
+    <item name="fixture_list" type="id" />
+    <item name="target_button" type="id" />
+    <item name="other_button" type="id" />
+    <item name="home_title" type="id" />
+    <item name="home_list" type="id" />
+</resources>

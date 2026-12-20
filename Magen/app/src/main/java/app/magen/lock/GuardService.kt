@@ -398,7 +398,7 @@ class GuardService : AccessibilityService() {
         updateCapture(pkg, state)
         if (pkg != packageName) {
             runCatching { screenGuard.updateCapture(pkg) }
-            if (Store.blockingEnabled) runCatching { screenGuard.onEvent(pkg, e.className?.toString(), state) }
+            if (Store.blockingEnabled) runCatching { screenGuard.onEvent(pkg, e.className?.toString(), state, e.eventTime) }
         }
 
         scanVideo(pkg)

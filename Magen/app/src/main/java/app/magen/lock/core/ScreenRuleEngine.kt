@@ -121,6 +121,7 @@ class ScreenRuleEngine(private val essential: (String) -> Boolean) {
             val m = rule.signature.evaluate(snap)
             when (m.kind) {
                 MatchKind.NO_MATCH -> {
+                    r.coverFailed = false
                     uncover(rule, r, out)
                     if (r.pendingVerify) {
                         r.pendingVerify = false
@@ -130,7 +131,7 @@ class ScreenRuleEngine(private val essential: (String) -> Boolean) {
                         r.status = RuleStatus(EnfState.NOT_DETECTED, "")
                     }
                 }
-                MatchKind.PARTIAL -> { uncover(rule, r, out); r.pendingVerify = false; r.status = RuleStatus(EnfState.DETECTED_UNCERTAIN, m.reason) }
+                MatchKind.PARTIAL -> { r.coverFailed = false; uncover(rule, r, out); r.pendingVerify = false; r.status = RuleStatus(EnfState.DETECTED_UNCERTAIN, m.reason) }
                 MatchKind.DRIFTED -> { uncover(rule, r, out); r.pendingVerify = false; r.status = RuleStatus(EnfState.NEEDS_REVALIDATION, m.reason) }
                 MatchKind.MATCH -> when (rule.kind) {
                     RuleKind.SCREEN -> enforceScreen(rule, r, nowMs, out)
@@ -178,11 +179,20 @@ class ScreenRuleEngine(private val essential: (String) -> Boolean) {
             found.size > 1 -> { uncover(rule, r, out); r.status = RuleStatus(EnfState.DETECTED_UNCERTAIN, "כמה רכיבים מתאימים (${found.size}): לא נחסם, כדי לא לחסום רכיב לא נכון"); return }
         }
         val n = found[0]
+        // Cover what is actually visible: a partly scrolled-out component must stay blocked, so the bounds are clipped
+        // to the screen. The area check is on the clipped part, so a node that spans the whole screen is still refused.
+        val l = maxOf(n.left, 0); val t = maxOf(n.top, 0)
+        val rr = minOf(n.right, snap.screenWidth); val bb = minOf(n.bottom, snap.screenHeight)
         val screenArea = snap.screenWidth.toLong() * snap.screenHeight.toLong()
-        val inside = n.left >= 0 && n.top >= 0 && n.right <= snap.screenWidth && n.bottom <= snap.screenHeight
-        if (screenArea <= 0 || !inside || n.area * 100 > screenArea * MAX_COVER_PERCENT) {
+        val area = (rr - l).toLong().coerceAtLeast(0) * (bb - t).toLong().coerceAtLeast(0)
+        if (screenArea <= 0 || area <= 0) {
             uncover(rule, r, out)
-            r.status = RuleStatus(EnfState.DETECTED_UNCERTAIN, "גבולות הרכיב חשודים (גדולים מדי או מחוץ למסך): לא נחסם")
+            r.status = RuleStatus(EnfState.DETECTED_UNCERTAIN, "הרכיב מחוץ לאזור הנראה של המסך: לא נחסם")
+            return
+        }
+        if (area * 100 > screenArea * MAX_COVER_PERCENT) {
+            uncover(rule, r, out)
+            r.status = RuleStatus(EnfState.DETECTED_UNCERTAIN, "גבולות הרכיב חשודים (גדולים מדי): לא נחסם")
             return
         }
         if (r.coverFailed) {
@@ -192,11 +202,11 @@ class ScreenRuleEngine(private val essential: (String) -> Boolean) {
             }
             return
         }
-        val b = intArrayOf(n.left, n.top, n.right, n.bottom)
+        val b = intArrayOf(l, t, rr, bb)
         val same = r.covered?.contentEquals(b) == true
         if (!same) {
             r.covered = b
-            out += ScreenAction.Cover(rule.id, n.left, n.top, n.right, n.bottom)
+            out += ScreenAction.Cover(rule.id, l, t, rr, bb)
         }
         r.fallbackUsed = false
         r.status = RuleStatus(EnfState.ENFORCED_UNCERTAIN, "כיסוי מונח על הרכיב. אי אפשר להוכיח שהפעולה חסומה (קיצורי דרך, שירותי נגישות אחרים והתראות עוקפים)")

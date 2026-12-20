@@ -137,6 +137,20 @@ class Signature(val anchors: List<Matcher>, val activity: String? = null) {
     }
 }
 
+/**
+ * Which window-state class names are the app's own screens. Framework dialogs, popups and support-library views must
+ * not replace the remembered activity: after such a dialog closes no new state event may arrive, and a rule that
+ * names an activity would then stay "uncertain" and quietly stop enforcing.
+ */
+object ActivityNames {
+    private val FRAMEWORK = listOf("android.", "androidx.", "com.android.", "com.google.android.material.", "com.google.android.gms.")
+
+    fun accepts(cls: String?, pkg: String): Boolean {
+        if (cls.isNullOrBlank() || FRAMEWORK.any { cls.startsWith(it) }) return false
+        return cls.endsWith("Activity") || cls.startsWith(pkg)
+    }
+}
+
 enum class RuleKind { SCREEN, COMPONENT }
 
 /** What to do if the rule's own action fails. NONE is the default: a failed rule is reported, never widened. */

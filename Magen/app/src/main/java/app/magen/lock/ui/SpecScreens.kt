@@ -532,6 +532,7 @@ private fun ScreenRulesScreen() {
                 !r.enabled -> "כבוי"
                 !r.verified -> "ממתין לאישור, אינו נאכף"
                 service == null -> "לא ידוע: השירות כבוי"
+                !Store.blockingEnabled -> "מושהה: החסימה כבויה כרגע"
                 st == null -> "לא ידוע: טרם נבדק"
                 else -> when (st.state) {
                     app.magen.lock.core.EnfState.DISABLED -> "כבוי"

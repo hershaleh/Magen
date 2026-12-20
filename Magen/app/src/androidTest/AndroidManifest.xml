@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Test-only screens with known view ids. They live in the test APK (package app.magen.lock.test), which is
+         a different app from Magen, so Magen's SelfGuard does not exclude them. -->
+    <application>
+        <activity android:name="app.magen.lock.fixture.FixtureActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
+        <activity android:name="app.magen.lock.fixture.HomeFixtureActivity" android:exported="true" />
+    </application>
+</manifest>

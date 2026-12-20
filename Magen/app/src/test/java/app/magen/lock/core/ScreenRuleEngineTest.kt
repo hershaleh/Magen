@@ -222,14 +222,43 @@ class ScreenRuleEngineTest {
     }
 
     @Test
-    fun aHugeOrOffScreenComponentIsSuspiciousAndNotCovered() {
+    fun aHugeComponentIsSuspiciousAndNotCovered() {
         val huge = Tree.reels().map { if (it.index == 3) Tree.node(3, 0, 1, it.viewId, it.className, clickable = true, l = 0, t = 0, r = Tree.W, b = Tree.H) else it }
-        val off = Tree.reels().map { if (it.index == 3) Tree.node(3, 0, 1, it.viewId, it.className, clickable = true, l = 900, t = 1200, r = 1500, b = 1340) else it }
-        for (nodes in listOf(huge, off)) {
-            val e = engine()
-            assertTrue(e.evaluate(listOf(Tree.componentRule()), snap(nodes), 1_000L).isEmpty())
-            assertEquals(EnfState.DETECTED_UNCERTAIN, e.state("c1"))
-        }
+        val e = engine()
+        assertTrue(e.evaluate(listOf(Tree.componentRule()), snap(huge), 1_000L).isEmpty())
+        assertEquals(EnfState.DETECTED_UNCERTAIN, e.state("c1"))
+    }
+
+    @Test
+    fun aPartlyScrolledOutComponentIsStillCoveredOnItsVisiblePart() {
+        val clipped = Tree.reels().map { if (it.index == 3) Tree.node(3, 0, 1, it.viewId, it.className, clickable = true, l = 900, t = 1900, r = 1040, b = 2100) else it }
+        val c = engine().evaluate(listOf(Tree.componentRule()), snap(clipped), 1_000L).single() as ScreenAction.Cover
+        assertEquals(listOf(900, 1900, 1040, Tree.H), listOf(c.left, c.top, c.right, c.bottom))
+    }
+
+    @Test
+    fun aComponentEntirelyOutsideTheScreenIsNotCovered() {
+        val gone = Tree.reels().map { if (it.index == 3) Tree.node(3, 0, 1, it.viewId, it.className, clickable = true, l = 1200, t = 1200, r = 1300, b = 1300) else it }
+        val e = engine()
+        assertTrue(e.evaluate(listOf(Tree.componentRule()), snap(gone), 1_000L).isEmpty())
+        assertEquals(EnfState.DETECTED_UNCERTAIN, e.state("c1"))
+    }
+
+    @Test
+    fun theCoverNeverExceedsTheComponentOrTheConfiguredShareOfTheScreen() {
+        val a = engine().evaluate(listOf(Tree.componentRule()), snap(Tree.reels()), 1_000L).single() as ScreenAction.Cover
+        val area = (a.right - a.left).toLong() * (a.bottom - a.top)
+        assertEquals(140L * 140L, area)
+        assertTrue(area * 100 <= Tree.W.toLong() * Tree.H * ScreenRuleEngine.MAX_COVER_PERCENT)
+    }
+
+    @Test
+    fun aFailedCoverIsRetriedAfterTheScreenWasLeftAndComesBack() {
+        val e = engine(); val r = listOf(Tree.componentRule())
+        e.evaluate(r, snap(Tree.reels(), at = 1_000L), 1_000L)
+        e.onCoverResult("c1", false)
+        e.evaluate(r, snap(Tree.home(), activity = "A", at = 1_200L), 1_200L)
+        assertTrue(e.evaluate(r, snap(Tree.reels(), at = 1_400L), 1_400L).any { it is ScreenAction.Cover })
     }
 
     @Test
