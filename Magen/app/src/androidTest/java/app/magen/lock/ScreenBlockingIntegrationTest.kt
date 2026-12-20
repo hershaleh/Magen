@@ -71,6 +71,12 @@ class ScreenBlockingIntegrationTest {
         return android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd).use { it.readBytes().toString(Charsets.UTF_8) }
     }
 
+    private fun diag(): String = runCatching {
+        val svc = GuardService.instance
+        val g = svc?.screenGuard
+        "service=${svc?.let { System.identityHashCode(it) }} statuses=${g?.statuses?.mapValues { it.value.state.name + ':' + it.value.detail }} covers=${g?.coverBounds()} truth=$targetRect rules=${ScreenRuleStore.rules.map { it.id + ':' + it.enabled }}"
+    }.getOrElse { "diag failed: $it" }
+
     private fun <T> waitFor(what: String, ms: Long = 12_000, block: () -> T?): T {
         val end = SystemClock.uptimeMillis() + ms
         var last: Throwable? = null
@@ -78,7 +84,7 @@ class ScreenBlockingIntegrationTest {
             try { block()?.let { return it } } catch (t: Throwable) { last = t }
             Thread.sleep(150)
         }
-        fail("Timed out after ${ms}ms waiting for: $what" + (last?.let { " (last error: $it)" } ?: ""))
+        fail("Timed out after ${ms}ms waiting for: $what" + (last?.let { " (last error: $it)" } ?: "") + " [" + diag() + "]")
         throw IllegalStateException()
     }
 
@@ -107,6 +113,8 @@ class ScreenBlockingIntegrationTest {
         runCatching { shell("am force-stop $testPkg") }
         runCatching { shell("settings put secure enabled_accessibility_services \"\"") }
         runCatching { shell("settings put secure accessibility_enabled 0") }
+        // The next test must not pick up this test's service instance while it is still shutting down.
+        runCatching { val end = SystemClock.uptimeMillis() + 10_000; while (GuardService.instance != null && SystemClock.uptimeMillis() < end) Thread.sleep(100) }
     }
 
     // ---- helpers -------------------------------------------------------------------------------------------
