@@ -214,6 +214,9 @@ class GuardService : AccessibilityService() {
 
     internal fun removeOverlayView(v: View) = removeOverlay(v)
 
+    internal fun updateOverlayView(v: View, lp: WindowManager.LayoutParams): Boolean =
+        runCatching { getSystemService(WindowManager::class.java).updateViewLayout(v, lp) }.isSuccess
+
     private fun addOverlay(v: View, lp: WindowManager.LayoutParams): Boolean =
         runCatching { getSystemService(WindowManager::class.java).addView(v, lp) }.isSuccess
 

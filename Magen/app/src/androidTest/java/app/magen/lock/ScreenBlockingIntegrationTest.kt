@@ -151,7 +151,7 @@ class ScreenBlockingIntegrationTest {
     private fun readTarget() = waitFor("a readable snapshot of the fixture screen") {
         val snap = guard.snapshot(testPkg, SystemClock.uptimeMillis())
         val c = snap?.let { s -> SignatureBuilder.candidates(s).firstOrNull { it.node.viewId?.endsWith(":id/target_button") == true && it.usable } }
-        if (snap != null && c != null) snap to c else null
+        if (snap != null && c != null && snap.activity?.endsWith("FixtureActivity") == true && !snap.activity!!.endsWith("HomeFixtureActivity")) snap to c else null
     }
 
     private fun createComponentRule(): ScreenRule {
@@ -166,7 +166,11 @@ class ScreenBlockingIntegrationTest {
     private fun state(id: String) = guard.statuses[id]?.state
 
     private fun coverMatchesTarget(tol: Int = 6): Boolean {
-        val c = guard.coverBounds()["itc1"] ?: return false
+        guard.coverBounds()["itc1"] ?: return false
+        // The window really on screen, not only the rectangle that was asked for.
+        var w: Rect? = null
+        inst.runOnMainSync { w = guard.coverWindowBounds()["itc1"] }
+        val c = w ?: return false
         val t = truthOfTarget()
         return Math.abs(c.left - t.left) <= tol && Math.abs(c.top - t.top) <= tol && Math.abs(c.right - t.right) <= tol && Math.abs(c.bottom - t.bottom) <= tol
     }

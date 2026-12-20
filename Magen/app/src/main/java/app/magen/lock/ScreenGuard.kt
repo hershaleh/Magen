@@ -171,6 +171,17 @@ class ScreenGuard(private val svc: GuardService) {
     // ---- covers --------------------------------------------------------------------------------------------------
 
     private fun placeCover(id: String, l: Int, t: Int, r: Int, b: Int): Boolean {
+        val wanted = Rect(l, t, r, b)
+        // The same place again: leave the window alone. Removing and re-adding it on every read would leave short gaps
+        // in which a touch reaches the component, and would flicker.
+        if (covers.containsKey(id) && placed[id] == wanted) return true
+        covers[id]?.let { existing ->
+            val lp0 = existing.layoutParams as? WindowManager.LayoutParams
+            if (lp0 != null) {
+                lp0.width = r - l; lp0.height = b - t; lp0.x = l; lp0.y = t
+                if (svc.updateOverlayView(existing, lp0)) { placed[id] = wanted; return true }
+            }
+        }
         removeCover(id)
         val v = FrameLayout(svc).apply {
             setBackgroundColor(0xE6222222.toInt())
@@ -193,6 +204,12 @@ class ScreenGuard(private val svc: GuardService) {
     private val placed = HashMap<String, Rect>()
 
     fun coverBounds(): Map<String, Rect> = placed.mapValues { Rect(it.value) }
+
+    /** Where the cover windows really are on the screen right now (main thread). For tests and diagnostics. */
+    fun coverWindowBounds(): Map<String, Rect> = covers.mapValues { (_, v) ->
+        val loc = IntArray(2); v.getLocationOnScreen(loc)
+        Rect(loc[0], loc[1], loc[0] + v.width, loc[1] + v.height)
+    }
 
     private fun removeCover(id: String) {
         placed.remove(id)
