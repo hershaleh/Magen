@@ -22,12 +22,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.magen.lock.core.ActivityNames
 import app.magen.lock.core.Candidate
+import app.magen.lock.core.MatchKind
 import app.magen.lock.core.RuleStatus
 import app.magen.lock.core.ScreenAction
 import app.magen.lock.core.ScreenRule
 import app.magen.lock.core.ScreenRuleEngine
 import app.magen.lock.core.ScreenSnapshot
 import app.magen.lock.core.SelfGuard
+import app.magen.lock.core.Signature
 import app.magen.lock.core.SignatureBuilder
 import app.magen.lock.core.UiNode
 
@@ -47,6 +49,12 @@ class ScreenGuard(private val svc: GuardService) {
     private var lastPkg = ""
     private var activity: String? = null
 
+    /** Reads the screen as a picture for rules with an OCR condition (see [VisualReader]). Off unless the person opted in. */
+    val reader by lazy { VisualReader(svc) }
+
+    /** Counts events that mean the screen changed, so a picture taken before them is never used afterwards. */
+    private var generation = 0L
+
     /** Status of every rule as the engine last saw it. Compose state, so the rules screen follows it. */
     var statuses by mutableStateOf<Map<String, RuleStatus>>(emptyMap())
         private set
@@ -62,7 +70,9 @@ class ScreenGuard(private val svc: GuardService) {
             apply(engine.onPackageLeft(lastPkg, ScreenRuleStore.rules))
             lastPkg = pkg
             activity = null
+            screenChanged()
         }
+        if (isStateChange) screenChanged()
         if (isStateChange && ActivityNames.accepts(className, pkg)) activity = className
         val rules = ScreenRuleStore.rules
         val mine = rules.filter { it.pkg == pkg }
@@ -78,6 +88,33 @@ class ScreenGuard(private val svc: GuardService) {
         apply(engine.retain(rules.map { it.id }.toSet()))
         apply(engine.evaluate(rules, snap, now))
         publish()
+        requestVisualIfNeeded(mine, snap)
+    }
+
+    /** The picture of the screen is no longer of the screen in front: a window change, a scroll or an action of ours. */
+    private fun screenChanged() { generation++ }
+
+    /** A scroll raises no state change but moves the content; the picture taken before it must not be used after. */
+    fun onScroll(pkg: String) { if (pkg == lastPkg) screenChanged() }
+
+    /**
+     * A picture is taken only when OCR is on and a rule with an OCR condition already matches the screen by its
+     * structure (view ids and activity): a screen that cannot be one of the rules is never read.
+     */
+    private fun requestVisualIfNeeded(mine: List<ScreenRule>, snap: ScreenSnapshot) {
+        if (!OcrSettings.enabled) return
+        val wanted = mine.any { r ->
+            r.enabled && r.verified && r.signature.visual.isNotEmpty() && r.problems().isEmpty() &&
+                Signature(r.signature.anchors, r.signature.activity).evaluate(snap).kind == MatchKind.MATCH
+        }
+        if (wanted) reader.maybeCapture(snap, generation) { reevaluate() }
+    }
+
+    /** A new picture arrived: look at the screen again, now with it. */
+    private fun reevaluate() {
+        if (!Store.blockingEnabled) return
+        val front = svc.frontPackage()?.takeUnless { svc.isTransientPackage(it) } ?: return
+        if (front != svc.packageName) onEvent(front, null, false)
     }
 
     /**
@@ -94,6 +131,7 @@ class ScreenGuard(private val svc: GuardService) {
             publish()
         }
         if (front != null && front != svc.packageName && ScreenRuleStore.rules.any { it.pkg == front }) onEvent(front, null, false)
+        reader.idleCheck()
     }
 
     /** Blocking is paused or the service is stopping: every cover goes and nothing is enforced. */
@@ -101,7 +139,11 @@ class ScreenGuard(private val svc: GuardService) {
         covers.keys.toList().forEach { removeCover(it) }
         removeCapture()
         statuses = emptyMap()
+        reader.stop()
     }
+
+    /** The service is going away: free the OCR engine too. */
+    fun shutdown() { clear(); reader.shutdown() }
 
     private fun publish() {
         val s = engine.statuses
@@ -110,8 +152,8 @@ class ScreenGuard(private val svc: GuardService) {
 
     private fun apply(actions: List<ScreenAction>) {
         for (a in actions) when (a) {
-            is ScreenAction.GoBack -> { svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); note("screen_rule_back", a.ruleId) }
-            is ScreenAction.GoHome -> { svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME); note("screen_rule_home", a.ruleId) }
+            is ScreenAction.GoBack -> { screenChanged(); reader.forget(); svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); note("screen_rule_back", a.ruleId) }
+            is ScreenAction.GoHome -> { screenChanged(); reader.forget(); svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME); note("screen_rule_home", a.ruleId) }
             is ScreenAction.Cover -> engine.onCoverResult(a.ruleId, placeCover(a.ruleId, a.left, a.top, a.right, a.bottom))
             is ScreenAction.Uncover -> removeCover(a.ruleId)
             is ScreenAction.AutoDisable -> {
@@ -165,7 +207,7 @@ class ScreenGuard(private val svc: GuardService) {
         runCatching { walk(root, -1, 0) }
         if (nodes.isEmpty()) return null
         val (w, h) = screenSize()
-        return ScreenSnapshot(rootPkg, eventPkg, activity, nodes, w, h, nowMs, eventTimeMs ?: nowMs)
+        return ScreenSnapshot(rootPkg, eventPkg, activity, nodes, w, h, nowMs, eventTimeMs ?: nowMs, generation, if (OcrSettings.enabled) reader.latest else null)
     }
 
     // ---- covers --------------------------------------------------------------------------------------------------

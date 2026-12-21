@@ -6,5 +6,7 @@
         <activity android:name="app.magen.lock.fixture.FixtureActivity" android:exported="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
         <activity android:name="app.magen.lock.fixture.HomeFixtureActivity" android:exported="true" />
+        <activity android:name="app.magen.lock.fixture.OcrFixtureActivity" android:exported="true" />
+        <activity android:name="app.magen.lock.fixture.SecureOcrFixtureActivity" android:exported="true" />
     </application>
 </manifest>

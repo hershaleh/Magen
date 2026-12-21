@@ -5,7 +5,8 @@ package app.magen.lock.core
  * what it had. Rules that arrive this way are cleaned by [ScreenRuleSet.sanitize]; a decoded rule keeps its stored
  * `verified` flag, but [ScreenRuleCodec.decode] with `trusted = false` (imports) clears it so nothing enforces unreviewed.
  *
- * Format: one rule per line: id;pkg;kind;label;fallback;enabled;verified;activity;target;anchor|anchor|...
+ * Format: one rule per line: id;pkg;kind;label;fallback;enabled;verified;activity;target;anchor|anchor|...;ocr|ocr...
+ * where an ocr condition is text@minConfidence (escaped). Older lines without the last field are still read.
  * where a matcher is v=..,c=..,t=..,d=..,k=..,p=.. (escaped, omitted when unset).
  */
 object ScreenRuleCodec {
@@ -41,6 +42,7 @@ object ScreenRuleCodec {
             RuleCodec.esc(r.id), RuleCodec.esc(r.pkg), r.kind.name, RuleCodec.esc(r.label), r.fallback.name,
             if (r.enabled) "1" else "0", if (r.verified) "1" else "0", RuleCodec.esc(r.signature.activity ?: ""),
             r.target?.let { enc(it) } ?: "", r.signature.anchors.joinToString("|") { enc(it) },
+            r.signature.visual.joinToString("|") { "${RuleCodec.esc(it.text)}@${it.minConfidence}" },
         ).joinToString(";")
     }
 
@@ -50,7 +52,7 @@ object ScreenRuleCodec {
         for (line in text.split("\n")) {
             if (line.isBlank()) continue
             val f = line.split(";")
-            if (f.size != 10) return null
+            if (f.size != 10 && f.size != 11) return null
             val id = RuleCodec.unesc(f[0]) ?: return null
             val pkg = RuleCodec.unesc(f[1]) ?: return null
             val kind = runCatching { RuleKind.valueOf(f[2]) }.getOrNull() ?: return null
@@ -59,7 +61,12 @@ object ScreenRuleCodec {
             val activity = (RuleCodec.unesc(f[7]) ?: return null).ifEmpty { null }
             val target = if (f[8].isEmpty()) null else (dec(f[8]) ?: return null)
             val anchors = if (f[9].isEmpty()) emptyList() else f[9].split("|").map { dec(it) ?: return null }
-            out += ScreenRule(id, pkg, kind, label, Signature(anchors, activity), target, fb, f[5] == "1", trusted && f[6] == "1")
+            val visual = if (f.size < 11 || f[10].isEmpty()) emptyList() else f[10].split("|").map { v ->
+                val at = v.lastIndexOf('@')
+                if (at < 1) return null
+                VisualAnchor(RuleCodec.unesc(v.substring(0, at)) ?: return null, v.substring(at + 1).toIntOrNull() ?: return null)
+            }
+            out += ScreenRule(id, pkg, kind, label, Signature(anchors, activity, visual), target, fb, f[5] == "1", trusted && f[6] == "1")
         }
         return ScreenRuleSet.sanitize(out)
     }

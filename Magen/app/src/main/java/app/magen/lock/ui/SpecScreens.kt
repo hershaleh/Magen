@@ -58,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import app.magen.lock.AppSuspender
 import app.magen.lock.Catalog
 import app.magen.lock.GuardService
+import app.magen.lock.OcrSettings
 import app.magen.lock.ScreenRuleStore
 import app.magen.lock.Policy
 import app.magen.lock.SettingsCat
@@ -525,6 +526,7 @@ private fun ScreenRulesScreen() {
                 android.widget.Toast.makeText(context, "פתח את האפליקציה והמסך הרצויים, ולחץ על הכפתור הצף", android.widget.Toast.LENGTH_LONG).show()
             },
         ) { Text("הוסף חסימה מתוך מסך") }
+        OcrCard(service)
         if (rules.isEmpty()) SpecCard("אין כללים", "כללים נוצרים רק מתוך מסך אמיתי: מזהים יציבים נדרשים, ואפליקציה שאינה חושפת אותם לא תוצע לחסימה.")
         rules.forEach { r ->
             val st = statuses[r.id]
@@ -547,8 +549,39 @@ private fun ScreenRulesScreen() {
                 }
             }
             val kind = if (r.kind == app.magen.lock.core.RuleKind.SCREEN) "מסך" else "רכיב"
-            SpecCard("$kind: ${r.label}", "אפליקציה: ${r.pkg}. מצב: $stateText." + (st?.detail?.takeIf { it.isNotBlank() && r.enabled && r.verified }?.let { " $it" } ?: ""))
+            val visualText = if (r.signature.visual.isEmpty()) "" else " תנאי OCR: " + when {
+                !OcrSettings.enabled -> "זיהוי הטקסט החזותי כבוי, הכלל אינו נאכף."
+                st == null || service == null -> "לא ידוע."
+                else -> when (st.visual) {
+                    app.magen.lock.core.VisualOutcome.FOUND -> "הטקסט זוהה בביטחון."
+                    app.magen.lock.core.VisualOutcome.UNCERTAIN -> "זיהוי לא ודאי: לא נחסם."
+                    app.magen.lock.core.VisualOutcome.ABSENT -> "הטקסט לא נמצא."
+                    app.magen.lock.core.VisualOutcome.STALE -> "הקריאה ישנה או של מסך אחר: לא נחסם."
+                    app.magen.lock.core.VisualOutcome.UNAVAILABLE -> "אין קריאה שמישה: לא נחסם."
+                    app.magen.lock.core.VisualOutcome.WAITING -> "ממתין לקריאה."
+                    else -> "המבנה אינו תואם, לא נקרא."
+                }
+            }
+            SpecCard("$kind: ${r.label}", "אפליקציה: ${r.pkg}. מצב: $stateText.$visualText" + (st?.detail?.takeIf { it.isNotBlank() && r.enabled && r.verified }?.let { " $it" } ?: ""))
+            var editing by remember(r.id) { mutableStateOf(false) }
+            var phrase by remember(r.id) { mutableStateOf(r.signature.visual.firstOrNull()?.text ?: "") }
+            if (editing) {
+                OutlinedTextField(value = phrase, onValueChange = { phrase = it }, label = { Text("טקסט שחייב להופיע על המסך (OCR)") }, singleLine = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        val list = if (phrase.isBlank()) emptyList() else listOf(app.magen.lock.core.VisualAnchor(phrase.trim()))
+                        if (ScreenRuleStore.setVisual(r.id, list)) editing = false
+                        else android.widget.Toast.makeText(context, "לא ניתן לשמור (נעול, טקסט קצר מדי, או כלל שאינו כלל מסך עם Activity)", android.widget.Toast.LENGTH_LONG).show()
+                    }) { Text("שמור") }
+                    OutlinedButton(onClick = { editing = false }) { Text("בטל") }
+                }
+                Text("הטקסט הוא תנאי נוסף למבנה המסך ואינו מחליף אותו. אחרי השמירה יש לאשר את הכלל מחדש.", style = MaterialTheme.typography.bodySmall)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!r.verified) OutlinedButton(onClick = {
+                    if (!ScreenRuleStore.confirm(r.id)) android.widget.Toast.makeText(context, "לא ניתן לאשר: הכלל נעול או חלש מדי", android.widget.Toast.LENGTH_SHORT).show()
+                }) { Text("אשר כלל") }
+                if (r.kind == app.magen.lock.core.RuleKind.SCREEN && OcrSettings.supported) OutlinedButton(onClick = { editing = !editing }) { Text("טקסט OCR") }
                 OutlinedButton(onClick = {
                     if (!ScreenRuleStore.setEnabled(r.id, !r.enabled)) {
                         android.widget.Toast.makeText(context, "השינוי נעול כעת", android.widget.Toast.LENGTH_SHORT).show()
@@ -566,6 +599,39 @@ private fun ScreenRulesScreen() {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** The opt-in switch for reading the screen as a picture, and what the last reading was (counts only, never the text). */
+@Composable
+private fun OcrCard(service: GuardService?) {
+    val context = LocalContext.current
+    SpecCard("זיהוי טקסט חזותי (OCR)", "קורא טקסט שמופיע על המסך גם כשהוא אינו נחשף לשירות הנגישות, כתנאי נוסף בכלל מסך. כבוי כברירת מחדל.") {
+        if (!OcrSettings.supported) {
+            Text("דורש Android 11 ומעלה (צילום מסך דרך שירות הנגישות). במכשיר הזה OCR אינו זמין.")
+            return@SpecCard
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("הפעל OCR", Modifier.weight(1f))
+            Switch(checked = OcrSettings.enabled, onCheckedChange = {
+                if (!OcrSettings.setEnabled(it)) android.widget.Toast.makeText(context, "השינוי נעול כעת", android.widget.Toast.LENGTH_SHORT).show()
+            })
+        }
+        val info = service?.screenGuard?.reader?.info
+        Text(
+            when {
+                !OcrSettings.enabled -> "כבוי: כללים עם תנאי OCR אינם נאכפים."
+                service == null -> "לא ידוע: שירות הנגישות כבוי."
+                info == null -> "מופעל. טרם נקרא מסך (קריאה מתבצעת רק במסך שמבנהו תואם כלל עם תנאי OCR)."
+                else -> when (info.status) {
+                    app.magen.lock.core.OcrStatus.OK -> "קריאה אחרונה: זוהו ${info.lines} שורות (${info.durationMs} ms)."
+                    app.magen.lock.core.OcrStatus.BLANK_IMAGE -> "הקריאה האחרונה: תמונה ריקה או חסומה (חלון מוגן?). לא נחסם."
+                    app.magen.lock.core.OcrStatus.NO_IMAGE -> "הקריאה האחרונה: לא ניתן היה לצלם (${info.detail}). לא נחסם."
+                    app.magen.lock.core.OcrStatus.FAILED -> "הקריאה האחרונה נכשלה (${info.detail}). לא נחסם."
+                }
+            },
+        )
+        Text("העיבוד מקומי בלבד: תמונות וטקסט אינם נשמרים ואינם נשלחים. חלונות מוגנים (FLAG_SECURE) אינם ניתנים לצילום.", style = MaterialTheme.typography.bodySmall)
     }
 }
 

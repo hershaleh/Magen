@@ -22,7 +22,12 @@ enum class EnfState {
     FAILED,
 }
 
-class RuleStatus(val state: EnfState, val detail: String)
+/**
+ * [visual] says what the rule's OCR condition found, separately from [state]: text recognised (FOUND), recognition
+ * not certain (UNCERTAIN/STALE/UNAVAILABLE), the rule matching, the action taken and the action verified are all
+ * different facts and are reported as such.
+ */
+class RuleStatus(val state: EnfState, val detail: String, val visual: VisualOutcome = VisualOutcome.NOT_USED)
 
 sealed class ScreenAction {
     abstract val ruleId: String
@@ -126,7 +131,7 @@ class ScreenRuleEngine(private val essential: (String) -> Boolean) {
                     if (r.pendingVerify) {
                         r.pendingVerify = false
                         r.attempts = 0
-                        r.status = RuleStatus(EnfState.ENFORCED_VERIFIED, "המסך נסגר לאחר החזרה")
+                        r.status = RuleStatus(EnfState.ENFORCED_VERIFIED, if (rule.signature.visual.isNotEmpty()) "היעד אינו מופיע עוד לאחר החזרה" else "המסך נסגר לאחר החזרה")
                     } else if (r.status.state != EnfState.FAILED || nowMs >= r.cooldownUntil) {
                         r.status = RuleStatus(EnfState.NOT_DETECTED, "")
                     }
@@ -137,6 +142,11 @@ class ScreenRuleEngine(private val essential: (String) -> Boolean) {
                     RuleKind.SCREEN -> enforceScreen(rule, r, nowMs, out)
                     RuleKind.COMPONENT -> enforceComponent(rule, r, snap, nowMs, out)
                 }
+            }
+            if (rule.signature.visual.isNotEmpty()) {
+                val v = if (m.visual == VisualOutcome.NOT_USED) VisualOutcome.NOT_NEEDED else m.visual
+                val detail = if (r.status.state == EnfState.NOT_DETECTED && m.visual != VisualOutcome.NOT_USED) m.reason else r.status.detail
+                r.status = RuleStatus(r.status.state, detail, v)
             }
         }
         return out

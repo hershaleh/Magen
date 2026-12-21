@@ -51,6 +51,10 @@ class ScreenSnapshot(
     val screenHeight: Int,
     val capturedAtMs: Long,
     val eventAtMs: Long? = null,
+    /** Counts "the screen changed" events (see [VisualRead.generation]); only the OCR condition uses it. */
+    val screenGeneration: Long = 0,
+    /** The latest OCR pass, if OCR is on. Never used for anything but a rule's OCR condition. */
+    val visual: VisualRead? = null,
 ) {
     fun isFresh(nowMs: Long, maxAgeMs: Long = MAX_AGE_MS): Boolean =
         pkg != null && (eventPkg == null || eventPkg == pkg) &&
@@ -95,10 +99,10 @@ class Matcher(
 
 enum class MatchKind { NO_MATCH, PARTIAL, DRIFTED, MATCH }
 
-class MatchResult(val kind: MatchKind, val reason: String)
+class MatchResult(val kind: MatchKind, val reason: String, val visual: VisualOutcome = VisualOutcome.NOT_USED)
 
 /** What identifies a screen: its anchors, and optionally the activity (window class) it lives in. */
-class Signature(val anchors: List<Matcher>, val activity: String? = null) {
+class Signature(val anchors: List<Matcher>, val activity: String? = null, val visual: List<VisualAnchor> = emptyList()) {
     /** Reasons this signature is too weak to enforce on; empty when it is acceptable. */
     fun problems(): List<String> {
         val p = ArrayList<String>()
@@ -107,6 +111,9 @@ class Signature(val anchors: List<Matcher>, val activity: String? = null) {
         if (anchors.any { it.constraints == 0 }) p += "עוגן ריק"
         if (anchors.none { it.strong }) p += "אין מזהה יציב (view id): זיהוי לפי טקסט או מיקום בלבד אינו אמין"
         if (anchors.size < 2 && activity.isNullOrBlank()) p += "עוגן יחיד בלי Activity: זיהוי חלש"
+        if (visual.size > MAX_VISUAL) p += "יותר מדי תנאי OCR"
+        if (visual.isNotEmpty() && activity.isNullOrBlank()) p += "תנאי OCR דורש Activity: טקסט חזותי לבדו אינו מזהה מסך"
+        visual.forEach { p += it.problems() }
         return p
     }
 
@@ -123,6 +130,7 @@ class Signature(val anchors: List<Matcher>, val activity: String? = null) {
             val hit = s.nodes.any { a.matches(it, s.nodes) }
             if (hit) matched++ else if (s.nodes.any { a.drifted(it, s.nodes) }) drifted = true
         }
+        if (matched == anchors.size && activityOk && visual.isNotEmpty()) return evaluateVisual(s)
         return when {
             matched == anchors.size && activityOk -> MatchResult(MatchKind.MATCH, "כל העוגנים נמצאו")
             matched == anchors.size -> MatchResult(MatchKind.PARTIAL, "העוגנים נמצאו אך ה-Activity לא תואם או לא ידוע")
@@ -132,8 +140,20 @@ class Signature(val anchors: List<Matcher>, val activity: String? = null) {
         }
     }
 
+    /** The structure matched; now the OCR condition decides. Only a confident, current read gives MATCH. */
+    private fun evaluateVisual(s: ScreenSnapshot): MatchResult {
+        val (outcome, why) = VisualText.evaluate(visual, s.visual, s)
+        val kind = when (outcome) {
+            VisualOutcome.FOUND -> MatchKind.MATCH
+            VisualOutcome.ABSENT -> MatchKind.NO_MATCH
+            else -> MatchKind.PARTIAL
+        }
+        return MatchResult(kind, why, outcome)
+    }
+
     companion object {
         const val MAX_ANCHORS = 6
+        const val MAX_VISUAL = 3
     }
 }
 
@@ -178,6 +198,10 @@ class ScreenRule(
     fun copy(enabled: Boolean = this.enabled, verified: Boolean = this.verified) =
         ScreenRule(id, pkg, kind, label, signature, target, fallback, enabled, verified)
 
+    /** The same rule with other OCR conditions. The signature changed, so the person must confirm it again. */
+    fun withVisual(visual: List<VisualAnchor>) =
+        ScreenRule(id, pkg, kind, label, Signature(signature.anchors, signature.activity, visual), target, fallback, enabled, verified = false)
+
     /** Why this rule cannot be used at all (structure, not state), empty when sound. */
     fun problems(): List<String> {
         val p = ArrayList(signature.problems())
@@ -187,6 +211,7 @@ class ScreenRule(
         if (kind == RuleKind.SCREEN && target != null) p += "כלל מסך אינו מקבל יעד"
         if (kind == RuleKind.SCREEN && fallback == Fallback.BACK) p += "חלופה לא תואמת למסך"
         if (kind == RuleKind.COMPONENT && fallback == Fallback.HOME) p += "חלופה לא תואמת לרכיב"
+        if (kind == RuleKind.COMPONENT && signature.visual.isNotEmpty()) p += "תנאי OCR נתמך רק בכלל מסך"
         return p
     }
 }

@@ -65,4 +65,28 @@ object ScreenRuleStore {
         save(rules.filter { it.id != id })
         return true
     }
+
+    /**
+     * Sets the OCR conditions of a screen rule. The rule needs the person's confirmation again afterwards. Refused while
+     * read-only (it narrows what the rule blocks), when the result would have problems, or when OCR is not available.
+     */
+    @Synchronized
+    fun setVisual(id: String, visual: List<app.magen.lock.core.VisualAnchor>): Boolean {
+        if (RuleStore.readOnly) return false
+        val r = rules.firstOrNull { it.id == id } ?: return false
+        val next = r.withVisual(visual)
+        if (next.problems().isNotEmpty()) return false
+        save(rules.map { if (it.id == id) next else it })
+        return true
+    }
+
+    /** The person confirmed the rule against the real screen. A rule with problems cannot be confirmed. */
+    @Synchronized
+    fun confirm(id: String): Boolean {
+        if (RuleStore.readOnly) return false
+        val r = rules.firstOrNull { it.id == id } ?: return false
+        if (r.problems().isNotEmpty()) return false
+        save(rules.map { if (it.id == id) r.copy(verified = true) else it })
+        return true
+    }
 }

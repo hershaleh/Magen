@@ -6,4 +6,7 @@
     <item name="other_button" type="id" />
     <item name="home_title" type="id" />
     <item name="home_list" type="id" />
+    <item name="ocr_title" type="id" />
+    <item name="ocr_button" type="id" />
+    <item name="ocr_canvas" type="id" />
 </resources>

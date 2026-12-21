@@ -149,7 +149,7 @@ class GuardService : AccessibilityService() {
         RuleRuntime.flush()
         removeCover()
         removeCapture()
-        runCatching { screenGuard.clear() }
+        runCatching { screenGuard.shutdown() }
         // Warn when protection is switched off (by hand, by the system or by a crash of the service).
         if (Store.hasPin && Store.protect && !Store.uninstallAllowed()) notifyServiceOff()
         runCatching { unregisterReceiver(screenOff) }
@@ -392,6 +392,11 @@ class GuardService : AccessibilityService() {
 
     override fun onAccessibilityEvent(e: AccessibilityEvent) {
         val pkg = e.packageName?.toString() ?: return
+        if (e.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
+            // Only tells the OCR condition that its picture is out of date; nothing else reacts to scrolling.
+            if (pkg != packageName) runCatching { screenGuard.onScroll(pkg) }
+            return
+        }
         val state = e.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
         if (state) onForeground(pkg, e.className?.toString())
         if (state) tickRules()

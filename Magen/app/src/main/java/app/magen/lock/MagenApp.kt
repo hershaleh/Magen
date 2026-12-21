@@ -10,6 +10,7 @@ class MagenApp : Application() {
         Store.init(this)
         RuleStore.init(this)
         ScreenRuleStore.init(this)
+        OcrSettings.init(this)
         ExtrasStore.init(this)
         BlockGroups.init(this)
     }

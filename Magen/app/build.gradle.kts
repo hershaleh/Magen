@@ -71,6 +71,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.6")
     // Compose UI test APIs reference forceEnableAppTracing(); keep app/test variants consistent.
     implementation("androidx.tracing:tracing:1.2.0")
+    // Local OCR (Apache-2.0). Hebrew and English data ship in assets/tessdata; nothing is downloaded.
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.7.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
