@@ -49,7 +49,7 @@ class TesseractRecognizer(private val ctx: Context) : TextRecognizer {
             runCatching { t.recycle() }
             throw IllegalStateException("tesseract init failed")
         }
-        t.pageSegMode = TessBaseAPI.PageSegMode.PSM_SPARSE_TEXT
+        t.setPageSegMode(TessBaseAPI.PageSegMode.PSM_SPARSE_TEXT)
         api = t
         return t
     }
