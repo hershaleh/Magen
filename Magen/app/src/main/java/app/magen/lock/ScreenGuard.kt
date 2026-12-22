@@ -62,7 +62,7 @@ class ScreenGuard(private val svc: GuardService) {
     // ---- enforcement -------------------------------------------------------------------------------------
 
     /** Called for every accessibility event of an app other than Magen. */
-    fun onEvent(pkg: String, className: String?, isStateChange: Boolean, eventTimeMs: Long? = null) {
+    fun onEvent(pkg: String, className: String?, isStateChange: Boolean, eventTimeMs: Long? = null, force: Boolean = false) {
         if (SelfGuard.isProtectedLoose(pkg)) return
         // A keyboard or a system popup over the app is not "leaving" it, and says nothing about the app's screen.
         if (svc.isTransientPackage(pkg)) return
@@ -82,7 +82,7 @@ class ScreenGuard(private val svc: GuardService) {
             return
         }
         val now = SystemClock.uptimeMillis()
-        if (!isStateChange && now - lastScanAt < SCAN_GAP_MS) return
+        if (!isStateChange && !force && now - lastScanAt < SCAN_GAP_MS) return
         lastScanAt = now
         val snap = snapshot(pkg, now, eventTimeMs) ?: return
         apply(engine.retain(rules.map { it.id }.toSet()))
@@ -114,7 +114,7 @@ class ScreenGuard(private val svc: GuardService) {
     private fun reevaluate() {
         if (!Store.blockingEnabled) return
         val front = svc.frontPackage()?.takeUnless { svc.isTransientPackage(it) } ?: return
-        if (front != svc.packageName) onEvent(front, null, false)
+        if (front != svc.packageName) onEvent(front, null, false, force = true)
     }
 
     /**

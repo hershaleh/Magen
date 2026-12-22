@@ -132,6 +132,8 @@ class ScreenRuleEngine(private val essential: (String) -> Boolean) {
                         r.pendingVerify = false
                         r.attempts = 0
                         r.status = RuleStatus(EnfState.ENFORCED_VERIFIED, if (rule.signature.visual.isNotEmpty()) "היעד אינו מופיע עוד לאחר החזרה" else "המסך נסגר לאחר החזרה")
+                    } else if (r.status.state == EnfState.ENFORCED_VERIFIED) {
+                        // Keep the last proof until the screen shows up again: it must not vanish at the next read.
                     } else if (r.status.state != EnfState.FAILED || nowMs >= r.cooldownUntil) {
                         r.status = RuleStatus(EnfState.NOT_DETECTED, "")
                     }

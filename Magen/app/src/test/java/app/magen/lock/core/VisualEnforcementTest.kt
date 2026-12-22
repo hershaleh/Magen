@@ -122,4 +122,13 @@ class VisualEnforcementTest {
         }
         assertEquals(ScreenRuleEngine.MAX_ATTEMPTS, backs)
     }
+
+    @Test
+    fun theLastProofOfAnEnforcementIsKeptUntilTheScreenComesBack() {
+        val e = engine()
+        e.run(Tree.read("ריקוד" to 92))
+        e.run(Tree.read("חדשות" to 92, at = 2_000L), at = 2_100L)
+        e.evaluate(listOf(rule), Tree.snap(Tree.home(), at = 3_000L), 3_000L)
+        assertEquals(EnfState.ENFORCED_VERIFIED, e.statusOf("r1")!!.state)
+    }
 }
