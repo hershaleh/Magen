@@ -58,7 +58,7 @@ class TesseractRecognizer(private val ctx: Context) : TextRecognizer {
     override fun recognize(bitmap: Bitmap): List<OcrLine> {
         val t = engine()
         t.setImage(bitmap)
-        t.utf8Text // runs the recognition
+        t.getUTF8Text() // runs the recognition
         val it = t.resultIterator ?: return emptyList()
         val out = ArrayList<OcrLine>()
         try {
