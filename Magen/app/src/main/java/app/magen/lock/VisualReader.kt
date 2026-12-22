@@ -100,6 +100,7 @@ class VisualReader(private val svc: GuardService, @Volatile internal var recogni
     }
 
     /** Worker thread: picture to lines. Everything is released before the result is handed over. */
+    @RequiresApi(30)
     private fun process(buffer: android.hardware.HardwareBuffer, space: ColorSpace?, snap: ScreenSnapshot, generation: Long, startedAt: Long, onDone: () -> Unit) {
         var bmp: Bitmap? = null
         var scaled: Bitmap? = null
