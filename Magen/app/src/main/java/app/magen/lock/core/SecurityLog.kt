@@ -74,9 +74,9 @@ object SecurityLog {
         "device_owner_lost", "device_admin_lost", "accessibility_disabled", "app_data_cleared", "protection_bypass",
         "enforcement_failed" -> Severity.CRITICAL
         "service_stopped", "permission_revoked", "clock_changed", "uninstall_attempt", "restriction_not_applied",
-        "shabbat_check_failed" -> Severity.HIGH
+        "shabbat_check_failed", "vpn_failed" -> Severity.HIGH
         "background_limited", "system_updated", "blocked_app_opened", "backup_failed" -> Severity.MEDIUM
-        "app_blocked", "quota_warning", "service_restarted", "backup_created" -> Severity.LOW
+        "app_blocked", "quota_warning", "service_restarted", "backup_created", "vpn_started", "vpn_released" -> Severity.LOW
         else -> Severity.MEDIUM
     }
 

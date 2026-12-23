@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Test-only screens with known view ids. They live in the test APK (package app.magen.lock.test), which is
          a different app from Magen, so Magen's SelfGuard does not exclude them. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application>
         <activity android:name="app.magen.lock.fixture.FixtureActivity" android:exported="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
@@ -9,5 +10,8 @@
         <activity android:name="app.magen.lock.fixture.OcrFixtureActivity" android:exported="true" />
         <activity android:name="app.magen.lock.fixture.SecureOcrFixtureActivity" android:exported="true" />
         <activity android:name="app.magen.lock.fixture.VideoFixtureActivity" android:exported="true" />
+        <receiver android:name="app.magen.lock.fixture.DnsProbeReceiver" android:exported="true">
+            <intent-filter><action android:name="app.magen.lock.test.PROBE" /></intent-filter>
+        </receiver>
     </application>
 </manifest>

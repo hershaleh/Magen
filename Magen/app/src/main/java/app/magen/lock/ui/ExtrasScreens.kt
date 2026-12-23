@@ -352,6 +352,7 @@ private fun WebPage() {
             }
             if (ExtrasStore.webDomains.isEmpty()) Hint("אין אתרים ברשימה.")
         }
+        NetworkFilterCard()
         ToolCard("חיפוש בטוח (מתקדם)", "ספק DNS משפחתי מסנן אתרים ומפעיל חיפוש בטוח בכל האפליקציות, לא רק בדפדפן.") {
             val cr = ctx.contentResolver
             val mode = runCatching { Settings.Global.getString(cr, "private_dns_mode") }.getOrNull()
@@ -649,5 +650,43 @@ fun ActiveToolsBanner() {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             lines.forEach { Text(it, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSecondaryContainer) }
         }
+    }
+}
+
+
+// ---- local network filter (VPN, DNS only) ------------------------------------------------------------------
+
+@Composable
+private fun NetworkFilterCard() {
+    val ctx = LocalContext.current
+    var snap by remember { mutableStateOf(app.magen.lock.NetRuntime.snapshot()) }
+    var wanted by remember { mutableStateOf(app.magen.lock.NetSettings.wanted) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        while (true) {
+            snap = app.magen.lock.NetRuntime.snapshot()
+            kotlinx.coroutines.delay(1000)
+        }
+    }
+    val consent = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == android.app.Activity.RESULT_OK) app.magen.lock.VpnController.start(ctx) else { app.magen.lock.NetSettings.wanted = false; wanted = false }
+    }
+    ToolCard("סינון ברמת הרשת (VPN מקומי)", "מסנן שמות אתרים (DNS) בכל האפליקציות לפי אותם כללים. הכול נעשה במכשיר; שום כתובת לא נשלחת או נשמרת.") {
+        SwitchRow("הפעל סינון רשת", wanted) { on ->
+            wanted = on
+            if (!on) app.magen.lock.VpnController.stop(ctx)
+            else {
+                val i = app.magen.lock.VpnController.consentIntent(ctx)
+                if (i != null) consent.launch(i) else app.magen.lock.VpnController.start(ctx)
+            }
+        }
+        SwitchRow("חסום גם שרתי DoH ידועים", app.magen.lock.NetSettings.dohGuard) { app.magen.lock.NetSettings.dohGuard = it }
+        val health = app.magen.lock.core.NetStatus.health(snap)
+        app.magen.lock.core.NetStatus.describe(snap).forEachIndexed { i, line ->
+            Text(line, fontWeight = if (i == 0) FontWeight.Medium else FontWeight.Normal,
+                color = if (i == 0 && (health == app.magen.lock.core.NetHealth.FAILED || health == app.magen.lock.core.NetHealth.DEGRADED)) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+        }
+        Hint("מגבלות:", warn = false)
+        app.magen.lock.core.NetStatus.LIMITS.forEach { Hint("• $it") }
+        Hint("עצירה אפשרית תמיד, גם מהגדרות הטלפון (VPN). אם הסינון נכשל, מגן משחררת את ה־VPN והאינטרנט ממשיך כרגיל.")
     }
 }

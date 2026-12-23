@@ -13,5 +13,7 @@ class MagenApp : Application() {
         OcrSettings.init(this)
         ExtrasStore.init(this)
         BlockGroups.init(this)
+        NetSettings.init(this)
+        runCatching { VpnController.resumeIfWanted(this) }
     }
 }

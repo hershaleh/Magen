@@ -179,6 +179,14 @@ object ExtrasStore {
         Store.setBlockedSetting("privatedns", on)
     }
 
+    /** The same web rules, as the network layer reads them (immutable copy; never holds more than the lists themselves). */
+    fun netRules(): app.magen.lock.core.NetRules =
+        app.magen.lock.core.NetRules(
+            webEnabled, webDomains.toSet(),
+            WebFilter.Category.values().filter { it.name in webCategories }.toSet(),
+            NetSettings.dohGuard,
+        )
+
     fun webBlocked(address: String?): Boolean {
         if (!webEnabled) return false
         val cats = WebFilter.Category.values().filter { it.name in webCategories }.toSet()

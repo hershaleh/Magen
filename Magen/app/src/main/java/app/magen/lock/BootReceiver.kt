@@ -21,6 +21,7 @@ class BootReceiver : BroadcastReceiver() {
         AppSuspender.requestSync(context)
         val now = System.currentTimeMillis()
         runCatching { RuleRuntime.reset() }
+        runCatching { VpnController.resumeIfWanted(context) }
         if (!Policy.accessibilityOn(context)) {
             RuleStore.record(
                 "accessibility_disabled", "boot", now,
