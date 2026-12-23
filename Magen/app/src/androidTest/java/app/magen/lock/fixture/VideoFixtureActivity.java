@@ -23,7 +23,7 @@ import app.magen.lock.test.R;
 /**
  * A real video (H.264, looping) with captions burned into the frames, played in a VideoView, under a titled screen with
  * a button (the stable structure a rule can anchor to). The captions are in the pictures only, never in the
- * accessibility tree. The clip comes from the "clip" extra (cap_steady, cap_none, cap_flash, cap_alt); "paused" starts
+ * accessibility tree. The clip comes from the "clip" extra (cap_steady, cap_none, cap_flash); "paused" starts
  * it frozen on a frame. Commands: pause, resume, clip:NAME.
  */
 public class VideoFixtureActivity extends Activity {

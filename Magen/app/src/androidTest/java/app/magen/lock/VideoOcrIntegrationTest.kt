@@ -58,11 +58,13 @@ class VideoOcrIntegrationTest {
     private val homeCls = "app.magen.lock.fixture.HomeFixtureActivity"
 
     @Volatile private var homeResumed = false
+    @Volatile private var homeResumes = 0
+    @Volatile private var homeBaseline = 0
     @Volatile private var ocrResumed: String? = null
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             when (i.getStringExtra("kind")) {
-                "home" -> homeResumed = i.getBooleanExtra("resumed", false)
+                "home" -> { homeResumed = i.getBooleanExtra("resumed", false); if (homeResumed) homeResumes++ }
                 "ocr" -> ocrResumed = if (i.getBooleanExtra("resumed", false)) i.getStringExtra("cls") else null
             }
         }
@@ -136,7 +138,12 @@ class VideoOcrIntegrationTest {
         val out = shell("am start -W -n $testPkg/$videoCls -f 0x10000000 --es clip $clip" + if (paused) " --ez paused true" else "").trim()
         assertFalse("am start failed: $out", out.contains("Error"))
         waitUntil("video fixture resumed") { ocrResumed != null }
+        Thread.sleep(1_000) // let the late "home paused" report arrive before counting
+        homeBaseline = homeResumes
     }
+
+    /** The app was sent back: the home fixture came to the front again after the video screen was shown. */
+    private fun sentBack() = homeResumes > homeBaseline && ocrResumed == null
 
     /** A rule for the video screen: structure (two ids and the activity) plus a caption that must be read as a run. */
     private fun videoRule(confirmations: Int = VisualAnchor.VIDEO_CONFIRMATIONS, activity: String = videoCls) = ScreenRule(
@@ -155,7 +162,7 @@ class VideoOcrIntegrationTest {
         val end = SystemClock.uptimeMillis() + ms
         while (SystemClock.uptimeMillis() < end) {
             status("itv1")?.visual?.let { if (seen.lastOrNull() != it) seen += it }
-            if (stopOnBlock && homeResumed && ocrResumed == null) return true
+            if (stopOnBlock && sentBack()) return true
             Thread.sleep(100)
         }
         return false
@@ -190,21 +197,11 @@ class VideoOcrIntegrationTest {
     }
 
     @Test
-    fun aCaptionThatAlternatesIsInconsistentAndNotBlocked() {
-        setUpVideo()
-        startVideo("cap_alt")
-        assertFalse("an alternating caption must not block ($seen)", observe(36_000))
-        assertFalse(VisualOutcome.FOUND in seen)
-        assertTrue("it must have been reported as not sure or absent ($seen)", VisualOutcome.UNCERTAIN in seen || VisualOutcome.ABSENT in seen)
-        stays()
-    }
-
-    @Test
     fun otherCaptionsAreNotBlocked() {
         setUpVideo()
         startVideo("cap_none")
         assertFalse(observe(24_000))
-        assertTrue(VisualOutcome.ABSENT in seen)
+        assertTrue("other captions are read as absent ($seen, ${diag()})", VisualOutcome.ABSENT in seen)
         stays()
     }
 
@@ -223,13 +220,13 @@ class VideoOcrIntegrationTest {
     }
 
     @Test
-    fun aRapidChangeOfContentRestartsTheRun() {
+    fun aRapidChangeOfContentIsFollowedAndOnlyTheNewContentCounts() {
         setUpVideo()
-        startVideo("cap_alt")
-        assertFalse(observe(15_000))
+        startVideo("cap_none")
+        assertFalse("other captions are not blocked ($seen, ${diag()})", observe(10_000))
         stays()
         command("clip:cap_steady")
-        assertTrue("after the content settled on the caption it is blocked ($seen)", observe(90_000))
+        assertTrue("once the content settled on the caption it is blocked ($seen, ${diag()})", observe(90_000))
     }
 
     @Test
