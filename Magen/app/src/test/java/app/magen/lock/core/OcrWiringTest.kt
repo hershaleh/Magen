@@ -98,4 +98,23 @@ class OcrWiringTest {
         val manifest = file("src/main/AndroidManifest.xml").readText()
         assertEquals(1, Regex("android.accessibilityservice.AccessibilityService").findAll(manifest).count())
     }
+
+    @Test
+    fun videoCaptionsUseTheSameReaderWithBoundedHistoryAndBudget() {
+        val r = src("VisualReader.kt")
+        assertTrue(Regex("HISTORY_SIZE = (\\d+)").find(r)!!.groupValues[1].toInt() in 3..10)
+        assertTrue(Regex("FAST_REFRESH_MS = (\\d[\\d_]*)L").find(r)!!.groupValues[1].replace("_", "").toLong() >= 2_000)
+        assertTrue(Regex("FAST_BUDGET = (\\d+)").find(r)!!.groupValues[1].toInt() <= 30)
+        for (c in listOf("BUDGET_WINDOW_MS", "fingerprint", "reused")) assertTrue(c, r.contains(c))
+        assertTrue("history is dropped when the reader stops", r.substringAfter("fun stop()").substringBefore("fun ").contains("history.clear()"))
+        assertEquals("one OCR engine only", 1, Regex("TessBaseAPI\\(").findAll(src("Ocr.kt")).count())
+    }
+
+    @Test
+    fun fastSamplingStillWaitsForAStructuralMatchAndASequenceAnchor() {
+        val g = src("ScreenGuard.kt")
+        val body = g.substring(g.indexOf("private fun requestVisualIfNeeded"), g.indexOf("private fun reevaluate"))
+        assertTrue(body.contains("isSequence"))
+        assertTrue(body.contains("MATCH"))
+    }
 }

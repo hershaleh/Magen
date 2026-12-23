@@ -42,7 +42,7 @@ object ScreenRuleCodec {
             RuleCodec.esc(r.id), RuleCodec.esc(r.pkg), r.kind.name, RuleCodec.esc(r.label), r.fallback.name,
             if (r.enabled) "1" else "0", if (r.verified) "1" else "0", RuleCodec.esc(r.signature.activity ?: ""),
             r.target?.let { enc(it) } ?: "", r.signature.anchors.joinToString("|") { enc(it) },
-            r.signature.visual.joinToString("|") { "${RuleCodec.esc(it.text)}@${it.minConfidence}" },
+            r.signature.visual.joinToString("|") { "${RuleCodec.esc(it.text)}@${it.minConfidence}" + "@${it.confirmations}" },
         ).joinToString(";")
     }
 
@@ -62,9 +62,14 @@ object ScreenRuleCodec {
             val target = if (f[8].isEmpty()) null else (dec(f[8]) ?: return null)
             val anchors = if (f[9].isEmpty()) emptyList() else f[9].split("|").map { dec(it) ?: return null }
             val visual = if (f.size < 11 || f[10].isEmpty()) emptyList() else f[10].split("|").map { v ->
-                val at = v.lastIndexOf('@')
-                if (at < 1) return null
-                VisualAnchor(RuleCodec.unesc(v.substring(0, at)) ?: return null, v.substring(at + 1).toIntOrNull() ?: return null)
+                // text@confidence@confirmations (written now) or text@confidence (older rules); the text itself may contain '@'.
+                val last = v.lastIndexOf('@')
+                if (last < 1) return null
+                val lastNum = v.substring(last + 1).toIntOrNull() ?: return null
+                val prev = v.lastIndexOf('@', last - 1)
+                val prevNum = if (prev >= 1) v.substring(prev + 1, last).toIntOrNull() else null
+                if (prevNum != null) VisualAnchor(RuleCodec.unesc(v.substring(0, prev)) ?: return null, prevNum, lastNum)
+                else VisualAnchor(RuleCodec.unesc(v.substring(0, last)) ?: return null, lastNum)
             }
             out += ScreenRule(id, pkg, kind, label, Signature(anchors, activity, visual), target, fb, f[5] == "1", trusted && f[6] == "1")
         }

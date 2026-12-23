@@ -103,11 +103,11 @@ class ScreenGuard(private val svc: GuardService) {
      */
     private fun requestVisualIfNeeded(mine: List<ScreenRule>, snap: ScreenSnapshot) {
         if (!OcrSettings.enabled) return
-        val wanted = mine.any { r ->
+        val wanted = mine.filter { r ->
             r.enabled && r.verified && r.signature.visual.isNotEmpty() && r.problems().isEmpty() &&
                 Signature(r.signature.anchors, r.signature.activity).evaluate(snap).kind == MatchKind.MATCH
         }
-        if (wanted) reader.maybeCapture(snap, generation) { reevaluate() }
+        if (wanted.isNotEmpty()) reader.maybeCapture(snap, generation, fast = wanted.any { r -> r.signature.visual.any { it.isSequence } }) { reevaluate() }
     }
 
     /** A new picture arrived: look at the screen again, now with it. */
@@ -207,7 +207,7 @@ class ScreenGuard(private val svc: GuardService) {
         runCatching { walk(root, -1, 0) }
         if (nodes.isEmpty()) return null
         val (w, h) = screenSize()
-        return ScreenSnapshot(rootPkg, eventPkg, activity, nodes, w, h, nowMs, eventTimeMs ?: nowMs, generation, if (OcrSettings.enabled) reader.latest else null)
+        return ScreenSnapshot(rootPkg, eventPkg, activity, nodes, w, h, nowMs, eventTimeMs ?: nowMs, generation, if (OcrSettings.enabled) reader.latest else null, if (OcrSettings.enabled) reader.recent else emptyList())
     }
 
     // ---- covers --------------------------------------------------------------------------------------------------

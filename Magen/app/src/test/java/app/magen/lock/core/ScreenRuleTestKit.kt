@@ -15,16 +15,18 @@ object Tree {
     fun snap(
         nodes: List<UiNode>, pkg: String? = PKG, eventPkg: String? = pkg, activity: String? = "com.example.social.ReelsActivity",
         at: Long = 1_000L, eventAt: Long? = null, generation: Long = 0, visual: VisualRead? = null,
-    ) = ScreenSnapshot(pkg, eventPkg, activity, nodes, W, H, at, eventAt, generation, visual)
+        history: List<VisualRead> = emptyList(),
+    ) = ScreenSnapshot(pkg, eventPkg, activity, nodes, W, H, at, eventAt, generation, visual, history)
 
     /** An OCR pass of the reels screen: the given lines, taken at [at] on the same screen as [snap]. */
     fun read(
         vararg lines: Pair<String, Int>, status: OcrStatus = OcrStatus.OK, at: Long = 1_000L, generation: Long = 0,
         activity: String? = "com.example.social.ReelsActivity", pkg: String? = PKG, w: Int = W, h: Int = H,
-    ) = VisualRead(status, lines.mapIndexed { i, (t, c) -> OcrLine(t, c, 0, i * 100, W, i * 100 + 90) }, pkg, activity, w, h, at, generation)
+        fingerprint: Long = 0L,
+    ) = VisualRead(status, lines.mapIndexed { i, (t, c) -> OcrLine(t, c, 0, i * 100, W, i * 100 + 90) }, pkg, activity, w, h, at, generation, fingerprint = fingerprint)
 
-    fun visualRule(phrase: String = "ריקוד", minConf: Int = 75, verified: Boolean = true) =
-        screenRule(verified = verified).withVisual(listOf(VisualAnchor(phrase, minConf))).let { if (verified) it.copy(verified = true) else it }
+    fun visualRule(phrase: String = "ריקוד", minConf: Int = 75, verified: Boolean = true, confirmations: Int = 1) =
+        screenRule(verified = verified).withVisual(listOf(VisualAnchor(phrase, minConf, confirmations))).let { if (verified) it.copy(verified = true) else it }
 
     /** A reels-like screen: a unique pager, a unique share button and a unique title. */
     fun reels(shareText: String = "Share", withShare: Boolean = true): List<UiNode> = buildList {

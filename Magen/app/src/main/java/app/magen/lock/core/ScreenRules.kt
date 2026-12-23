@@ -55,6 +55,8 @@ class ScreenSnapshot(
     val screenGeneration: Long = 0,
     /** The latest OCR pass, if OCR is on. Never used for anything but a rule's OCR condition. */
     val visual: VisualRead? = null,
+    /** The last few OCR passes, oldest first, for moving content. Summaries of readings; never pictures. */
+    val visualHistory: List<VisualRead> = emptyList(),
 ) {
     fun isFresh(nowMs: Long, maxAgeMs: Long = MAX_AGE_MS): Boolean =
         pkg != null && (eventPkg == null || eventPkg == pkg) &&

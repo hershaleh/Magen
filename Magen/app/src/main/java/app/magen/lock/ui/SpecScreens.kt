@@ -559,17 +559,24 @@ private fun ScreenRulesScreen() {
                     app.magen.lock.core.VisualOutcome.STALE -> "הקריאה ישנה או של מסך אחר: לא נחסם."
                     app.magen.lock.core.VisualOutcome.UNAVAILABLE -> "אין קריאה שמישה: לא נחסם."
                     app.magen.lock.core.VisualOutcome.WAITING -> "ממתין לקריאה."
+                    app.magen.lock.core.VisualOutcome.CONFIRMING -> "הטקסט נקרא; ממתין לרצף עקבי מפריימים שונים (עדיין לא נחסם)."
+                    app.magen.lock.core.VisualOutcome.NOT_USED -> "לא בשימוש."
                     else -> "המבנה אינו תואם, לא נקרא."
                 }
             }
             SpecCard("$kind: ${r.label}", "אפליקציה: ${r.pkg}. מצב: $stateText.$visualText" + (st?.detail?.takeIf { it.isNotBlank() && r.enabled && r.verified }?.let { " $it" } ?: ""))
             var editing by remember(r.id) { mutableStateOf(false) }
             var phrase by remember(r.id) { mutableStateOf(r.signature.visual.firstOrNull()?.text ?: "") }
+            var video by remember(r.id) { mutableStateOf(r.signature.visual.firstOrNull()?.isSequence ?: false) }
             if (editing) {
                 OutlinedTextField(value = phrase, onValueChange = { phrase = it }, label = { Text("טקסט שחייב להופיע על המסך (OCR)") }, singleLine = true)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(checked = video, onCheckedChange = { video = it })
+                    Text("כתוביות / טקסט בתוך וידאו: דורש רצף של ${app.magen.lock.core.VisualAnchor.VIDEO_CONFIRMATIONS} קריאות עקביות מפריימים שונים", style = MaterialTheme.typography.bodySmall)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = {
-                        val list = if (phrase.isBlank()) emptyList() else listOf(app.magen.lock.core.VisualAnchor(phrase.trim()))
+                        val list = if (phrase.isBlank()) emptyList() else listOf(app.magen.lock.core.VisualAnchor(phrase.trim(), app.magen.lock.core.VisualAnchor.DEFAULT_MIN_CONFIDENCE, if (video) app.magen.lock.core.VisualAnchor.VIDEO_CONFIRMATIONS else 1))
                         if (ScreenRuleStore.setVisual(r.id, list)) editing = false
                         else android.widget.Toast.makeText(context, "לא ניתן לשמור (נעול, טקסט קצר מדי, או כלל שאינו כלל מסך עם Activity)", android.widget.Toast.LENGTH_LONG).show()
                     }) { Text("שמור") }

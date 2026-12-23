@@ -8,5 +8,6 @@
         <activity android:name="app.magen.lock.fixture.HomeFixtureActivity" android:exported="true" />
         <activity android:name="app.magen.lock.fixture.OcrFixtureActivity" android:exported="true" />
         <activity android:name="app.magen.lock.fixture.SecureOcrFixtureActivity" android:exported="true" />
+        <activity android:name="app.magen.lock.fixture.VideoFixtureActivity" android:exported="true" />
     </application>
 </manifest>

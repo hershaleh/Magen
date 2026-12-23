@@ -9,4 +9,7 @@
     <item name="ocr_title" type="id" />
     <item name="ocr_button" type="id" />
     <item name="ocr_canvas" type="id" />
+    <item name="video_title" type="id" />
+    <item name="video_button" type="id" />
+    <item name="video_view" type="id" />
 </resources>

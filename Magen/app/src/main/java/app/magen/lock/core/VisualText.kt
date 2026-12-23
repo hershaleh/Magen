@@ -41,21 +41,32 @@ class VisualRead(
     val generation: Long,
     val detail: String = "",
     val durationMs: Long = 0,
+    /** A coarse fingerprint of the picture (0 = unknown). Two passes with the same fingerprint saw the same frame. */
+    val fingerprint: Long = 0,
+    /** True when the picture was the same frame as the pass before and the earlier reading was reused, not recomputed. */
+    val reused: Boolean = false,
 )
 
 /** A phrase that must be visible on the screen. The match is conservative: whole words only, no guessing. */
-class VisualAnchor(val text: String, val minConfidence: Int = DEFAULT_MIN_CONFIDENCE) {
+class VisualAnchor(val text: String, val minConfidence: Int = DEFAULT_MIN_CONFIDENCE, val confirmations: Int = 1) {
+    /** Text in moving content (captions): it must be read the same way several times, on different frames. */
+    val isSequence: Boolean get() = confirmations > 1
+
     fun problems(): List<String> {
         val p = ArrayList<String>()
         if (VisualText.normalize(text).length < MIN_CHARS) p += "טקסט OCR קצר מדי (לפחות $MIN_CHARS תווים)"
         if (text.contains('\n') || text.contains('\r')) p += "טקסט OCR חייב להיות בשורה אחת"
         if (minConfidence !in 50..99) p += "סף ביטחון OCR מחוץ לטווח"
+        if (confirmations !in 1..MAX_CONFIRMATIONS) p += "מספר האישורים ל-OCR מחוץ לטווח"
         return p
     }
 
     companion object {
         const val DEFAULT_MIN_CONFIDENCE = 75
         const val MIN_CHARS = 3
+        const val MAX_CONFIRMATIONS = 5
+        /** Captions and text over video: this many consistent reads on different frames. */
+        const val VIDEO_CONFIRMATIONS = 3
     }
 }
 
@@ -84,6 +95,8 @@ enum class VisualOutcome {
     UNCERTAIN,
     /** A usable read without the phrase. */
     ABSENT,
+    /** The phrase was read, but the run of consistent reads on different frames that moving content needs is not complete. */
+    CONFIRMING,
     /** The phrase was read with enough confidence on the current screen. */
     FOUND,
 }
@@ -179,9 +192,42 @@ object VisualText {
         else -> null
     }
 
+    /** How long a run of reads for moving content may span, newest to oldest. */
+    const val VIDEO_WINDOW_MS = 12_000L
+
+    /** Why [read] cannot be part of a run for the screen in [snap], ignoring only its age (null when it can). */
+    private fun runProblem(read: VisualRead, snap: ScreenSnapshot): String? = when {
+        read.pkg == null || read.pkg != snap.pkg -> "אפליקציה אחרת"
+        read.activity != snap.activity -> "מסך אחר"
+        read.generation != snap.screenGeneration -> "המסך השתנה"
+        read.screenWidth != snap.screenWidth || read.screenHeight != snap.screenHeight -> "גודל מסך שונה"
+        read.status != OcrStatus.OK -> "קריאה לא שמישה"
+        else -> null
+    }
+
     /**
-     * Combines every visual anchor of a signature with the current read. All anchors must be found; any doubt is
-     * doubt. Returns the outcome and a short Hebrew reason.
+     * Moving content: the phrase must come out of [anchor].confirmations reads in a row, all of this screen, all
+     * confident, from at least two different frames, inside [VIDEO_WINDOW_MS]. One frame, however clear, is never
+     * enough; a read that disagrees with the others, or a frozen picture, only makes the result "not sure".
+     */
+    internal fun evaluateSequence(anchor: VisualAnchor, history: List<VisualRead>, snap: ScreenSnapshot): VisualOutcome {
+        val n = anchor.confirmations
+        if (history.size < n) return VisualOutcome.CONFIRMING
+        val run = history.takeLast(n)
+        if (run.any { runProblem(it, snap) != null }) return VisualOutcome.CONFIRMING
+        if (snap.capturedAtMs - run.first().capturedAtMs !in 0..VIDEO_WINDOW_MS) return VisualOutcome.CONFIRMING
+        val finds = run.map { find(anchor, it) }
+        return when {
+            finds.all { it == VisualFind.ABSENT } -> VisualOutcome.ABSENT
+            finds.any { it != VisualFind.FOUND } -> if (finds.any { it == VisualFind.FOUND || it == VisualFind.UNCERTAIN }) VisualOutcome.UNCERTAIN else VisualOutcome.ABSENT
+            run.mapIndexed { i, r -> if (r.fingerprint == 0L) -(i + 1).toLong() else r.fingerprint }.toSet().size < 2 -> VisualOutcome.CONFIRMING
+            else -> VisualOutcome.FOUND
+        }
+    }
+
+    /**
+     * Combines every visual anchor of a signature with the current read (and, for moving content, the recent run of
+     * reads). All anchors must be found; any doubt is doubt. Returns the outcome and a short Hebrew reason.
      */
     fun evaluate(anchors: List<VisualAnchor>, read: VisualRead?, snap: ScreenSnapshot): Pair<VisualOutcome, String> {
         if (read == null) return VisualOutcome.WAITING to "טרם בוצעה קריאה חזותית של המסך"
@@ -194,16 +240,18 @@ object VisualText {
             }
             return VisualOutcome.UNAVAILABLE to (why + if (read.detail.isNotBlank()) ": ${read.detail}" else "")
         }
-        var uncertain = false
-        var absent = false
-        for (a in anchors) when (find(a, read)) {
-            VisualFind.FOUND -> Unit
-            VisualFind.UNCERTAIN -> uncertain = true
-            VisualFind.ABSENT -> absent = true
+        val results = anchors.map { a ->
+            if (a.isSequence) evaluateSequence(a, snap.visualHistory, snap)
+            else when (find(a, read)) {
+                VisualFind.FOUND -> VisualOutcome.FOUND
+                VisualFind.UNCERTAIN -> VisualOutcome.UNCERTAIN
+                VisualFind.ABSENT -> VisualOutcome.ABSENT
+            }
         }
         return when {
-            absent -> VisualOutcome.ABSENT to "הטקסט לא נמצא בקריאה"
-            uncertain -> VisualOutcome.UNCERTAIN to "נראה טקסט דומה אך לא בביטחון מספיק (חלקי, מטושטש או ביטחון נמוך)"
+            VisualOutcome.ABSENT in results -> VisualOutcome.ABSENT to "הטקסט לא נמצא בקריאה"
+            VisualOutcome.UNCERTAIN in results -> VisualOutcome.UNCERTAIN to "נראה טקסט דומה אך לא בביטחון מספיק או לא עקבי (חלקי, מטושטש, משתנה)"
+            VisualOutcome.CONFIRMING in results -> VisualOutcome.CONFIRMING to "הטקסט נקרא; ממתין לרצף עקבי של קריאות מפריימים שונים"
             else -> VisualOutcome.FOUND to "הטקסט נקרא בביטחון על המסך הנוכחי"
         }
     }
