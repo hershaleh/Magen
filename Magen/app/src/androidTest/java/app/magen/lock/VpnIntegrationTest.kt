@@ -111,10 +111,17 @@ class VpnIntegrationTest {
         return results.getValue(key)
     }
 
-    private fun startFilter() {
+    /** A new VPN network needs a moment before apps' lookups reach it; wait until a harmless name resolves through it. */
+    private fun warmUp() {
+        var n = 0
+        waitUntil("lookups reach the tunnel", 45_000) { probe("warmup-${n++}.test").startsWith("ok:") }
+    }
+
+    private fun startFilter(warm: Boolean = true) {
         assertTrue("consent for the VPN must be granted to the app under test", VpnController.consentIntent(ctx) == null)
         assertTrue(VpnController.start(ctx))
         waitUntil("the filter is active", 30_000) { NetRuntime.state == VpnState.ACTIVE }
+        if (warm) warmUp()
     }
 
     private fun stopFilter() {
@@ -250,7 +257,7 @@ class VpnIntegrationTest {
         rules(true, "blocked-e.test")
         NetSettings.giveUpMs = 8_000L
         NetSettings.upstreamOverride = InetSocketAddress(InetAddress.getByName("127.0.0.1"), 1)   // nothing listens: every query fails
-        startFilter()
+        startFilter(warm = false)
         assertEquals("unknown", probe("fail-1.test"))
         assertTrue("the failure is counted", NetRuntime.counters.upstreamFailed.get() >= 1)
         assertEquals("rules still apply while the resolver is down", "unknown", probe("blocked-e.test"))
