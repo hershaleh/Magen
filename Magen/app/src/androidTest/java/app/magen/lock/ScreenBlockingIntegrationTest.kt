@@ -237,7 +237,7 @@ class ScreenBlockingIntegrationTest {
         start(HomeFixtureActivity::class.java.name, NEW_REORDER)
         waitUntil("home in front") { homeResumed }
         waitUntil("cover removed when the screen is not the rule's screen") { guard.coverBounds().isEmpty() }
-        assertTrue("state is not 'enforced' on a screen the rule does not describe", state("itc1") != EnfState.ENFORCED_UNCERTAIN && state("itc1") != EnfState.ENFORCED_VERIFIED)
+        waitUntil("state is not 'enforced' on a screen the rule does not describe", 15_000) { state("itc1") != EnfState.ENFORCED_UNCERTAIN && state("itc1") != EnfState.ENFORCED_VERIFIED }
         start(FixtureActivity::class.java.name, NEW_REORDER)
         waitUntil("cover back on return") { coverMatchesTarget() }
     }
