@@ -163,12 +163,18 @@ class VisualReader(private val svc: GuardService, @Volatile internal var recogni
         return Bitmap.createScaledBitmap(src, (src.width * k).toInt().coerceAtLeast(1), (src.height * k).toInt().coerceAtLeast(1), true)
     }
 
-    /** A fingerprint of 48x48 sampled, coarsely quantised brightness values. Equal only for a (nearly) identical frame. */
+    /**
+     * A fingerprint of 48x48 sampled, coarsely quantised brightness values of the middle of the screen. The top and
+     * bottom 8% (status bar with its clock, navigation bar) are left out, so a clock tick or a notification icon does
+     * not make a frozen picture look like a moving one. Equal only for a (nearly) identical frame.
+     */
     private fun fingerprint(b: Bitmap): Long {
         val n = 48
         var h = -3750763034362895579L
+        val top = (b.height * 0.08).toInt()
+        val span = (b.height * 0.84).toInt().coerceAtLeast(n)
         for (y in 0 until n) for (x in 0 until n) {
-            val p = b.getPixel((x * (b.width - 1)) / (n - 1), (y * (b.height - 1)) / (n - 1))
+            val p = b.getPixel((x * (b.width - 1)) / (n - 1), (top + (y * (span - 1)) / (n - 1)).coerceAtMost(b.height - 1))
             val l = ((p shr 16 and 0xFF) * 299 + (p shr 8 and 0xFF) * 587 + (p and 0xFF) * 114) / 1000
             h = (h xor (l shr 2).toLong()) * 1099511628211L
         }
