@@ -68,7 +68,7 @@ object KeeperStore {
         val d = loadLock(c)
         val ms = d.remainingMs(now, elapsed, boot)
         val seen = d.observe(now, elapsed, boot)
-        if (seen !== d) saveLock(sp(c).edit(), seen).apply()
+        if (seen !== d) sp(c).edit().also { saveLock(it, seen) }.apply()
         return if (ms > 0) ((ms + 999) / 1000).toInt() else 0
     }
 

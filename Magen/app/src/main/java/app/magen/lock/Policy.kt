@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import app.magen.lock.core.EnforcementReport
 import app.magen.lock.core.ProtectionGate
 import app.magen.lock.core.ReleaseFacts
+import app.magen.lock.core.ReleaseGate
 import app.magen.lock.core.ReleaseFlow
 import app.magen.lock.core.ReleaseOutcome
 import app.magen.lock.core.SafetySnapshot

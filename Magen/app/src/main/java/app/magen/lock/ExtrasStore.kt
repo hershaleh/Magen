@@ -54,7 +54,6 @@ object ExtrasStore {
      * could compute the partner's approval and give themselves more time.
      */
     var pairingCodeVisible by mutableStateOf(false)
-        private set
     var partnerAlerts by mutableStateOf(false)
         private set
 
