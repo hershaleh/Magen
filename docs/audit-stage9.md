@@ -1,5 +1,7 @@
 # שלב 9: עשרת ממצאי Google AI Studio
 
+CI ירוק: 656 בדיקות יחידה (0 כשלים), 63 בדיקות אמולטור (`OK (63 tests)`), lint ו-assemble לשתי האפליקציות.
+
 | # | ממצא | סיווג | טיפול |
 |---|---|---|---|
 | 1 | `BlockActivity`: Back סוגר את מסך החסימה | באג מאומת (סותר את UI_SPEC_AUDIT) | נוסף `onBackPressedDispatcher.addCallback`, כמו ב-`LockActivity` |
