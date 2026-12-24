@@ -47,6 +47,13 @@ object ExtrasStore {
     var partnerPhone by mutableStateOf("")
         private set
     var partnerSecret by mutableStateOf("")
+
+    /**
+     * True only in the moments after a pairing code was created, so it can be handed to the partner. Memory only: it
+     * is never shown again later (after the screen is closed or the app restarts), because anyone who can read the code
+     * could compute the partner's approval and give themselves more time.
+     */
+    var pairingCodeVisible by mutableStateOf(false)
         private set
     var partnerAlerts by mutableStateOf(false)
         private set
@@ -87,6 +94,8 @@ object ExtrasStore {
         sp = ctx.applicationContext.getSharedPreferences("magen_extras", Context.MODE_PRIVATE)
         focus = FocusSession.decode(sp.getString("focus", null))
         commitUntil = sp.getLong("commitUntil", 0L)
+        // A commitment that is still running keeps the rules read-only from the first moment, not from the first tick.
+        if (commitmentActive()) RuleStore.readOnly = true
         webEnabled = sp.getBoolean("webEnabled", false)
         webDomains = sp.getStringSet("webDomains", emptySet()) ?: emptySet()
         webCategories = sp.getStringSet("webCategories", emptySet()) ?: emptySet()
@@ -244,8 +253,11 @@ object ExtrasStore {
         sp.edit().putString("partnerName", partnerName).putString("partnerPhone", partnerPhone).putBoolean("partnerAlerts", alerts).apply()
     }
 
+    /** A new code replaces the old one; while a commitment runs an existing pairing cannot be swapped out. */
     fun newPairingSecret(): String {
+        if (partnerSecret.isNotBlank() && commitmentActive()) return ""
         partnerSecret = Accountability.newSecret()
+        pairingCodeVisible = true
         sp.edit().putString("partnerSecret", partnerSecret).apply()
         return partnerSecret
     }
@@ -257,7 +269,7 @@ object ExtrasStore {
 
     fun forgetPartner() {
         if (commitmentActive()) return
-        partnerName = ""; partnerPhone = ""; partnerSecret = ""; partnerAlerts = false
+        partnerName = ""; partnerPhone = ""; partnerSecret = ""; partnerAlerts = false; pairingCodeVisible = false
         sp.edit().remove("partnerName").remove("partnerPhone").remove("partnerSecret").remove("partnerAlerts").apply()
     }
 

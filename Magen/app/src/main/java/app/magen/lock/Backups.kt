@@ -85,7 +85,8 @@ object Backups {
      * [Store] is reloaded. Keys that the backup does not contain are left as they are. Returns false when refused.
      */
     fun restore(ctx: Context, plan: Plan.Ready): Boolean {
-        if (RuleStore.readOnly) return false
+        // Judged from the clocks now, not from a flag that only the accessibility service's tick refreshes.
+        if (RuleStore.readOnly || RuleRuntime.lockedNow()) return false
         create(ctx, "beforerestore")
         val rules = (plan.settings[RULES_KEY] as? BackupValue.Text)?.s?.let { RuleCodec.decode(it) }
         if (plan.settings.containsKey(RULES_KEY) && rules == null) return false

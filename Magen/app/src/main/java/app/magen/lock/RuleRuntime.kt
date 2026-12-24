@@ -32,11 +32,25 @@ object RuleRuntime {
 
     /** Trusted time in milliseconds (not moved by changing the device clock); the wall clock until a tick has run. */
     fun trustedNow(): Long {
-        val saved = runCatching { RuleStore.loadClock().state[3] }.getOrDefault(0L)
-        val t = maxOf(lastTrusted, saved)
-        return if (t > 0L) t else System.currentTimeMillis()
+        return app.magen.lock.core.TrustedNow.pick(lastTrusted, { runCatching { RuleStore.loadClock().state[3] }.getOrDefault(0L) }, System.currentTimeMillis())
     }
     private var lastSave = 0L
+
+    /**
+     * True when Magen's rules must not be changed right now (an active commitment, or Shabbat or a holiday), judged
+     * from the clocks at this moment. [RuleStore.readOnly] is only refreshed by [step] inside the accessibility
+     * service, so after a restart or while the service is off it can be stale; anything that changes rules or settings
+     * asks this first.
+     */
+    @Synchronized
+    fun lockedNow(): Boolean {
+        val locked = ExtrasStore.commitmentActive() || runCatching {
+            val wall = System.currentTimeMillis()
+            runner().shabbat.status(trustedNow(), TimeZone.getDefault().getOffset(wall).toLong(), RuleStore.config.shabbat).active
+        }.getOrDefault(false)
+        if (locked && !RuleStore.readOnly) RuleStore.readOnly = true
+        return locked
+    }
 
     /** For screens: Shabbat/holiday blocking is active right now. */
     var shabbatActive by mutableStateOf(false)

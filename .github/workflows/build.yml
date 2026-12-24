@@ -48,7 +48,7 @@ jobs:
         working-directory: ${{ steps.loc.outputs.dir }}
         run: |
           set -o pipefail
-          gradle :app:lintDebug :keeper:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :keeper:assembleDebug --no-daemon --console=plain 2>&1 | tee "$GITHUB_WORKSPACE/validation.log"
+          ./gradlew :app:lintDebug :keeper:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :keeper:assembleDebug --no-daemon --console=plain 2>&1 | tee "$GITHUB_WORKSPACE/validation.log"
 
       # Shows what the JVM and Robolectric tests really did (executed, skipped, failed) instead of only "BUILD SUCCESSFUL".
       - name: Summarize unit test results

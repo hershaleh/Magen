@@ -110,26 +110,36 @@ object Updater {
                 state = State.Verifying
                 if (verify(app, out)) State.Ready(s.code) else { out.delete(); State.Failed(R.string.update_bad_apk) }
             } catch (t: Throwable) {
+                // A download that stopped half-way must not stay on disk, and must never be offered for install.
+                runCatching { File(File(app.cacheDir, "updates"), "Magen-update.apk").delete() }
                 State.Failed(R.string.update_failed, t.javaClass.simpleName + (t.message?.let { ": " + it.take(60) } ?: ""))
             }
         }.start()
     }
 
     /**
-     * The downloaded file must be Magen itself and newer than this build. If its signature can be read it must equal
-     * ours; if the phone cannot read it here, the system installer still refuses an update signed with another key.
+     * The downloaded file must be Magen itself, newer than this build, and signed by the same certificate(s) as the
+     * installed app. If either set of certificates cannot be read the file is refused (fail closed).
      */
     @Suppress("DEPRECATION")
     private fun verify(ctx: Context, apk: File): Boolean {
         val pm = ctx.packageManager
-        val theirs = pm.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNATURES) ?: return false
+        val flag = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+        val theirs = pm.getPackageArchiveInfo(apk.path, flag) ?: return false
         if (theirs.packageName != ctx.packageName) return false
         val code = if (Build.VERSION.SDK_INT >= 28) theirs.longVersionCode.toInt() else theirs.versionCode
         if (code <= currentCode(ctx)) return false
-        val b = theirs.signatures?.map { it.toCharsString() }?.toSet().orEmpty()
-        if (b.isEmpty()) return true
-        val a = pm.getPackageInfo(ctx.packageName, PackageManager.GET_SIGNATURES).signatures?.map { it.toCharsString() }?.toSet().orEmpty()
-        return a.isEmpty() || a == b
+        val ours = pm.getPackageInfo(ctx.packageName, flag)
+        return UpdateCheck.sameSigner(certs(ours), certs(theirs))
+    }
+
+    @Suppress("DEPRECATION")
+    private fun certs(info: android.content.pm.PackageInfo): Set<String> {
+        val sigs = if (Build.VERSION.SDK_INT >= 28) {
+            val si = info.signingInfo
+            if (si == null) null else if (si.hasMultipleSigners()) si.apkContentsSigners else si.signingCertificateHistory
+        } else info.signatures
+        return sigs?.map { it.toCharsString() }?.toSet().orEmpty()
     }
 
     /** Opens the system installer. If installing from Magen is not yet allowed, opens that permission page first. */

@@ -436,7 +436,10 @@ object Policy {
             }
             keys.forEach { key ->
                 d.clearUserRestriction(a, key)
-                if (restrictions(d, a, ctx).getBoolean(key)) {
+                // API 23 reports one aggregate for all admins, so a key still set may belong to another admin: that must not
+                // abort the clearing of everything else (uninstall block, suspended apps). The release gate re-reads
+                // the aggregate afterwards and refuses, with the keys named, if anything remains.
+                if (ReleaseGate.clearReadbackFailed(restrictions(d, a, ctx).getBoolean(key), Build.VERSION.SDK_INT < Build.VERSION_CODES.N)) {
                     throw IllegalStateException("Android still reports restriction after clearing: " + key)
                 }
             }

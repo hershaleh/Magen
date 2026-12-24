@@ -44,6 +44,15 @@ android {
     }
 }
 
+// Magen and Keeper must judge a PIN and a lockout the same way: the two pure helpers are compiled into Keeper
+// from Magen's core instead of being copied.
+val sharedCore = tasks.register<Copy>("sharedCore") {
+    from(rootProject.file("app/src/main/java/app/magen/lock/core")) { include("Credential.kt", "Deadline.kt") }
+    into(layout.buildDirectory.dir("generated/shared/app/magen/lock/core"))
+}
+android.sourceSets.getByName("main").java.srcDir(layout.buildDirectory.dir("generated/shared"))
+tasks.named("preBuild") { dependsOn(sharedCore) }
+
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
 }

@@ -33,6 +33,13 @@ class ReleaseFacts(
  * that was read back afterwards. An unknown state (a reading that failed) is treated as "restrictions may remain".
  */
 object ReleaseGate {
+    /**
+     * True when reading a restriction back right after clearing it proves a failure of Magen's own clearing: only
+     * where Android reports this admin's restrictions (API 24+). On API 23 only the combined list is readable, so a
+     * key that is still set may be another admin's; it is not a failure here and [mayGiveUpOwner] decides later.
+     */
+    fun clearReadbackFailed(stillActive: Boolean, combinedOnly: Boolean): Boolean = stillActive && !combinedOnly
+
     fun mayGiveUpOwner(f: ReleaseFacts): Verdict {
         val remaining = f.restrictionsRemaining
         return when {

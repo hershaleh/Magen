@@ -61,3 +61,17 @@ class TrustedClock(
         anchorWall = wall; anchorElapsed = elapsed; bootId = boot; lastTrusted = wall
     }
 }
+
+/** Picks the trusted time for screens and checks without touching storage when the answer is already in memory. */
+object TrustedNow {
+    /**
+     * [lastTrusted] is the newest trusted time seen by a tick in this process. It is never older than what was saved,
+     * so when it is known the saved clock is not read at all; before the first tick the saved one is used, and the
+     * wall clock only when nothing trusted exists.
+     */
+    fun pick(lastTrusted: Long, loadSaved: () -> Long, wallNow: Long): Long {
+        if (lastTrusted > 0L) return lastTrusted
+        val saved = loadSaved()
+        return if (saved > 0L) saved else wallNow
+    }
+}

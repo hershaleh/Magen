@@ -2,6 +2,7 @@ package app.magen.lock
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -27,6 +28,8 @@ class BlockActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         SpecUiPreferences.load(this)
+        // The block screen cannot be dismissed with Back; its Home button is the way out (UI_SPEC_AUDIT).
+        onBackPressedDispatcher.addCallback(this) { /* Back cannot dismiss a blocking screen. */ }
         reason = intent.getIntExtra(EXTRA_REASON, R.string.blocked_settings)
         blockedPackage = intent.getStringExtra(EXTRA_PACKAGE)
         setContent { MagenTheme { BlockContent(reason, blockedPackage) { goHome() } } }

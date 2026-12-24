@@ -463,6 +463,10 @@ class GuardService : AccessibilityService() {
 
     // ---- VideoStop -----------------------------------------------------------------------------
 
+    /** Hands a node back to the system's pool. Needed before API 33; from there recycling does nothing. */
+    @Suppress("DEPRECATION")
+    private fun releaseNode(n: AccessibilityNodeInfo) { if (Build.VERSION.SDK_INT < 33) runCatching { n.recycle() } }
+
     private var videoPkg: String? = null
     private var videoSeenAt = 0L
     private var lastVideoScan = 0L
@@ -473,11 +477,11 @@ class GuardService : AccessibilityService() {
             if (videoPkg == pkg) videoPkg = null
             return
         }
-        val now = SystemClock.uptimeMillis()
+        val now = SystemClock.elapsedRealtime()
         if (now - lastVideoScan < VIDEO_SCAN_MS) return
         lastVideoScan = now
         val root = rootInActiveWindow ?: return
-        if (root.packageName?.toString() != pkg) return
+        if (root.packageName?.toString() != pkg) { releaseNode(root); return }
         val ids = ArrayList<String>()
         val classes = ArrayList<String>()
         val labels = ArrayList<String>()
@@ -488,9 +492,9 @@ class GuardService : AccessibilityService() {
             n.viewIdResourceName?.let { ids.add(it) }
             n.className?.toString()?.let { classes.add(it) }
             n.contentDescription?.toString()?.takeIf { it.isNotBlank() }?.let { labels.add(it) }
-            for (i in 0 until n.childCount) n.getChild(i)?.let { walk(it, depth + 1) }
+            for (i in 0 until n.childCount) n.getChild(i)?.let { c -> walk(c, depth + 1); releaseNode(c) }
         }
-        walk(root, 0)
+        try { walk(root, 0) } finally { releaseNode(root) }
         if (VideoDetector.detect(VideoSignals(ids, classes, labels))) {
             videoPkg = pkg
             videoSeenAt = now
@@ -507,7 +511,7 @@ class GuardService : AccessibilityService() {
         runCatching {
             val pkg = currentApp.takeIf { it.isNotEmpty() }
             val essential = pkg == null || isEssential(pkg)
-            val video = pkg != null && videoPkg == pkg && SystemClock.uptimeMillis() - videoSeenAt < VIDEO_HOLD_MS
+            val video = pkg != null && videoPkg == pkg && SystemClock.elapsedRealtime() - videoSeenAt < VIDEO_HOLD_MS
             val step = RuleRuntime.step(this, pkg, essential, video)
             RuleRuntime.notify(this, step.warnings)
             // A stale foreground event must not block an app that is no longer in front.

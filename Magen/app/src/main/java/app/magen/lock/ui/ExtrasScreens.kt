@@ -549,13 +549,20 @@ private fun PartnerPage() {
         ToolCard("2 · קוד צימוד", "קוד משותף שהשותף מזין אצלו, כדי לאשר בקשות גם בלי אינטרנט.") {
             if (!hasCode) {
                 TonalButton("צור קוד", { ExtrasStore.newPairingSecret(); saved++ })
-            } else {
+            } else if (ExtrasStore.pairingCodeVisible) {
                 Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
                     Text(ExtrasStore.partnerSecret, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), style = MaterialTheme.typography.titleLarge)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TonalButton("שלח לשותף", { ctx.startActivity(ExtrasRuntime.shareIntent("קוד צימוד של מגן: ${ExtrasStore.partnerSecret}\nשמור אותו רק אצלך.")) })
-                    if (!ExtrasStore.commitmentActive()) TextAction("הסר שותף וקוד", { ExtrasStore.forgetPartner(); name = ""; phone = ""; alerts = false; saved++ })
+                    TonalButton("סיימתי, הסתר", { ExtrasStore.pairingCodeVisible = false; saved++ })
+                }
+                Hint("הקוד מוצג רק עכשיו. אחרי ההסתרה אי אפשר לראות אותו שוב, כדי שרק השותף יוכל לאשר זמן נוסף.")
+            } else {
+                Text("הקוד שמור ולא מוצג.", style = MaterialTheme.typography.bodyMedium)
+                if (!ExtrasStore.commitmentActive()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TonalButton("צור קוד חדש", { ExtrasStore.newPairingSecret(); saved++ })
+                    TextAction("הסר שותף וקוד", { ExtrasStore.forgetPartner(); name = ""; phone = ""; alerts = false; saved++ })
                 }
             }
             Hint("שלח את הקוד רק לשותף. מי שיודע אותו יכול לאשר זמן נוסף.")
