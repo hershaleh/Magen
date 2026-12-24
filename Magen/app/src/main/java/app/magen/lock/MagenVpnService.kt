@@ -99,7 +99,7 @@ class MagenVpnService : VpnService() {
 
             val watch = UpstreamWatch(giveUpMs = NetSettings.giveUpMs)
             val filter = DnsFilter({ ExtrasStore.netRules().also { NetRuntime.rulesActive = it.hasRules } }, upstream, InetAddress.getByName(V4_DNS).address, InetAddress.getByName(V6_DNS).address, NetRuntime.counters)
-            val workers = ThreadPoolExecutor(4, 4, 30, TimeUnit.SECONDS, ArrayBlockingQueue(128)) java.util.concurrent.RejectedExecutionHandler { _, _ -> NetRuntime.counters.dropped.incrementAndGet() }
+            val workers = ThreadPoolExecutor(4, 4, 30, TimeUnit.SECONDS, ArrayBlockingQueue(128), java.util.concurrent.RejectedExecutionHandler { _, _ -> NetRuntime.counters.dropped.incrementAndGet() })
             workers.allowCoreThreadTimeOut(true)
             pool = workers
             registerNetworkCallback(cm, upstream)
