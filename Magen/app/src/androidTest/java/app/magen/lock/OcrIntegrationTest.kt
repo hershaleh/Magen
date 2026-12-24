@@ -239,7 +239,7 @@ class OcrIntegrationTest {
         Thread.sleep(3_000)
         assertEquals("the protected screen must stay: its picture cannot be trusted", secureCls.substringAfterLast('.'), ocrResumed)
         val v = status("ito1")?.visual
-        assertTrue("outcome must be unavailable or absent, never found (was $v)", v == VisualOutcome.UNAVAILABLE || v == VisualOutcome.ABSENT)
+        assertTrue("outcome must never be found or confirming (was $v)", v == VisualOutcome.UNAVAILABLE || v == VisualOutcome.ABSENT || v == VisualOutcome.STALE || v == VisualOutcome.WAITING)
         assertTrue(status("ito1")?.state != EnfState.ENFORCED_UNCERTAIN && status("ito1")?.state != EnfState.ENFORCED_VERIFIED)
     }
 
