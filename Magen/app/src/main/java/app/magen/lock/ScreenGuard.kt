@@ -184,6 +184,10 @@ class ScreenGuard(private val svc: GuardService) {
      */
     fun snapshot(eventPkg: String?, nowMs: Long, eventTimeMs: Long? = null): ScreenSnapshot? {
         val root = svc.rootInActiveWindow ?: return null
+        return try { snapshot(root, eventPkg, nowMs, eventTimeMs) } finally { svc.releaseNode(root) }
+    }
+
+    private fun snapshot(root: AccessibilityNodeInfo, eventPkg: String?, nowMs: Long, eventTimeMs: Long?): ScreenSnapshot? {
         val rootPkg = root.packageName?.toString() ?: return null
         if (eventPkg != null && eventPkg != rootPkg) return null
         val nodes = ArrayList<UiNode>()
@@ -201,7 +205,7 @@ class ScreenGuard(private val svc: GuardService) {
             }.onFailure { return } // a node that became invalid mid-read: give up this node, not the app
             for (i in 0 until n.childCount) {
                 val c = runCatching { n.getChild(i) }.getOrNull() ?: continue
-                walk(c, idx, depth + 1)
+                try { walk(c, idx, depth + 1) } finally { svc.releaseNode(c) }
             }
         }
         runCatching { walk(root, -1, 0) }

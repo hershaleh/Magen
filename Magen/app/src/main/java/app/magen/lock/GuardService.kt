@@ -306,7 +306,9 @@ class GuardService : AccessibilityService() {
 
     private fun showCapturePanel() {
         val root = rootInActiveWindow
-        val titles = if (root != null && root.packageName?.toString() in Catalog.SETTINGS) pageTitles(root) else emptyList()
+        val titles = try {
+            if (root != null && root.packageName?.toString() in Catalog.SETTINGS) pageTitles(root) else emptyList()
+        } finally { root?.let { releaseNode(it) } }
         if (titles.isEmpty()) {
             Toast.makeText(this, R.string.capture_none, Toast.LENGTH_LONG).show()
             return
@@ -382,7 +384,7 @@ class GuardService : AccessibilityService() {
                     if (t.length in 2..50 && Catalog.norm(t) !in GENERIC_TITLES) found.add(r.top to t)
                 }
             }
-            for (i in 0 until n.childCount) n.getChild(i)?.let { walk(it, depth + 1) }
+            n.eachChild { walk(it, depth + 1) }
         }
         walk(root, 0)
         return found.sortedBy { it.first }.map { it.second }.distinct().take(4)
@@ -435,7 +437,7 @@ class GuardService : AccessibilityService() {
     internal fun isTransientPackage(pkg: String): Boolean = isTransient(pkg)
 
     /** The package of the window in front right now, or null when it cannot be read. */
-    internal fun frontPackage(): String? = rootInActiveWindow?.packageName?.toString()
+    internal fun frontPackage(): String? = rootPackage()
 
     /** Screen and component blocking (see [ScreenGuard]). Same service, same events. */
     val screenGuard by lazy { ScreenGuard(this) }
@@ -465,7 +467,22 @@ class GuardService : AccessibilityService() {
 
     /** Hands a node back to the system's pool. Needed before API 33; from there recycling does nothing. */
     @Suppress("DEPRECATION")
-    private fun releaseNode(n: AccessibilityNodeInfo) { if (Build.VERSION.SDK_INT < 33) runCatching { n.recycle() } }
+    /** Before API 33 a node must be recycled to return it to the pool; from 33 recycle() is a deprecated no-op. */
+    internal fun releaseNode(n: AccessibilityNodeInfo) { if (Build.VERSION.SDK_INT < 33) runCatching { n.recycle() } }
+
+    /** Visits each child and releases it afterwards, also on early return or exception. */
+    private inline fun AccessibilityNodeInfo.eachChild(block: (AccessibilityNodeInfo) -> Unit) {
+        for (i in 0 until childCount) {
+            val c = getChild(i) ?: continue
+            try { block(c) } finally { releaseNode(c) }
+        }
+    }
+
+    /** Package of the front window; the root is released at once. */
+    private fun rootPackage(): String? {
+        val root = rootInActiveWindow ?: return null
+        return try { root.packageName?.toString() } finally { releaseNode(root) }
+    }
 
     private var videoPkg: String? = null
     private var videoSeenAt = 0L
@@ -492,7 +509,7 @@ class GuardService : AccessibilityService() {
             n.viewIdResourceName?.let { ids.add(it) }
             n.className?.toString()?.let { classes.add(it) }
             n.contentDescription?.toString()?.takeIf { it.isNotBlank() }?.let { labels.add(it) }
-            for (i in 0 until n.childCount) n.getChild(i)?.let { c -> walk(c, depth + 1); releaseNode(c) }
+            n.eachChild { walk(it, depth + 1) }
         }
         try { walk(root, 0) } finally { releaseNode(root) }
         if (VideoDetector.detect(VideoSignals(ids, classes, labels))) {
@@ -515,7 +532,7 @@ class GuardService : AccessibilityService() {
             val step = RuleRuntime.step(this, pkg, essential, video)
             RuleRuntime.notify(this, step.warnings)
             // A stale foreground event must not block an app that is no longer in front.
-            val inFront = pkg == null || rootInActiveWindow?.packageName?.toString().let { it == null || it == pkg }
+            val inFront = pkg == null || rootPackage().let { it == null || it == pkg }
             if (pkg != null && !essential && inFront) {
                 val d = step.decision
                 val now = ExtrasStore.now()
@@ -546,7 +563,6 @@ class GuardService : AccessibilityService() {
         if (now - lastWebScan < 400) return
         lastWebScan = now
         val root = rootInActiveWindow ?: return
-        if (root.packageName?.toString() != pkg) return
         var hit = false
         var count = 0
         fun walk(n: AccessibilityNodeInfo, depth: Int) {
@@ -555,9 +571,12 @@ class GuardService : AccessibilityService() {
                 hit = true
                 return
             }
-            for (i in 0 until n.childCount) n.getChild(i)?.let { walk(it, depth + 1) }
+            n.eachChild { walk(it, depth + 1) }
         }
-        walk(root, 0)
+        try {
+            if (root.packageName?.toString() != pkg) return
+            walk(root, 0)
+        } finally { releaseNode(root) }
         if (hit && !ExtrasStore.hasExtra(pkg)) {
             performGlobalAction(GLOBAL_ACTION_HOME)
             block(R.string.blocked_web, pkg)
@@ -616,7 +635,7 @@ class GuardService : AccessibilityService() {
         return imePkgs
     }
 
-    private fun activeIs(pkg: String) = rootInActiveWindow?.packageName?.toString() == pkg
+    private fun activeIs(pkg: String) = rootPackage() == pkg
 
     private fun enforceLock(pkg: String) {
         // Never lock Magen itself (its own lock screen would then lock itself in a loop) or its Keeper.
@@ -646,6 +665,10 @@ class GuardService : AccessibilityService() {
 
     private fun scanPlay() {
         val root = rootInActiveWindow ?: return
+        try { scanPlay(root) } finally { releaseNode(root) }
+    }
+
+    private fun scanPlay(root: AccessibilityNodeInfo) {
         if (root.packageName?.toString() != Catalog.PLAY) return
         val visibleTexts = collect(root, false).map { Catalog.norm(it) }
         // Ignore generic home-feed/ad cards: their Install buttons are ads, not a user opening
@@ -667,10 +690,7 @@ class GuardService : AccessibilityService() {
             val labels = listOfNotNull(node.text?.toString(), node.contentDescription?.toString())
                 .map { Catalog.norm(it) }
             if (clickable && labels.any { it in Catalog.installWords }) return true
-            for (i in 0 until node.childCount) {
-                val child = node.getChild(i) ?: continue
-                if (walk(child, depth + 1, clickable)) return true
-            }
+            node.eachChild { if (walk(it, depth + 1, clickable)) return true }
             return false
         }
         return walk(root, 0, false)
@@ -680,6 +700,10 @@ class GuardService : AccessibilityService() {
 
     private fun scanSettings() {
         val root = rootInActiveWindow ?: return
+        try { scanSettings(root) } finally { releaseNode(root) }
+    }
+
+    private fun scanSettings(root: AccessibilityNodeInfo) {
         if (root.packageName?.toString() !in Catalog.SETTINGS) return
         val top = collect(root, true).map { Catalog.norm(it) }
         if (top.isEmpty()) return
@@ -710,6 +734,10 @@ class GuardService : AccessibilityService() {
 
     private fun scanInstaller() {
         val root = rootInActiveWindow ?: return
+        try { scanInstaller(root) } finally { releaseNode(root) }
+    }
+
+    private fun scanInstaller(root: AccessibilityNodeInfo) {
         if (root.packageName?.toString() !in Catalog.INSTALLERS) return
         val texts = collect(root, false).map { Catalog.norm(it) }
         val mentionsUs = texts.any { t -> Catalog.ownNames.any { t.contains(it) } }
@@ -759,7 +787,7 @@ class GuardService : AccessibilityService() {
             } else {
                 labels.forEach { out.add(InstallerScreen.Node(Catalog.norm(it), clickable, id)) }
             }
-            for (i in 0 until n.childCount) n.getChild(i)?.let { walk(it, depth + 1, clickable) }
+            n.eachChild { walk(it, depth + 1, clickable) }
         }
 
         walk(root, 0, false)
@@ -788,7 +816,7 @@ class GuardService : AccessibilityService() {
                     if (!b.isNullOrBlank()) out.add(b)
                 }
             }
-            for (i in 0 until n.childCount) n.getChild(i)?.let { walk(it, depth + 1) }
+            n.eachChild { walk(it, depth + 1) }
         }
 
         walk(root, 0)
