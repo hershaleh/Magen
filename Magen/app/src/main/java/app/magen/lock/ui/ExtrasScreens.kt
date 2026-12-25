@@ -72,6 +72,7 @@ import androidx.core.graphics.drawable.toBitmap
 import app.magen.lock.Bio
 import app.magen.lock.ExtrasRuntime
 import app.magen.lock.ExtrasStore
+import app.magen.lock.ParentKeys
 import app.magen.lock.Store
 import app.magen.lock.core.Commitment
 import app.magen.lock.core.Focus
