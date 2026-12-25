@@ -8,6 +8,15 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.magen.lock.core.Accountability
+import app.magen.lock.core.BlockSource
+import app.magen.lock.core.ExtraLedger
+import app.magen.lock.core.ExtraPolicy
+import app.magen.lock.core.ExtraState
+import app.magen.lock.core.Grant
+import app.magen.lock.core.Pairing
+import app.magen.lock.core.Pending
+import app.magen.lock.core.Redeem
+import app.magen.lock.core.Trust
 import app.magen.lock.core.Commitment
 import app.magen.lock.core.Focus
 import app.magen.lock.core.FocusSession
@@ -48,12 +57,6 @@ object ExtrasStore {
         private set
     var partnerSecret by mutableStateOf("")
 
-    /**
-     * True only in the moments after a pairing code was created, so it can be handed to the partner. Memory only: it
-     * is never shown again later (after the screen is closed or the app restarts), because anyone who can read the code
-     * could compute the partner's approval and give themselves more time.
-     */
-    var pairingCodeVisible by mutableStateOf(false)
     var partnerAlerts by mutableStateOf(false)
         private set
 
@@ -85,9 +88,12 @@ object ExtrasStore {
     var secureScreen by mutableStateOf(false)
         private set
 
-    /** Package -> trusted ms until which a partner-approved extra time lasts. */
-    var extraTime by mutableStateOf<Map<String, Long>>(emptyMap())
+    /** The partner's PUBLIC key (hex). Public by design: it can verify an approval but never make one. */
+    var partnerKey by mutableStateOf("")
         private set
+
+    /** Pending request, approved extra time and used request ids; see [ExtraLedger]. */
+    private var xs = ExtraState()
 
     fun init(ctx: Context) {
         sp = ctx.applicationContext.getSharedPreferences("magen_extras", Context.MODE_PRIVATE)
@@ -113,9 +119,14 @@ object ExtrasStore {
         customAccent = sp.getInt("accentCustom", 0xFF0B57D0.toInt())
         notifyLevel = sp.getInt("notifyLevel", 2).coerceIn(0, 3)
         secureScreen = sp.getBoolean("secureScreen", false)
-        extraTime = (sp.getStringSet("extraTime", emptySet()) ?: emptySet()).mapNotNull {
-            val i = it.lastIndexOf('='); if (i < 0) null else it.substring(0, i) to (it.substring(i + 1).toLongOrNull() ?: return@mapNotNull null)
-        }.toMap()
+        partnerKey = sp.getString("partnerKey", "") ?: ""
+        xs = ExtraState(
+            Pending.decode(sp.getString("pending", null)),
+            (sp.getStringSet("extraGrants", emptySet()) ?: emptySet()).mapNotNull { Grant.decode(it) },
+            (sp.getString("usedIds", "") ?: "").split(",").filter { it.isNotBlank() },
+        )
+        // Unscoped extra time from older versions lifted every block of an app; it is not carried over (at most an hour of it existed).
+        if (sp.contains("extraTime")) sp.edit().remove("extraTime").apply()
     }
 
     // ---- time ------------------------------------------------------------------------------------
@@ -252,57 +263,83 @@ object ExtrasStore {
         sp.edit().putString("partnerName", partnerName).putString("partnerPhone", partnerPhone).putBoolean("partnerAlerts", alerts).apply()
     }
 
-    /** A new code replaces the old one; while a commitment runs an existing pairing cannot be swapped out. */
-    fun newPairingSecret(): String {
-        if (partnerSecret.isNotBlank() && commitmentActive()) return ""
-        partnerSecret = Accountability.newSecret()
-        pairingCodeVisible = true
-        sp.edit().putString("partnerSecret", partnerSecret).apply()
-        return partnerSecret
+    /** True when a partner is paired, with the public-key protocol or the older shared secret. */
+    val partnerPaired: Boolean get() = partnerKey.isNotBlank() || partnerSecret.isNotBlank()
+
+    private fun trust(): Trust? = when {
+        partnerKey.isNotBlank() -> Trust.PublicKey(partnerKey)
+        partnerSecret.isNotBlank() -> Trust.Legacy(partnerSecret)
+        else -> null
     }
 
-    fun setPairingSecret(secret: String) {
-        partnerSecret = secret.trim().uppercase()
-        sp.edit().putString("partnerSecret", partnerSecret).apply()
+    /**
+     * Pairs with the partner's PUBLIC key (not secret, may travel by any message). A pairing that already exists is not
+     * replaced while a commitment runs. The child's phone never holds anything that can sign an approval.
+     */
+    fun pairWithPublicKey(text: String): Boolean {
+        val code = Pairing.parsePair(text) ?: return false
+        if (partnerPaired && commitmentActive()) return false
+        partnerKey = code
+        partnerSecret = ""
+        xs = ExtraState(null, emptyList(), xs.used)
+        sp.edit().putString("partnerKey", code).remove("partnerSecret").remove("pending").remove("extraGrants").apply()
+        return true
+    }
+
+    /** Moves an old shared-secret pairing to a public key, only with a text the real partner made (it carries a tag from the old secret). */
+    fun upgradeLegacy(text: String): Boolean {
+        if (partnerSecret.isBlank() || partnerKey.isNotBlank()) return false
+        val code = Pairing.parseUpgrade(text, partnerSecret) ?: return false
+        partnerKey = code
+        partnerSecret = ""
+        xs = ExtraState(null, xs.grants, xs.used)
+        sp.edit().putString("partnerKey", code).remove("partnerSecret").remove("pending").apply()
+        return true
     }
 
     fun forgetPartner() {
         if (commitmentActive()) return
-        partnerName = ""; partnerPhone = ""; partnerSecret = ""; partnerAlerts = false; pairingCodeVisible = false
-        sp.edit().remove("partnerName").remove("partnerPhone").remove("partnerSecret").remove("partnerAlerts").apply()
+        partnerName = ""; partnerPhone = ""; partnerSecret = ""; partnerKey = ""; partnerAlerts = false
+        xs = ExtraState(null, emptyList(), xs.used)
+        sp.edit().remove("partnerName").remove("partnerPhone").remove("partnerSecret").remove("partnerKey").remove("partnerAlerts").remove("pending").remove("extraGrants").apply()
     }
 
-    private fun usedNonces(): Set<String> = sp.getStringSet("usedNonces", emptySet()) ?: emptySet()
+    private fun fp(pkg: String, src: BlockSource) = ExtraPolicy.fingerprint(RuleStore.config, pkg, src)
 
-    /** Request waiting for an answer: nonce|minutes|package. */
-    fun createRequest(pkg: String, minutes: Int): String {
-        val nonce = Accountability.newNonce()
-        sp.edit().putString("pending", "$nonce|$minutes|$pkg").apply()
-        return nonce
+    private fun saveExtras() {
+        sp.edit().putString("pending", xs.pending?.encode()).putStringSet("extraGrants", xs.grants.map { it.encode() }.toSet())
+            .putString("usedIds", xs.used.joinToString(",")).apply()
     }
 
-    fun pendingRequest(): Triple<String, Int, String>? {
-        val p = (sp.getString("pending", null) ?: return null).split("|", limit = 3)
-        if (p.size != 3) return null
-        return Triple(p[0], p[1].toIntOrNull() ?: return null, p[2])
+    /** The request this phone would send now for [pkg], given why it is blocked ([active]); null when no honest request exists or no partner is paired. */
+    fun requestMore(pkg: String, active: List<BlockSource>, minutes: Int): Pending? {
+        val t = trust() ?: return null
+        val legacy = t is Trust.Legacy
+        val id = if (legacy) Accountability.newNonce() else Accountability.newRequestId()
+        val r = ExtraLedger.request(xs, pkg, active, minutes, id, now(), { fp(pkg, it) }, legacy) ?: return null
+        xs = r.first
+        saveExtras()
+        return r.second
     }
 
-    /** Checks the partner's answer for the pending request; on success grants the extra time and uses up the request. */
-    fun applyAnswer(answer: String): Boolean {
-        val (nonce, minutes, pkg) = pendingRequest() ?: return false
-        if (partnerSecret.isBlank() || !Accountability.verify(partnerSecret, nonce, minutes, answer, usedNonces())) return false
-        sp.edit().putStringSet("usedNonces", (usedNonces() + nonce).toList().takeLast(50).toSet()).remove("pending").apply()
-        grantExtra(pkg, minutes)
-        return true
+    fun pendingRequest(): Pending? = xs.pending
+
+    /** The pairing id this phone puts in its requests (public-key pairing only). */
+    fun pairingId(): String? = partnerKey.takeIf { it.isNotBlank() }?.let { Pairing.kid(it) }
+
+    /** Checks the partner's answer for the pending request; on success lifts that one source of that one app. */
+    fun redeem(answer: String): Redeem {
+        val r = ExtraLedger.redeem(xs, trust(), pairingId(), answer, now()) { pkg, src -> fp(pkg, src) }
+        if (r.second == Redeem.OK || r.second == Redeem.EXPIRED || r.second == Redeem.USED || r.second == Redeem.STALE_RULE) { xs = r.first; saveExtras() }
+        return r.second
     }
 
-    private fun grantExtra(pkg: String, minutes: Int) {
-        val until = now() + minutes * 60_000L
-        extraTime = extraTime.filterValues { it > now() } + (pkg to until)
-        sp.edit().putStringSet("extraTime", extraTime.map { "${it.key}=${it.value}" }.toSet()).apply()
-    }
+    /** Sources of [pkg] that approved extra time lifts right now. */
+    fun coveredSources(pkg: String): Set<BlockSource> = ExtraLedger.covered(xs, pkg, now()) { fp(pkg, it) }
 
-    fun hasExtra(pkg: String) = (extraTime[pkg] ?: 0L) > now()
+    /** The sources still blocking [pkg] after approved extra time; the one place enforcement asks. */
+    fun remainingSources(pkg: String, active: List<BlockSource>): List<BlockSource> =
+        if (active.isEmpty()) active else ExtraPolicy.remaining(active, coveredSources(pkg))
 
     // ---- other settings --------------------------------------------------------------------------
 

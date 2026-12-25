@@ -35,6 +35,11 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // The shipped build must not be debuggable (no run-as / debugger access to the app's data).
+            isDebuggable = false
+            // The same fixed key as every earlier build, so the release installs over them and Keeper still recognises Magen.
+            // That key is committed to the repository (see docs/audit-stage9-2.md); a private release key is a separate decision.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {

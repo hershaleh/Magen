@@ -19,10 +19,12 @@ class BlockActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_REASON = "reason"
         const val EXTRA_PACKAGE = "package"
+        const val EXTRA_SOURCES = "sources"
     }
 
     private var reason by mutableIntStateOf(R.string.blocked_settings)
     private var blockedPackage by mutableStateOf<String?>(null)
+    private var sources by mutableStateOf<List<app.magen.lock.core.BlockSource>>(emptyList())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -32,7 +34,8 @@ class BlockActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this) { /* Back cannot dismiss a blocking screen. */ }
         reason = intent.getIntExtra(EXTRA_REASON, R.string.blocked_settings)
         blockedPackage = intent.getStringExtra(EXTRA_PACKAGE)
-        setContent { MagenTheme { BlockContent(reason, blockedPackage) { goHome() } } }
+        sources = parseSources(intent.getStringExtra(EXTRA_SOURCES))
+        setContent { MagenTheme { BlockContent(reason, blockedPackage, sources) { goHome() } } }
     }
 
     private fun goHome() {
@@ -49,6 +52,9 @@ class BlockActivity : AppCompatActivity() {
         setIntent(intent)
         reason = intent.getIntExtra(EXTRA_REASON, R.string.blocked_settings)
         blockedPackage = intent.getStringExtra(EXTRA_PACKAGE)
+        sources = parseSources(intent.getStringExtra(EXTRA_SOURCES))
     }
 
+    private fun parseSources(raw: String?): List<app.magen.lock.core.BlockSource> =
+        raw.orEmpty().split(",").mapNotNull { runCatching { app.magen.lock.core.BlockSource.valueOf(it) }.getOrNull() }
 }

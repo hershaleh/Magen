@@ -187,7 +187,9 @@ object Policy {
      */
     private fun partnerPathExists(ctx: Context): Boolean =
         runCatching {
-            !ctx.applicationContext.getSharedPreferences("magen_extras", Context.MODE_PRIVATE).getString("partnerSecret", "").isNullOrBlank()
+            ctx.applicationContext.getSharedPreferences("magen_extras", Context.MODE_PRIVATE).let {
+                !it.getString("partnerSecret", "").isNullOrBlank() || !it.getString("partnerKey", "").isNullOrBlank()
+            }
         }.getOrDefault(false)
 
     /** The most recent comparison of desired restrictions with what Android reports; null before the first apply. */

@@ -81,12 +81,14 @@ class AuditFindingsTest {
         assertTrue(g.contains("VIDEO_SCAN_MS = 600L"))
     }
 
-    // 7: extra time is a partner-approved exception to every block except Shabbat; the screen and the engine agree on that.
-    @Test fun extraTimeNeverLiftsShabbatAndIsOfferedOnEveryOtherBlockScreen() {
+    // 7 (superseded in stage 9.2): extra time lifts only the source it was approved for; see ExtraPolicyTest.
+    @Test fun extraTimeIsScopedToTheApprovedSource() {
         val g = main("GuardService.kt")
-        val whenBlock = fn(g, "when {\n                    // Shabbat is never lifted", "Focus.blocks")
-        assertTrue(whenBlock.indexOf("BlockSource.SHABBAT in d.sources") in 0 until whenBlock.indexOf("hasExtra(pkg)"))
-        assertTrue(file("src/main/java/app/magen/lock/ui/Screens.kt").readText().contains("reason != R.string.blocked_shabbat"))
+        val whenBlock = fn(g, "val remaining = ExtrasStore.remainingSources", "private fun enforceExtra")
+        assertTrue(whenBlock.contains("remaining.isNotEmpty() -> enforceBlock"))
+        assertTrue("focus and place rules are no longer lifted by extra time", whenBlock.indexOf("remaining.isNotEmpty()") < whenBlock.indexOf("Focus.blocks"))
+        assertFalse(g.contains("hasExtra"))
+        assertTrue(main("AppSuspender.kt").contains("ExtrasStore.remainingSources"))
     }
 
     // 8
@@ -97,16 +99,14 @@ class AuditFindingsTest {
         assertEquals(900L, TrustedNow.pick(0L, { 0L }, 900L))
     }
 
-    // 9: the code must not be readable on screen later (it would let the holder approve their own requests).
-    @Test fun pairingCodeIsShownOnlyRightAfterItIsCreated() {
+    // 9 (superseded in stage 9.2): the child phone stores a PUBLIC key only, so there is no secret to hide on screen.
+    @Test fun childPhoneStoresOnlyAPublicKeyAndCreatesNoSecret() {
         val e = main("ExtrasStore.kt")
-        assertTrue(e.contains("var pairingCodeVisible"))
-        assertFalse("never restored from disk as visible", Regex("pairingCodeVisible\\s*=\\s*sp\\.").containsMatchIn(e))
+        assertFalse("no code that can sign is created on this phone", e.contains("newPairingSecret") || e.contains("pairingCodeVisible"))
+        assertTrue(e.contains("fun pairWithPublicKey") && e.contains("fun upgradeLegacy"))
+        assertTrue("an existing pairing is not replaced during a commitment", fn(e, "fun pairWithPublicKey", "partnerKey = code").contains("commitmentActive()"))
         val ui = file("src/main/java/app/magen/lock/ui/ExtrasScreens.kt").readText()
-        val shown = Regex("ExtrasStore\\.partnerSecret,\\s*Modifier").findAll(ui).toList()
-        assertEquals(1, shown.size)
-        assertTrue(ui.substring(0, shown[0].range.first).substringAfterLast("else if").startsWith(" (ExtrasStore.pairingCodeVisible)"))
-        assertTrue("an existing pairing is not replaced during a commitment", fn(e, "fun newPairingSecret", "partnerSecret = Accountability").contains("commitmentActive()"))
+        assertFalse("the old secret is never displayed", Regex("ExtrasStore\\.partnerSecret,\\s*Modifier").containsMatchIn(ui))
     }
 
     // 10

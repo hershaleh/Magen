@@ -77,6 +77,8 @@ import app.magen.lock.core.Commitment
 import app.magen.lock.core.Focus
 import app.magen.lock.core.FocusPhase
 import app.magen.lock.core.Accountability
+import app.magen.lock.core.Pairing
+import app.magen.lock.core.Redeem
 import app.magen.lock.core.Place
 import app.magen.lock.core.PlaceRule
 import app.magen.lock.core.WebFilter
@@ -528,8 +530,7 @@ private fun PartnerPage() {
     val smsOk = remember(perm) { ExtrasRuntime.hasSmsPermission(ctx) }
     val changed = name != ExtrasStore.partnerName || phone != ExtrasStore.partnerPhone || alerts != ExtrasStore.partnerAlerts
     var saved by remember { mutableIntStateOf(0) }
-    val hasCode = remember(saved, perm) { ExtrasStore.partnerSecret.isNotBlank() }
-    ToolPage("שותף אחריות", "אדם שמקבל עדכון כשההגנה משתנה, ורק הוא יכול לאשר \"עוד זמן\".", guide = "advanced") {
+        ToolPage("שותף אחריות", "אדם שמקבל עדכון כשההגנה משתנה, ורק הוא יכול לאשר \"עוד זמן\".", guide = "advanced") {
         // 1. who the partner is
         ToolCard("1 · מי השותף שלי") {
             TextBox("שם", name, { name = it }, Modifier.fillMaxWidth())
@@ -545,34 +546,35 @@ private fun PartnerPage() {
                 Toast.makeText(ctx, "נשמר", Toast.LENGTH_SHORT).show()
             })
         }
-        // 2. the shared pairing code
-        ToolCard("2 · קוד צימוד", "קוד משותף שהשותף מזין אצלו, כדי לאשר בקשות גם בלי אינטרנט.") {
-            if (!hasCode) {
-                TonalButton("צור קוד", { ExtrasStore.newPairingSecret(); saved++ })
-            } else if (ExtrasStore.pairingCodeVisible) {
-                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-                    Text(ExtrasStore.partnerSecret, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), style = MaterialTheme.typography.titleLarge)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TonalButton("שלח לשותף", { ctx.startActivity(ExtrasRuntime.shareIntent("קוד צימוד של מגן: ${ExtrasStore.partnerSecret}\nשמור אותו רק אצלך.")) })
-                    TonalButton("סיימתי, הסתר", { ExtrasStore.pairingCodeVisible = false; saved++ })
-                }
-                Hint("הקוד מוצג רק עכשיו. אחרי ההסתרה אי אפשר לראות אותו שוב, כדי שרק השותף יוכל לאשר זמן נוסף.")
-            } else {
-                Text("הקוד שמור ולא מוצג.", style = MaterialTheme.typography.bodyMedium)
-                if (!ExtrasStore.commitmentActive()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TonalButton("צור קוד חדש", { ExtrasStore.newPairingSecret(); saved++ })
-                    TextAction("הסר שותף וקוד", { ExtrasStore.forgetPartner(); name = ""; phone = ""; alerts = false; saved++ })
-                }
+        // 2. pairing with the partner's PUBLIC key
+        ToolCard("2 · צימוד עם השותף", "השותף יוצר אצלו קוד צימוד ציבורי ושולח לך. הקוד אינו סוד, והמפתח שחותם על אישורים נשאר רק אצל השותף.") {
+            var pairText by rememberSaveable { mutableStateOf("") }
+            var pairError by remember { mutableStateOf(false) }
+            if (ExtrasStore.partnerKey.isNotBlank()) {
+                Text("מצומד (מזהה ${ExtrasStore.pairingId()}).", style = MaterialTheme.typography.bodyMedium)
+            } else if (ExtrasStore.partnerSecret.isNotBlank()) {
+                Text("צימוד ישן (סוד משותף). מומלץ לשדרג למפתח ציבורי: השותף יוצר \"שדרוג צימוד\" ומוסיפים אותו כאן.", style = MaterialTheme.typography.bodyMedium)
             }
-            Hint("שלח את הקוד רק לשותף. מי שיודע אותו יכול לאשר זמן נוסף.")
+            val upgrading = ExtrasStore.partnerSecret.isNotBlank()
+            if (ExtrasStore.partnerKey.isBlank() || !ExtrasStore.commitmentActive()) {
+                TextBox(if (upgrading) "הדבק קוד שדרוג מהשותף" else "הדבק קוד צימוד מהשותף", pairText, { pairText = it; pairError = false }, Modifier.fillMaxWidth(), error = pairError)
+                TonalButton(if (upgrading) "שדרג" else "צמד", {
+                    val ok = if (upgrading) ExtrasStore.upgradeLegacy(pairText) else ExtrasStore.pairWithPublicKey(pairText)
+                    pairError = !ok; if (ok) { pairText = ""; saved++ }
+                }, enabled = pairText.isNotBlank())
+            }
+            if (ExtrasStore.partnerPaired && !ExtrasStore.commitmentActive()) {
+                TextAction("הסר שותף וצימוד", { ExtrasStore.forgetPartner(); name = ""; phone = ""; alerts = false; saved++ })
+            }
+            if (ExtrasStore.partnerPaired && ExtrasStore.commitmentActive()) Hint("בזמן מחויבות אי אפשר להחליף או להסיר צימוד קיים.")
+            if (upgrading) Hint("שדרוג מחליף את הסוד המשותף במפתח ציבורי ומוחק את הסוד מהמכשיר הזה.")
         }
         // 3. less common: being someone else's partner, and the report
         FlatSection(null) {
             FlatRow(Icons.Outlined.Favorite, "אני השותף של מישהו", if (showApprove) "לחיצה לסגירה" else "אישור בקשה שקיבלת") { showApprove = !showApprove }
             if (showApprove) Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Hint("הדבק את קוד הצימוד ואת הבקשה שקיבלת, וקבל קוד אישור לשליחה בחזרה.")
-                ApproveSection()
+                Hint("צור צימוד לילד, ואשר בקשות. המפתח הפרטי נשאר במכשיר הזה בלבד.")
+                PartnerSection()
             }
             FlatRow(Icons.Outlined.Timer, "דוח", if (showReport) "לחיצה לסגירה" else "סיכום שאפשר לשלוח לשותף") { showReport = !showReport }
             if (showReport) Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -589,54 +591,128 @@ private fun PartnerPage() {
     }
 }
 
-/** The partner's side: turns a request into the answer code. Nothing is stored. */
+private fun reasonOf(s: app.magen.lock.core.BlockSource) = app.magen.lock.core.ExtraPolicy.label(s)
+
+/** The partner's side: pairings (keys in this phone's Keystore), approvals, and upgrading an old shared-secret pairing. */
 @Composable
-private fun ApproveSection() {
+private fun PartnerSection() {
     val ctx = LocalContext.current
-    var secret by rememberSaveable { mutableStateOf("") }
+    var refresh by remember { mutableIntStateOf(0) }
+    val keys = remember(refresh) { ParentKeys.list(ctx) }
+    var label by rememberSaveable { mutableStateOf("") }
+    var created by remember { mutableStateOf<ParentKeys.Entry?>(null) }
     var request by rememberSaveable { mutableStateOf("") }
-    val parsed = Accountability.parseRequest(request)
-    TextBox("קוד צימוד", secret, { secret = it }, Modifier.fillMaxWidth())
-    TextBox("הבקשה שהתקבלה", request, { request = it }, Modifier.fillMaxWidth())
-    if (parsed != null && secret.replace("-", "").length >= 8) {
-        Text("בקשה: ${parsed.minutes} דקות נוספות", fontWeight = FontWeight.Medium)
-        Text(Accountability.answer(secret, parsed.nonce, parsed.minutes), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-        TonalButton("שלח את הקוד", { ctx.startActivity(ExtrasRuntime.shareIntent("קוד אישור: ${Accountability.answer(secret, parsed.nonce, parsed.minutes)}")) })
-        Hint("אשר רק אם אתה בטוח שמי שביקש באמת צריך את הזמן. הקוד תקף לבקשה הזו בלבד, ופעם אחת.")
-    } else Hint("ממתין לבקשה תקינה.")
+    var minutesIdx by remember { mutableIntStateOf(1) }
+    var approval by remember { mutableStateOf<String?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    var legacySecret by rememberSaveable { mutableStateOf("") }
+    var legacyUpgrade by remember { mutableStateOf<String?>(null) }
+    var legacyAnswer by remember { mutableStateOf<String?>(null) }
+
+    // -- new pairing
+    TextBox("שם הילד (לזיהוי אצלך)", label, { label = it }, Modifier.fillMaxWidth())
+    TonalButton("צור צימוד חדש", { created = ParentKeys.create(ctx, label); label = ""; refresh++ })
+    created?.let { e ->
+        Text(Pairing.pairText(e.code), style = MaterialTheme.typography.bodySmall)
+        TonalButton("שלח לילד", { ctx.startActivity(ExtrasRuntime.shareIntent(Pairing.pairText(e.code))) })
+        Hint("הקוד ציבורי: מי שרואה אותו יכול רק לאמת אישורים, לא לתת אותם.")
+    }
+    keys.forEach { e ->
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("${e.label} · ${e.kid}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            TextAction("הסר", { ParentKeys.remove(ctx, e); if (created?.alias == e.alias) created = null; refresh++ })
+        }
+    }
+
+    // -- approve a request
+    TextBox("הבקשה שהתקבלה", request, { request = it; approval = null; failed = false }, Modifier.fillMaxWidth())
+    val req = Pairing.parseRequest(request)
+    val key = req?.let { r -> keys.firstOrNull { it.kid == r.kid } }
+    if (req != null && key != null && req.source in app.magen.lock.core.ExtraPolicy.REQUESTABLE) {
+        val appLabel = remember(req.pkg) { runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(req.pkg, 0)).toString() }.getOrNull() }
+        Text("${key.label} מבקש/ת: ${appLabel ?: req.pkg} (${req.pkg})", fontWeight = FontWeight.Medium)
+        Text("החסימה: ${reasonOf(req.source)}. האישור יחול רק עליה, ולא על חסימות אחרות. התבקשו ${req.minutes} דקות.", style = MaterialTheme.typography.bodySmall)
+        val options = Pairing.ALLOWED_MINUTES
+        Chips(options.map { "$it דק׳" }, minutesIdx) { minutesIdx = it; approval = null }
+        TonalButton("אשר", {
+            approval = ParentKeys.approve(ctx, key, req.id, req.pkg, req.source, options[minutesIdx]); failed = approval == null
+        })
+        approval?.let { a ->
+            Text(a, style = MaterialTheme.typography.bodySmall)
+            TonalButton("שלח לילד", { ctx.startActivity(ExtrasRuntime.shareIntent(a)) })
+            Hint("האישור תקף לבקשה הזו בלבד, פעם אחת, ולחסימה שצוינה בלבד.")
+        }
+        if (failed) Hint("המפתח של הצימוד הזה כבר לא קיים במכשיר.", warn = true)
+    } else if (request.isNotBlank()) {
+        Hint(if (req != null && key != null) "לא ניתן לאשר סוג חסימה זה." else "ממתין לבקשה תקינה מצימוד שיצרת במכשיר הזה.", warn = true)
+    }
+
+    // -- old shared-secret pairing: upgrade, or answer an old-style request
+    FlatRow(Icons.Outlined.Favorite, "צימוד ישן (סוד משותף)", "שדרוג, או מענה לבקשה ישנה") { legacyUpgrade = if (legacyUpgrade == null) "" else null }
+    if (legacyUpgrade != null) {
+        TextBox("הסוד הישן", legacySecret, { legacySecret = it; legacyUpgrade = ""; legacyAnswer = null }, Modifier.fillMaxWidth())
+        if (legacySecret.replace("-", "").length >= 8) {
+            TonalButton("צור שדרוג", {
+                val e = ParentKeys.create(ctx, "שדרוג"); refresh++
+                legacyUpgrade = Pairing.upgradeText(legacySecret, e.code)
+            })
+            legacyUpgrade?.takeIf { it.isNotBlank() }?.let { u ->
+                Text(u, style = MaterialTheme.typography.bodySmall)
+                TonalButton("שלח לילד", { ctx.startActivity(ExtrasRuntime.shareIntent(u)) })
+            }
+            val old = Accountability.parseRequest(request)
+            if (old != null) {
+                Text("בקשה ישנה: ${old.minutes} דקות", fontWeight = FontWeight.Medium)
+                TonalButton("הצג קוד אישור", { legacyAnswer = Accountability.answer(legacySecret, old.nonce, old.minutes) })
+                legacyAnswer?.let { Text(it, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary) }
+            }
+        }
+    }
 }
 
 // ---- more time (shown on the blocked screen) -------------------------------------------------------------
 
 @Composable
-fun MoreTimeSection(pkg: String, onGranted: () -> Unit) {
-    if (ExtrasStore.partnerSecret.isBlank()) return
+fun MoreTimeSection(pkg: String, sources: List<app.magen.lock.core.BlockSource>, onGranted: () -> Unit) {
+    if (!ExtrasStore.partnerPaired) return
+    // The request names the one blocking rule that stopped the app. When that rule cannot be identified, or other
+    // protections also block, no request is offered, because an approval must never reach beyond what it names.
+    val pending = ExtrasStore.pendingRequest()?.takeIf { it.pkg == pkg }
+    val source = app.magen.lock.core.ExtraPolicy.requestSource(sources) ?: pending?.source ?: return
     val ctx = LocalContext.current
-    var step by remember { mutableIntStateOf(if (ExtrasStore.pendingRequest()?.third == pkg) 1 else 0) }
+    var step by remember { mutableIntStateOf(if (pending != null) 1 else 0) }
     var minutes by remember { mutableIntStateOf(1) }
     var code by remember { mutableStateOf("") }
-    var wrong by remember { mutableStateOf(false) }
-    val options = listOf(10, 15, 30, 60)
+    var wrong by remember { mutableStateOf<Redeem?>(null) }
+    val options = Pairing.ALLOWED_MINUTES
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 12.dp)) {
         when (step) {
-            0 -> {
-                TextButton(onClick = { step = 2 }) { Text("בקש עוד זמן מהשותף") }
-            }
+            0 -> TextButton(onClick = { step = 2 }) { Text("בקש מהשותף: ${reasonOf(source)}") }
             2 -> {
+                Text("הבקשה תהיה לגבי ${reasonOf(source)} בלבד.", style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                 Chips(options.map { "$it דק׳" }, minutes) { minutes = it }
                 Button(onClick = {
-                    val mins = options[minutes]
-                    val nonce = ExtrasStore.createRequest(pkg, mins)
-                    val label = runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
-                    val text = Accountability.requestText(Accountability.Request(nonce, label, mins))
-                    if (!(ExtrasStore.partnerPhone.isNotBlank() && ExtrasRuntime.sendSms(ctx, text))) ctx.startActivity(ExtrasRuntime.shareIntent(text).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    step = 1
+                    val p = ExtrasStore.requestMore(pkg, sources, options[minutes])
+                    if (p != null) {
+                        val label = runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
+                        val text = if (p.legacy) Accountability.requestText(Accountability.Request(p.id, label, p.minutes))
+                        else Pairing.requestText(label, reasonOf(p.source), Pairing.Req(ExtrasStore.pairingId() ?: "", p.id, p.minutes, p.source, pkg))
+                        if (!(ExtrasStore.partnerPhone.isNotBlank() && ExtrasRuntime.sendSms(ctx, text))) ctx.startActivity(ExtrasRuntime.shareIntent(text).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        step = 1
+                    }
                 }) { Text("שלח בקשה") }
             }
             else -> {
-                Text("הזן את קוד האישור שקיבלת מהשותף", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-                TextBox("קוד אישור", code, { code = it.filter { c -> c.isDigit() }.take(6); wrong = false }, Modifier.fillMaxWidth(), error = wrong)
-                Button(enabled = code.length == 6, onClick = { if (ExtrasStore.applyAnswer(code)) onGranted() else wrong = true }) { Text("אישור") }
+                Text("הדבק את האישור שקיבלת מהשותף", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                TextBox("אישור", code, { code = it; wrong = null }, Modifier.fillMaxWidth(), error = wrong != null)
+                wrong?.let { Text(when (it) {
+                    Redeem.EXPIRED -> "הבקשה פגה. שלח בקשה חדשה."
+                    Redeem.STALE_RULE -> "הכלל השתנה מאז הבקשה. שלח בקשה חדשה."
+                    Redeem.USED -> "האישור כבר נוצל."
+                    Redeem.WRONG_REQUEST -> "האישור שייך לבקשה אחרת."
+                    else -> "האישור אינו תקין."
+                }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                Button(enabled = code.isNotBlank(), onClick = { val r = ExtrasStore.redeem(code); if (r == Redeem.OK) onGranted() else wrong = r }) { Text("אישור") }
                 TextButton(onClick = { step = 2 }) { Text("שלח בקשה חדשה") }
             }
         }

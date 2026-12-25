@@ -145,7 +145,11 @@ object AppSuspender {
             val app = ctx.applicationContext
             val essential = essentialPackages(app)
             val candidates = RuleStore.config.apps.keys.filter { installed(app, it) }
-            val desired = RuleRuntime.blockedNow(app, candidates) { it in essential }
+            // Approved extra time lifts only the source it was approved for; any other active source keeps the app suspended.
+            val desired = RuleRuntime.blockedNow(app, candidates) { it in essential }.mapNotNull { (pkg, sources) ->
+                val left = runCatching { ExtrasStore.remainingSources(pkg, sources) }.getOrDefault(sources)
+                if (left.isEmpty()) null else pkg to left
+            }.toMap()
             val cap = capability(app)
             unavailableReason = cap.reason
             val r = enforcer(app).sync(desired, { it in essential }, cap, accessibilityRunning, candidates)

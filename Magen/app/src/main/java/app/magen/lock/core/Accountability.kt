@@ -12,10 +12,14 @@ import javax.crypto.spec.SecretKeySpec
 object Accountability {
     private val rnd = SecureRandom()
 
+    /** Legacy (shared-secret) pairing: no new codes are created any more; kept only to read what older versions made. */
     fun newSecret(): String {
         val alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         return (1..16).map { alphabet[rnd.nextInt(alphabet.length)] }.joinToString("").chunked(4).joinToString("-")
     }
+
+    /** Id of a request in the public-key protocol: 12 digits, one use. */
+    fun newRequestId(): String = (100_000_000_000L + (rnd.nextLong() and Long.MAX_VALUE) % 900_000_000_000L).toString()
 
     fun newNonce(): String = (10_000_000 + rnd.nextInt(90_000_000)).toString()
 

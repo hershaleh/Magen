@@ -536,11 +536,11 @@ class GuardService : AccessibilityService() {
             if (pkg != null && !essential && inFront) {
                 val d = step.decision
                 val now = ExtrasStore.now()
+                // Approved extra time lifts only the one source it was approved for (schedule or quota); Shabbat, custom
+                // rules, focus, places, web and screen rules are never lifted by it, and neither is any other source.
+                val remaining = ExtrasStore.remainingSources(pkg, d.sources)
                 when {
-                    // Shabbat is never lifted by extra time.
-                    BlockSource.SHABBAT in d.sources -> enforceBlock(d, pkg)
-                    ExtrasStore.hasExtra(pkg) -> Unit
-                    d.blocked -> enforceBlock(d, pkg)
+                    remaining.isNotEmpty() -> enforceBlock(Decision(remaining), pkg)
                     Focus.blocks(ExtrasStore.focus, now, pkg, false) -> enforceExtra(R.string.blocked_focus, pkg)
                     ExtrasRuntime.activeRules(this).any { it.blocks(pkg, false) } -> enforceExtra(R.string.blocked_place, pkg)
                 }
@@ -577,7 +577,7 @@ class GuardService : AccessibilityService() {
             if (root.packageName?.toString() != pkg) return
             walk(root, 0)
         } finally { releaseNode(root) }
-        if (hit && !ExtrasStore.hasExtra(pkg)) {
+        if (hit) {
             performGlobalAction(GLOBAL_ACTION_HOME)
             block(R.string.blocked_web, pkg)
         }
@@ -594,7 +594,7 @@ class GuardService : AccessibilityService() {
             else -> R.string.blocked_rule
         }
         performGlobalAction(GLOBAL_ACTION_HOME)
-        block(reason, pkg)
+        block(reason, pkg, d.sources)
     }
 
     private fun maintain() {
@@ -757,7 +757,7 @@ class GuardService : AccessibilityService() {
 
     // ---- helpers -----------------------------------------------------------------------------
 
-    private fun block(@StringRes reason: Int, blockedPackage: String? = null) {
+    private fun block(@StringRes reason: Int, blockedPackage: String? = null, sources: List<BlockSource> = emptyList()) {
         val n = SystemClock.uptimeMillis()
         if (n - lastBlock < 1500) return
         lastBlock = n
@@ -765,7 +765,8 @@ class GuardService : AccessibilityService() {
             Intent(this, BlockActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
                 .putExtra(BlockActivity.EXTRA_REASON, reason)
-                .putExtra(BlockActivity.EXTRA_PACKAGE, blockedPackage),
+                .putExtra(BlockActivity.EXTRA_PACKAGE, blockedPackage)
+                .putExtra(BlockActivity.EXTRA_SOURCES, sources.joinToString(",") { it.name }),
         )
     }
 
