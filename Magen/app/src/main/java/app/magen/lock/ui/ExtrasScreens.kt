@@ -704,7 +704,6 @@ fun MoreTimeSection(pkg: String, onGranted: () -> Unit) {
     val elig = remember(pkg) { app.magen.lock.ExtraEligibility.of(ctx, pkg) }
     val sources = elig.remaining
     val source = elig.source ?: pending?.takeIf { elig.remaining.isNotEmpty() && !elig.otherBlockers }?.source ?: return
-    val ctx = LocalContext.current
     var step by remember { mutableIntStateOf(if (pending != null) 1 else 0) }
     var minutes by remember { mutableIntStateOf(1) }
     var code by remember { mutableStateOf("") }
