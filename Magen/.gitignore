@@ -3,3 +3,11 @@ build/
 local.properties
 .idea/
 *.iml
+
+# Private signing data must never be committed (see docs/signing.md)
+*.jks
+*.p12
+*.pfx
+*.keystore
+!magen-debug.keystore
+signing.properties

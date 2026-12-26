@@ -27,7 +27,13 @@ class PartnerApprovalDeviceTest {
 
     @After fun tearDown() { ExtrasStore.forgetPartner(); entry?.let { ParentKeys.remove(ctx, it) } }
 
-    private fun pair(): ParentKeys.Entry = ParentKeys.create(ctx, "test").also { entry = it; assertTrue(ExtrasStore.pairWithPublicKey(Pairing.pairText(it.code))) }
+    private fun pair(): ParentKeys.Entry = ParentKeys.create(ctx, "test").also {
+        entry = it
+        assertTrue("the partner has not confirmed yet", !it.confirmed)
+        assertTrue(ExtrasStore.pairWithPublicKey(Pairing.pairText(it.code), it.sas))
+        ParentKeys.confirm(ctx, it)
+        entry = ParentKeys.find(ctx, it.kid)
+    }
 
     @Test fun theKeystoreKeyIsNotExportable() {
         val e = pair()
@@ -55,6 +61,20 @@ class PartnerApprovalDeviceTest {
         val wrong = ParentKeys.approve(ctx, e, p.id, "com.evil.app", p.source, 15)!!
         assertEquals(Redeem.BAD_SIGNATURE, ExtrasStore.redeem(wrong))
         assertTrue(ExtrasStore.coveredSources(pkg).isEmpty())
+    }
+
+    @Test fun pairingNeedsTheMatchingShortCodeOnBothPhones() {
+        val e = ParentKeys.create(ctx, "test"); entry = e
+        assertTrue("a wrong code stores nothing", !ExtrasStore.pairWithPublicKey(Pairing.pairText(e.code), "0000-0000-0000"))
+        assertEquals("", ExtrasStore.partnerKey)
+        val other = ParentKeys.create(ctx, "other")
+        try { assertTrue("another key's code does not confirm this key", !ExtrasStore.pairWithPublicKey(Pairing.pairText(e.code), other.sas)) } finally { ParentKeys.remove(ctx, other) }
+        // the partner has not confirmed: no approval is signed, even though the key exists
+        assertNull(ParentKeys.approve(ctx, e, "123456789012", pkg, BlockSource.PERSONAL_QUOTA, 15))
+        assertTrue(ExtrasStore.pairWithPublicKey(Pairing.pairText(e.code), e.sas))
+        assertNull("still unconfirmed on the partner's phone", ParentKeys.approve(ctx, e, "123456789012", pkg, BlockSource.PERSONAL_QUOTA, 15))
+        ParentKeys.confirm(ctx, e)
+        assertNotNull(ParentKeys.approve(ctx, ParentKeys.find(ctx, e.kid)!!, "123456789012", pkg, BlockSource.PERSONAL_QUOTA, 15))
     }
 
     @Test fun noRequestIsOfferedWhenShabbatAlsoBlocks() {

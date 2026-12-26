@@ -4,6 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Private release-signing data comes from the environment or the developer's own gradle.properties, never from Git.
+fun signingValue(name: String): String? = (System.getenv(name) ?: (findProperty(name) as String?))?.takeIf { it.isNotBlank() }
+val releaseSigningConfigured = listOf("MAGEN_KEYSTORE_FILE", "MAGEN_KEYSTORE_PASSWORD", "MAGEN_KEY_ALIAS", "MAGEN_KEY_PASSWORD").all { signingValue(it) != null }
+
 android {
     namespace = "app.magen.lock"
     compileSdk = 35
@@ -21,14 +25,23 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // One fixed key for every build, so a new APK always installs over the old one and Magen Keeper
-    // can recognise Magen by its signature. The key file sits next to settings.gradle.kts.
+    // Debug builds (tests, local development) use the public debug key that sits in this repository. It is NOT a secret
+    // and an APK signed with it must never be distributed. Release builds are signed only with a private key that comes
+    // from the environment (CI secrets) or from the developer's own gradle.properties, and never from a file in Git.
     signingConfigs {
         getByName("debug") {
             storeFile = rootProject.file("magen-debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+        }
+        if (releaseSigningConfigured) {
+            create("release") {
+                storeFile = file(signingValue("MAGEN_KEYSTORE_FILE")!!)
+                storePassword = signingValue("MAGEN_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("MAGEN_KEY_ALIAS")
+                keyPassword = signingValue("MAGEN_KEY_PASSWORD")
+            }
         }
     }
 
@@ -37,9 +50,9 @@ android {
             isMinifyEnabled = false
             // The shipped build must not be debuggable (no run-as / debugger access to the app's data).
             isDebuggable = false
-            // The same fixed key as every earlier build, so the release installs over them and Keeper still recognises Magen.
-            // That key is committed to the repository (see docs/audit-stage9-2.md); a private release key is a separate decision.
-            signingConfig = signingConfigs.getByName("debug")
+            // Null when no private key is configured; packaging a release then fails loudly (see below) instead of
+            // silently falling back to the exposed debug key.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {
@@ -89,4 +102,16 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     // Compose UI testing calls forceEnableAppTracing(), added in this tracing release.
     androidTestImplementation("androidx.tracing:tracing:1.2.0")
+}
+
+// ---- release signing: never fall back to the public debug key ------------------------------------------------------
+gradle.taskGraph.whenReady {
+    val packagesRelease = allTasks.any { it.project == project && it.name in setOf("packageRelease", "bundleRelease", "assembleRelease") }
+    if (packagesRelease && !releaseSigningConfigured) {
+        throw GradleException(
+            "Release signing is not configured. Set MAGEN_KEYSTORE_FILE, MAGEN_KEYSTORE_PASSWORD, MAGEN_KEY_ALIAS and " +
+                "MAGEN_KEY_PASSWORD (environment variables or ~/.gradle/gradle.properties). " +
+                "Magen never signs a release with the public debug key. See docs/signing.md.",
+        )
+    }
 }

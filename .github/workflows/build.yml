@@ -48,23 +48,7 @@ jobs:
         working-directory: ${{ steps.loc.outputs.dir }}
         run: |
           set -o pipefail
-          ./gradlew :app:lintDebug :keeper:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest :keeper:assembleDebug --no-daemon --console=plain 2>&1 | tee "$GITHUB_WORKSPACE/validation.log"
-
-      # The shipped build must not be debuggable and must carry the same signing certificate as the debug build,
-      # so it installs over earlier builds (stage 9.2).
-      - name: Verify release APK (not debuggable, same signature)
-        working-directory: ${{ steps.loc.outputs.dir }}
-        run: |
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          R=app/build/outputs/apk/release/app-release.apk
-          D=app/build/outputs/apk/debug/app-debug.apk
-          "$BT/aapt2" dump badging "$R" > release-badging.txt
-          if grep -q "application-debuggable" release-badging.txt; then echo "release APK is debuggable"; exit 1; fi
-          "$BT/aapt2" dump badging "$D" | grep -q "application-debuggable" || { echo "sanity: debug APK should be debuggable"; exit 1; }
-          cert() { "$BT/apksigner" verify --print-certs "$1" | grep "certificate SHA-256 digest" | head -1; }
-          test -n "$(cert "$R")"
-          test "$(cert "$R")" = "$(cert "$D")" || { echo "signing certificate differs"; exit 1; }
-          echo "release APK: not debuggable, same signing certificate as debug"
+          ./gradlew :app:lintDebug :keeper:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :keeper:assembleDebug --no-daemon --console=plain 2>&1 | tee "$GITHUB_WORKSPACE/validation.log"
 
       # Shows what the JVM and Robolectric tests really did (executed, skipped, failed) instead of only "BUILD SUCCESSFUL".
       - name: Summarize unit test results
@@ -150,11 +134,6 @@ jobs:
         with:
           name: magen-debug-apk
           path: ${{ steps.loc.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: magen-release-apk
-          path: ${{ steps.loc.outputs.dir }}/app/build/outputs/apk/release/app-release.apk
 
       # Companion app that can hold Device Owner while Magen is removed or reinstalled.
       - uses: actions/upload-artifact@v4
@@ -259,10 +238,154 @@ jobs:
           if-no-files-found: warn
           path: emulator-output/ui-test-video.mp4
 
+  # Proves the release pipeline (build, signing wiring, checks) with a THROWAWAY key made on the runner. Nothing from
+  # it is stored or published. It needs no secrets, so it also runs where secrets are unavailable.
+  release-selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Works whether the project files sit at the repo root, or the project is uploaded as a ZIP
+      # (any file name, e.g. "Magen (2).zip") that contains a Magen/ folder.
+      - name: Locate project
+        id: loc
+        run: |
+          if [ ! -f settings.gradle.kts ]; then
+            ZIP=$(find . -maxdepth 1 -iname '*.zip' | head -n 1)
+            if [ -n "$ZIP" ]; then unzip -oq "$ZIP"; fi
+          fi
+          if [ -f settings.gradle.kts ]; then echo "dir=." >> "$GITHUB_OUTPUT"; else echo "dir=Magen" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # The ubuntu runner already ships the Android SDK; only the licenses need accepting.
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+
+      - name: Create a throwaway signing key
+        run: |
+          P=$(openssl rand -hex 16)
+          keytool -genkeypair -alias selftest -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Magen selftest" \
+            -keystore "$RUNNER_TEMP/selftest.jks" -storepass "$P" -keypass "$P" 2> /dev/null
+          echo "::add-mask::$P"
+          echo "MAGEN_KEYSTORE_FILE=$RUNNER_TEMP/selftest.jks" >> "$GITHUB_ENV"
+          echo "MAGEN_KEYSTORE_PASSWORD=$P" >> "$GITHUB_ENV"
+          echo "MAGEN_KEY_ALIAS=selftest" >> "$GITHUB_ENV"
+          echo "MAGEN_KEY_PASSWORD=$P" >> "$GITHUB_ENV"
+      - name: Build release with the throwaway key
+        working-directory: ${{ steps.loc.outputs.dir }}
+        run: ./gradlew :app:assembleRelease --no-daemon --console=plain
+      # The release must be built, not debuggable, and signed by a key that is NOT the public debug key.
+      - name: Verify release APK
+        working-directory: ${{ steps.loc.outputs.dir }}
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          R=app/build/outputs/apk/release/app-release.apk
+          D=app/build.gradle.kts
+          "$BT/aapt2" dump badging "$R" > release-badging.txt
+          if grep -q "application-debuggable" release-badging.txt; then echo "release APK is debuggable"; exit 1; fi
+          cert() { "$BT/apksigner" verify --print-certs "$1" | grep "certificate SHA-256 digest" | head -1; }
+          test -n "$(cert "$R")" || { echo "release APK has no signature"; exit 1; }
+          keytool -exportcert -alias androiddebugkey -keystore magen-debug.keystore -storepass android -rfc > "$RUNNER_TEMP/debug.pem"
+          DEBUG_SHA=$(openssl x509 -in "$RUNNER_TEMP/debug.pem" -noout -fingerprint -sha256 | sed 's/.*=//; s/://g' | tr 'A-F' 'a-f')
+          if cert "$R" | grep -qi "$DEBUG_SHA"; then echo "release APK is signed with the public debug key"; exit 1; fi
+          echo "release APK: not debuggable, not signed with the public debug key"
+      - name: Release without signing data must fail
+        working-directory: ${{ steps.loc.outputs.dir }}
+        run: |
+          unset MAGEN_KEYSTORE_FILE MAGEN_KEYSTORE_PASSWORD MAGEN_KEY_ALIAS MAGEN_KEY_PASSWORD
+          if ./gradlew :app:assembleRelease --no-daemon --console=plain > nosign.log 2>&1; then echo "release built without a private key"; exit 1; fi
+          grep -q "Release signing is not configured" nosign.log
+
+  # The real release build, signed with the private key from the repository secrets. It never falls back to another
+  # key: with the secrets missing it fails with a clear message. Only pushes to this repository run it (this workflow has
+  # no pull_request trigger, so a pull request from a fork cannot reach these secrets).
+  release-build:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Works whether the project files sit at the repo root, or the project is uploaded as a ZIP
+      # (any file name, e.g. "Magen (2).zip") that contains a Magen/ folder.
+      - name: Locate project
+        id: loc
+        run: |
+          if [ ! -f settings.gradle.kts ]; then
+            ZIP=$(find . -maxdepth 1 -iname '*.zip' | head -n 1)
+            if [ -n "$ZIP" ]; then unzip -oq "$ZIP"; fi
+          fi
+          if [ -f settings.gradle.kts ]; then echo "dir=." >> "$GITHUB_OUTPUT"; else echo "dir=Magen" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # The ubuntu runner already ships the Android SDK; only the licenses need accepting.
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+
+      - name: Require the signing secrets
+        env:
+          KS: ${{ secrets.MAGEN_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.MAGEN_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.MAGEN_KEY_ALIAS }}
+          KP: ${{ secrets.MAGEN_KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$KS" ] || missing="$missing MAGEN_KEYSTORE_BASE64"
+          [ -n "$KSP" ] || missing="$missing MAGEN_KEYSTORE_PASSWORD"
+          [ -n "$KA" ] || missing="$missing MAGEN_KEY_ALIAS"
+          [ -n "$KP" ] || missing="$missing MAGEN_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error title=Release signing secrets are missing::Missing repository secrets:$missing. The release is not built and is never signed with the public debug key. See docs/signing.md."
+            exit 1
+          fi
+          echo "::add-mask::$KSP"; echo "::add-mask::$KP"
+          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "MAGEN_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          echo "MAGEN_KEYSTORE_PASSWORD=$KSP" >> "$GITHUB_ENV"
+          echo "MAGEN_KEY_ALIAS=$KA" >> "$GITHUB_ENV"
+          echo "MAGEN_KEY_PASSWORD=$KP" >> "$GITHUB_ENV"
+      - name: Build release
+        working-directory: ${{ steps.loc.outputs.dir }}
+        run: ./gradlew :app:assembleRelease --no-daemon --console=plain
+      # The release must be built, not debuggable, and signed by a key that is NOT the public debug key.
+      - name: Verify release APK
+        working-directory: ${{ steps.loc.outputs.dir }}
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          R=app/build/outputs/apk/release/app-release.apk
+          D=app/build.gradle.kts
+          "$BT/aapt2" dump badging "$R" > release-badging.txt
+          if grep -q "application-debuggable" release-badging.txt; then echo "release APK is debuggable"; exit 1; fi
+          cert() { "$BT/apksigner" verify --print-certs "$1" | grep "certificate SHA-256 digest" | head -1; }
+          test -n "$(cert "$R")" || { echo "release APK has no signature"; exit 1; }
+          keytool -exportcert -alias androiddebugkey -keystore magen-debug.keystore -storepass android -rfc > "$RUNNER_TEMP/debug.pem"
+          DEBUG_SHA=$(openssl x509 -in "$RUNNER_TEMP/debug.pem" -noout -fingerprint -sha256 | sed 's/.*=//; s/://g' | tr 'A-F' 'a-f')
+          if cert "$R" | grep -qi "$DEBUG_SHA"; then echo "release APK is signed with the public debug key"; exit 1; fi
+          echo "release APK: not debuggable, not signed with the public debug key"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: magen-release-apk
+          path: ${{ steps.loc.outputs.dir }}/app/build/outputs/apk/release/app-release.apk
+
   # Publishes the verified APK as a GitHub release, so the app can update itself from Settings > About.
   # Only for main, and only after both the build and the emulator tests passed. The tag number is the versionCode.
   release:
-    needs: [build, emulator-tests]
+    needs: [build, emulator-tests, release-selftest, release-build]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:

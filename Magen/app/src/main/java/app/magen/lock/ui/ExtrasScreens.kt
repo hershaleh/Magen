@@ -69,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import app.magen.lock.AppSuspender
 import app.magen.lock.Bio
 import app.magen.lock.ExtrasRuntime
 import app.magen.lock.ExtrasStore
@@ -551,18 +552,31 @@ private fun PartnerPage() {
         ToolCard("2 · צימוד עם השותף", "השותף יוצר אצלו קוד צימוד ציבורי ושולח לך. הקוד אינו סוד, והמפתח שחותם על אישורים נשאר רק אצל השותף.") {
             var pairText by rememberSaveable { mutableStateOf("") }
             var pairError by remember { mutableStateOf(false) }
+            var candidate by remember { mutableStateOf<String?>(null) }
             if (ExtrasStore.partnerKey.isNotBlank()) {
-                Text("מצומד (מזהה ${ExtrasStore.pairingId()}).", style = MaterialTheme.typography.bodyMedium)
+                Text("מצומד (מזהה ${ExtrasStore.pairingId()}). קוד אימות: ${Pairing.sas(ExtrasStore.partnerKey)}", style = MaterialTheme.typography.bodyMedium)
+                Hint("אפשר להשוות את קוד האימות למה שמוצג אצל השותף, כדי לוודא שהמפתח שלו הוא זה שאצלך.")
             } else if (ExtrasStore.partnerSecret.isNotBlank()) {
                 Text("צימוד ישן (סוד משותף). מומלץ לשדרג למפתח ציבורי: השותף יוצר \"שדרוג צימוד\" ומוסיפים אותו כאן.", style = MaterialTheme.typography.bodyMedium)
             }
             val upgrading = ExtrasStore.partnerSecret.isNotBlank()
-            if (ExtrasStore.partnerKey.isBlank() || !ExtrasStore.commitmentActive()) {
+            if (candidate != null) {
+                // Pairing is not stored yet. It completes only when the person confirms that this code is the one on the partner's screen.
+                val c = candidate!!
+                Text("קוד אימות: ${Pairing.sas(c)}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Hint("הצג את הקוד הזה ליד הקוד שעל מסך השותף. רק אם הם זהים לחלוטין אשר. אם הם שונים, בטל: מישהו החליף את המפתח.")
+                TonalButton("הקוד זהה אצל השותף, צמד", {
+                    val ok = ExtrasStore.pairWithPublicKey(c, Pairing.sas(c)); pairError = !ok
+                    if (ok) { candidate = null; pairText = ""; saved++ }
+                })
+                TextAction("בטל", { candidate = null; pairText = "" })
+            } else if (!ExtrasStore.partnerPaired || !ExtrasStore.commitmentActive()) {
                 TextBox(if (upgrading) "הדבק קוד שדרוג מהשותף" else "הדבק קוד צימוד מהשותף", pairText, { pairText = it; pairError = false }, Modifier.fillMaxWidth(), error = pairError)
-                TonalButton(if (upgrading) "שדרג" else "צמד", {
-                    val ok = if (upgrading) ExtrasStore.upgradeLegacy(pairText) else ExtrasStore.pairWithPublicKey(pairText)
-                    pairError = !ok; if (ok) { pairText = ""; saved++ }
+                TonalButton(if (upgrading) "שדרג" else "המשך לאימות", {
+                    if (upgrading) { val ok = ExtrasStore.upgradeLegacy(pairText); pairError = !ok; if (ok) { pairText = ""; saved++ } }
+                    else { val code = Pairing.parsePair(pairText); pairError = code == null; candidate = code }
                 }, enabled = pairText.isNotBlank())
+                if (pairError) Hint("הקוד אינו תקין, או שהצימוד לא הושלם.", warn = true)
             }
             if (ExtrasStore.partnerPaired && !ExtrasStore.commitmentActive()) {
                 TextAction("הסר שותף וצימוד", { ExtrasStore.forgetPartner(); name = ""; phone = ""; alerts = false; saved++ })
@@ -616,19 +630,26 @@ private fun PartnerSection() {
     created?.let { e ->
         Text(Pairing.pairText(e.code), style = MaterialTheme.typography.bodySmall)
         TonalButton("שלח לילד", { ctx.startActivity(ExtrasRuntime.shareIntent(Pairing.pairText(e.code))) })
-        Hint("הקוד ציבורי: מי שרואה אותו יכול רק לאמת אישורים, לא לתת אותם.")
+        Hint("הקוד ציבורי: מי שרואה אותו יכול רק לאמת אישורים, לא לתת אותם. הצימוד יושלם רק אחרי שתשווה את קוד האימות למסך של הילד.")
     }
     keys.forEach { e ->
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("${e.label} · ${e.kid}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            TextAction("הסר", { ParentKeys.remove(ctx, e); if (created?.alias == e.alias) created = null; refresh++ })
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("${e.label} · ${e.kid}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                TextAction("הסר", { ParentKeys.remove(ctx, e); if (created?.alias == e.alias) created = null; refresh++ })
+            }
+            Text("קוד אימות: ${e.sas}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            if (!e.confirmed) {
+                Hint("ממתין לאימות: בדוק שאותו קוד מוצג בטלפון של הילד, פנים אל פנים. עד אז לא נחתמים אישורים.", warn = true)
+                TonalButton("הקוד זהה אצל הילד, אשר צימוד", { ParentKeys.confirm(ctx, e); created = null; refresh++ })
+            }
         }
     }
 
     // -- approve a request
     TextBox("הבקשה שהתקבלה", request, { request = it; approval = null; failed = false }, Modifier.fillMaxWidth())
     val req = Pairing.parseRequest(request)
-    val key = req?.let { r -> keys.firstOrNull { it.kid == r.kid } }
+    val key = req?.let { r -> keys.firstOrNull { it.kid == r.kid && it.confirmed } }
     if (req != null && key != null && req.source in app.magen.lock.core.ExtraPolicy.REQUESTABLE) {
         val appLabel = remember(req.pkg) { runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(req.pkg, 0)).toString() }.getOrNull() }
         Text("${key.label} מבקש/ת: ${appLabel ?: req.pkg} (${req.pkg})", fontWeight = FontWeight.Medium)
@@ -654,7 +675,7 @@ private fun PartnerSection() {
         TextBox("הסוד הישן", legacySecret, { legacySecret = it; legacyUpgrade = ""; legacyAnswer = null }, Modifier.fillMaxWidth())
         if (legacySecret.replace("-", "").length >= 8) {
             TonalButton("צור שדרוג", {
-                val e = ParentKeys.create(ctx, "שדרוג"); refresh++
+                val e = ParentKeys.create(ctx, "שדרוג", confirmed = true); refresh++
                 legacyUpgrade = Pairing.upgradeText(legacySecret, e.code)
             })
             legacyUpgrade?.takeIf { it.isNotBlank() }?.let { u ->
@@ -674,12 +695,15 @@ private fun PartnerSection() {
 // ---- more time (shown on the blocked screen) -------------------------------------------------------------
 
 @Composable
-fun MoreTimeSection(pkg: String, sources: List<app.magen.lock.core.BlockSource>, onGranted: () -> Unit) {
+fun MoreTimeSection(pkg: String, onGranted: () -> Unit) {
     if (!ExtrasStore.partnerPaired) return
-    // The request names the one blocking rule that stopped the app. When that rule cannot be identified, or other
-    // protections also block, no request is offered, because an approval must never reach beyond what it names.
+    val ctx = LocalContext.current
+    // The request names the one blocking rule that stops the app, read from the live rules. When that rule cannot be
+    // identified, or another protection also blocks, no request is offered: an approval must never promise more than it does.
     val pending = ExtrasStore.pendingRequest()?.takeIf { it.pkg == pkg }
-    val source = app.magen.lock.core.ExtraPolicy.requestSource(sources) ?: pending?.source ?: return
+    val elig = remember(pkg) { app.magen.lock.ExtraEligibility.of(ctx, pkg) }
+    val sources = elig.remaining
+    val source = elig.source ?: pending?.takeIf { elig.remaining.isNotEmpty() && !elig.otherBlockers }?.source ?: return
     val ctx = LocalContext.current
     var step by remember { mutableIntStateOf(if (pending != null) 1 else 0) }
     var minutes by remember { mutableIntStateOf(1) }
@@ -713,8 +737,36 @@ fun MoreTimeSection(pkg: String, sources: List<app.magen.lock.core.BlockSource>,
                     Redeem.WRONG_REQUEST -> "האישור שייך לבקשה אחרת."
                     else -> "האישור אינו תקין."
                 }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                Button(enabled = code.isNotBlank(), onClick = { val r = ExtrasStore.redeem(code); if (r == Redeem.OK) onGranted() else wrong = r }) { Text("אישור") }
+                Button(enabled = code.isNotBlank(), onClick = { val r = ExtrasStore.redeem(code); if (r == Redeem.OK) { runCatching { AppSuspender.sync(ctx, app.magen.lock.Policy.accessibilityOn(ctx), force = true) }; onGranted() } else wrong = r }) { Text("אישור") }
                 TextButton(onClick = { step = 2 }) { Text("שלח בקשה חדשה") }
+            }
+        }
+    }
+}
+
+/**
+ * Apps that Device Owner suspended cannot open, so they can never show their own block screen. This card lists them
+ * with the blocking rule and opens Magen's request screen for exactly that app and rule. Nothing is released here.
+ */
+@Composable
+fun SuspendedRequestsCard() {
+    if (!ExtrasStore.partnerPaired) return
+    val ctx = LocalContext.current
+    val tick = rememberTicker()
+    val rows = remember(tick, AppSuspender.statuses) {
+        AppSuspender.statuses.filter { it.mechanism == app.magen.lock.core.Mechanism.DEVICE_OWNER_SUSPEND && it.blockedByPolicy }
+            .mapNotNull { st -> app.magen.lock.ExtraEligibility.of(ctx, st.pkg).source?.let { st.pkg to it } }
+    }
+    if (rows.isEmpty()) return
+    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.tertiaryContainer) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("אפליקציות מושהות · אפשר לבקש אישור", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            rows.forEach { (pkg, src) ->
+                val label = remember(pkg) { runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg) }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("$label · ${app.magen.lock.core.ExtraPolicy.label(src)}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    TextAction("בקש אישור", { ctx.startActivity(app.magen.lock.ExtraEligibility.requestIntent(ctx, pkg, src)) })
+                }
             }
         }
     }
@@ -723,6 +775,7 @@ fun MoreTimeSection(pkg: String, sources: List<app.magen.lock.core.BlockSource>,
 /** On the home screen: shows a running focus session or commitment mode and opens the tools page. */
 @Composable
 fun ActiveToolsBanner() {
+    SuspendedRequestsCard()
     rememberTicker()
     val n = ExtrasStore.now()
     val fs = Focus.state(ExtrasStore.focus, n)

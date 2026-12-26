@@ -16,8 +16,8 @@ object ExtraPolicy {
      * is one that extra time can never lift (then approving the rest would not open the app, and offering it would
      * suggest more than the approval can do).
      */
-    fun requestSource(active: List<BlockSource>): BlockSource? =
-        if (active.isEmpty() || active.any { it !in REQUESTABLE }) null else active.first()
+    fun requestSource(active: List<BlockSource>, otherBlockers: Boolean = false): BlockSource? =
+        if (otherBlockers || active.isEmpty() || active.any { it !in REQUESTABLE }) null else active.first()
 
     /** The sources still blocking after the covered ones are lifted. A source that is not requestable is never lifted. */
     fun remaining(active: List<BlockSource>, covered: Set<BlockSource>): List<BlockSource> =

@@ -10,6 +10,7 @@ import android.provider.Telephony
 import android.view.inputmethod.InputMethodManager
 import app.magen.lock.core.AppBlockStatus
 import app.magen.lock.core.AppEnforcer
+import app.magen.lock.core.Mechanism
 import app.magen.lock.core.SelfGuard
 import app.magen.lock.core.SuspendApi
 import app.magen.lock.core.SuspendCapability
@@ -154,11 +155,43 @@ object AppSuspender {
             unavailableReason = cap.reason
             val r = enforcer(app).sync(desired, { it in essential }, cap, accessibilityRunning, candidates)
             statuses = r.statuses
+            runCatching { notifyNewlySuspended(app, r.statuses) }
             unmanagedSuspended = r.unmanagedSuspended.sorted()
             lastSyncAt = SystemClock.elapsedRealtime()
             lastError = r.error ?: if (r.resumeFailed.isNotEmpty()) "לא ניתן היה לשחרר: ${r.resumeFailed.joinToString()}" else null
         } catch (t: Throwable) {
             lastError = "סנכרון האכיפה נכשל: ${t.javaClass.simpleName}"
+        }
+    }
+
+    /**
+     * A suspended app cannot open, so the child could not reach any request screen. When an app becomes suspended and a
+     * request is possible, one quiet notification opens Magen's request screen for that app and rule. It releases nothing.
+     */
+    private fun notifyNewlySuspended(ctx: Context, statuses: List<AppBlockStatus>) {
+        val sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val now = statuses.filter { it.mechanism == Mechanism.DEVICE_OWNER_SUSPEND && it.blockedByPolicy }.map { it.pkg }.toSet()
+        val before = sp.getStringSet("notified", emptySet()) ?: emptySet()
+        sp.edit().putStringSet("notified", now).apply()
+        if (!ExtrasStore.partnerPaired) return
+        val nm = ctx.getSystemService(android.app.NotificationManager::class.java) ?: return
+        for (pkg in now - before) {
+            val src = ExtraEligibility.of(ctx, pkg).source ?: continue
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                nm.createNotificationChannel(android.app.NotificationChannel("magen_requests", "בקשות אישור", android.app.NotificationManager.IMPORTANCE_LOW))
+            }
+            if (!androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()) return
+            val label = runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
+            val open = android.app.PendingIntent.getActivity(
+                ctx, pkg.hashCode(), ExtraEligibility.requestIntent(ctx, pkg, src),
+                android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            val n = androidx.core.app.NotificationCompat.Builder(ctx, "magen_requests")
+                .setSmallIcon(R.drawable.ic_fg)
+                .setContentTitle("$label הושהתה")
+                .setContentText("${app.magen.lock.core.ExtraPolicy.label(src)} · הקש כדי לבקש אישור")
+                .setContentIntent(open).setAutoCancel(true).build()
+            try { androidx.core.app.NotificationManagerCompat.from(ctx).notify("req:$pkg".hashCode(), n) } catch (_: SecurityException) { }
         }
     }
 

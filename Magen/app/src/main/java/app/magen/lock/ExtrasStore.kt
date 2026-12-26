@@ -273,11 +273,14 @@ object ExtrasStore {
     }
 
     /**
-     * Pairs with the partner's PUBLIC key (not secret, may travel by any message). A pairing that already exists is not
-     * replaced while a commitment runs. The child's phone never holds anything that can sign an approval.
+     * Pairs with the partner's PUBLIC key (not secret, may travel by any message). The key is accepted only together with
+     * the short code ([Pairing.sas]) that the person confirmed matches the one on the partner's screen; without a
+     * matching code nothing is stored. A pairing that already exists is not replaced while a commitment runs.
+     * The child's phone never holds anything that can sign an approval.
      */
-    fun pairWithPublicKey(text: String): Boolean {
+    fun pairWithPublicKey(text: String, confirmedSas: String): Boolean {
         val code = Pairing.parsePair(text) ?: return false
+        if (!Pairing.sameSas(Pairing.sas(code), confirmedSas)) return false
         if (partnerPaired && commitmentActive()) return false
         partnerKey = code
         partnerSecret = ""

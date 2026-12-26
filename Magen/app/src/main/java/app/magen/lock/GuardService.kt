@@ -594,7 +594,7 @@ class GuardService : AccessibilityService() {
             else -> R.string.blocked_rule
         }
         performGlobalAction(GLOBAL_ACTION_HOME)
-        block(reason, pkg, d.sources)
+        block(reason, pkg)
     }
 
     private fun maintain() {
@@ -757,7 +757,7 @@ class GuardService : AccessibilityService() {
 
     // ---- helpers -----------------------------------------------------------------------------
 
-    private fun block(@StringRes reason: Int, blockedPackage: String? = null, sources: List<BlockSource> = emptyList()) {
+    private fun block(@StringRes reason: Int, blockedPackage: String? = null) {
         val n = SystemClock.uptimeMillis()
         if (n - lastBlock < 1500) return
         lastBlock = n
@@ -765,8 +765,7 @@ class GuardService : AccessibilityService() {
             Intent(this, BlockActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
                 .putExtra(BlockActivity.EXTRA_REASON, reason)
-                .putExtra(BlockActivity.EXTRA_PACKAGE, blockedPackage)
-                .putExtra(BlockActivity.EXTRA_SOURCES, sources.joinToString(",") { it.name }),
+                .putExtra(BlockActivity.EXTRA_PACKAGE, blockedPackage),
         )
     }
 

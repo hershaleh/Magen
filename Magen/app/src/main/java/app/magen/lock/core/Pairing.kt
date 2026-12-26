@@ -53,6 +53,19 @@ object Pairing {
 
     fun normalize(code: String): String? = parsePublic(code)?.let { code.filter { c -> !c.isWhitespace() }.lowercase() }
 
+    /**
+     * The short code both phones show during pairing (12 digits, `dddd-dddd-dddd`). It is derived from the partner's
+     * public key only, so if the key was swapped on the way the two screens show different codes. It is a comparison
+     * aid for people who are together, not a secret.
+     */
+    fun sas(code: String): String {
+        val h = MessageDigest.getInstance("SHA-256").digest(("MAGEN-SAS1|" + code.filter { !it.isWhitespace() }.lowercase()).toByteArray())
+        val n = java.math.BigInteger(1, h.copyOf(8)).mod(java.math.BigInteger.TEN.pow(12)).toString().padStart(12, '0')
+        return n.chunked(4).joinToString("-")
+    }
+
+    fun sameSas(a: String, b: String) = a.filter { it.isDigit() } == b.filter { it.isDigit() } && a.count { it.isDigit() } == 12
+
     /** Short identifier of a pairing, sent with every request so the parent knows which key to use. */
     fun kid(code: String): String = hex(MessageDigest.getInstance("SHA-256").digest(code.filter { !it.isWhitespace() }.lowercase().toByteArray())).take(10)
 

@@ -186,12 +186,13 @@ class ExtraPolicyTest {
         assertFalse("the text carries no secret", text.contains(secret.replace("-", "")))
     }
 
-    @Test fun releaseBuildIsNotDebuggableAndKeepsTheSigningKey() {
+    // Superseded in stage 9.3: the public debug key is no longer used for release (see Stage93Test for the signing checks).
+    @Test fun releaseBuildIsNotDebuggableAndDoesNotUseTheDebugKey() {
         var d: java.io.File? = java.io.File("").absoluteFile
         var g: String? = null
         while (d != null && g == null) { listOf("build.gradle.kts", "app/build.gradle.kts", "Magen/app/build.gradle.kts").map { java.io.File(d, it) }.firstOrNull { it.exists() && it.readText().contains("buildTypes") }?.let { g = it.readText() }; d = d.parentFile }
         val rel = g!!.substringAfter("release {").substringBefore("}")
         assertTrue(rel.contains("isDebuggable = false"))
-        assertTrue("same key as before so updates install over earlier builds", rel.contains("signingConfigs.getByName(\"debug\")"))
+        assertFalse(rel.contains("getByName(\"debug\")"))
     }
 }

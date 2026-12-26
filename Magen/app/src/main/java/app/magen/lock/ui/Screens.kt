@@ -1169,7 +1169,7 @@ fun LockContent(pkg: String, onUnlocked: () -> Unit, onOpenMain: () -> Unit, onB
 }
 
 @Composable
-fun BlockContent(@StringRes reason: Int, packageName: String? = null, sources: List<app.magen.lock.core.BlockSource> = emptyList(), onClose: () -> Unit) {
+fun BlockContent(@StringRes reason: Int, packageName: String? = null, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val animate = SpecUiPreferences.shouldAnimate(ctx)
     val reasonText = remember(reason) { runCatching { ctx.getString(reason) }.getOrNull() }
@@ -1229,7 +1229,7 @@ fun BlockContent(@StringRes reason: Int, packageName: String? = null, sources: L
                     }
                     if (packageName != null) {
                         // Offered only when the blocking rule is identified and is one an approval can lift.
-                        MoreTimeSection(packageName, sources) { onClose() }
+                        MoreTimeSection(packageName) { onClose() }
                     }
                     Spacer(Modifier.height(14.dp))
                     Text(
