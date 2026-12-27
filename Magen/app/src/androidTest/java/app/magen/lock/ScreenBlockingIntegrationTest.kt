@@ -74,7 +74,7 @@ class ScreenBlockingIntegrationTest {
     private fun diag(): String = runCatching {
         val svc = GuardService.instance
         val g = svc?.screenGuard
-        "service=${svc?.let { System.identityHashCode(it) }} statuses=${g?.statuses?.mapValues { it.value.state.name + ':' + it.value.detail }} covers=${g?.coverBounds()} truth=$targetRect rules=${ScreenRuleStore.rules.map { it.id + ':' + it.enabled }}"
+        "service=${svc?.let { System.identityHashCode(it) }} statuses=${g?.statuses?.mapValues { it.value.state.name + ':' + it.value.detail }} covers=${g?.coverBounds()} truth=$targetRect rules=${ScreenRuleStore.rules.map { it.id + ':' + it.enabled }} trace=${g?.traceSnapshot()?.takeLast(30)}"
     }.getOrElse { "diag failed: $it" }
 
     private fun <T> waitFor(what: String, ms: Long = 12_000, block: () -> T?): T {
@@ -196,9 +196,9 @@ class ScreenBlockingIntegrationTest {
 
         targetClicks.set(0); otherClicks.set(0)
         tap(truth)
-        assertEquals("a touch on the covered component must not reach it", 0, targetClicks.get())
+        assertEquals("a touch on the covered component must not reach it [${diag()}]", 0, targetClicks.get())
         tap(Rect(otherRect!!))
-        assertEquals("a touch on any other control still works", 1, otherClicks.get())
+        assertEquals("a touch on any other control still works [${diag()}]", 1, otherClicks.get())
     }
 
     @Test

@@ -55,6 +55,11 @@ class ScreenGuard(private val svc: GuardService) {
     /** Counts events that mean the screen changed, so a picture taken before them is never used afterwards. */
     private var generation = 0L
 
+    /** Recent events and actions, newest last. Diagnostics only (shown when a test fails): no logic reads it. */
+    private val trace = java.util.ArrayDeque<String>()
+    private fun trace(s: String) = synchronized(trace) { if (trace.size >= 80) trace.removeFirst(); trace.addLast("${SystemClock.uptimeMillis() % 1_000_000} $s") }
+    fun traceSnapshot(): List<String> = synchronized(trace) { trace.toList() }
+
     /** Status of every rule as the engine last saw it. Compose state, so the rules screen follows it. */
     var statuses by mutableStateOf<Map<String, RuleStatus>>(emptyMap())
         private set
@@ -64,9 +69,11 @@ class ScreenGuard(private val svc: GuardService) {
     /** Called for every accessibility event of an app other than Magen. */
     fun onEvent(pkg: String, className: String?, isStateChange: Boolean, eventTimeMs: Long? = null, force: Boolean = false) {
         if (SelfGuard.isProtectedLoose(pkg)) return
+        trace("ev $pkg/${className?.substringAfterLast('.')} sc=$isStateChange transient=${svc.isTransientPackage(pkg)}")
         // A keyboard or a system popup over the app is not "leaving" it, and says nothing about the app's screen.
         if (svc.isTransientPackage(pkg)) return
         if (pkg != lastPkg) {
+            trace("left $lastPkg for $pkg")
             apply(engine.onPackageLeft(lastPkg, ScreenRuleStore.rules))
             lastPkg = pkg
             activity = null
@@ -126,6 +133,7 @@ class ScreenGuard(private val svc: GuardService) {
         // A keyboard or a system window (the notification shade) over the app is not the app being left.
         val front = svc.frontPackage()?.takeUnless { svc.isTransientPackage(it) }
         if (covers.isNotEmpty() && front != null && front != lastPkg) {
+            trace("tick-left $lastPkg for $front")
             apply(engine.onPackageLeft(lastPkg, ScreenRuleStore.rules))
             lastPkg = front
             publish()
@@ -147,10 +155,11 @@ class ScreenGuard(private val svc: GuardService) {
 
     private fun publish() {
         val s = engine.statuses
-        if (s != statuses) statuses = s
+        if (s != statuses) { trace("status " + s.mapValues { it.value.state.name }); statuses = s }
     }
 
     private fun apply(actions: List<ScreenAction>) {
+        for (a in actions) trace("act ${a::class.simpleName} ${a.ruleId}")
         for (a in actions) when (a) {
             is ScreenAction.GoBack -> { screenChanged(); reader.forget(); svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); note("screen_rule_back", a.ruleId) }
             is ScreenAction.GoHome -> { screenChanged(); reader.forget(); svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME); note("screen_rule_home", a.ruleId) }

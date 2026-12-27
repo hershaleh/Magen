@@ -10,6 +10,15 @@ concurrency:
 on:
   push:
   workflow_dispatch:
+    inputs:
+      stress_runs:
+        description: "Emulator stability check: how many times to repeat (empty = skip)"
+        required: false
+        default: ""
+      stress_class:
+        description: "Class to repeat (empty = the whole suite)"
+        required: false
+        default: ""
 
 jobs:
   build:
@@ -237,6 +246,54 @@ jobs:
           name: emulator-ui-video
           if-no-files-found: warn
           path: emulator-output/ui-test-video.mp4
+
+  # Manual stability measurement (workflow_dispatch with stress_runs). Every run is recorded; nothing is retried.
+  emulator-stress:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.stress_runs != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: magen-androidtest-apk
+          path: apks
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Repeat the emulator tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/scripts/run-emulator-stress.sh "$(find apks -name app-debug.apk | head -1)" "$(find apks -name app-debug-androidTest.apk | head -1)" stress-output "${{ inputs.stress_runs }}" "${{ inputs.stress_class }}"
+      - name: Publish stress excerpt
+        if: always()
+        shell: bash {0}
+        run: |
+          mkdir -p "$RUNNER_TEMP/fb" && cd "$RUNNER_TEMP/fb"
+          {
+            echo "branch=${GITHUB_REF_NAME} sha=${GITHUB_SHA} runs=${{ inputs.stress_runs }} class=${{ inputs.stress_class }}"
+            cat "$GITHUB_WORKSPACE/stress-output/summary.txt" 2>/dev/null
+            for f in "$GITHUB_WORKSPACE"/stress-output/run-*.txt; do
+              if ! grep -qE '^OK \([1-9]' "$f"; then echo "=== $(basename "$f")"; grep -vE '^\s*(at |$)' "$f" | cut -c1-1500 | tail -40; fi
+            done
+          } > "stress-${GITHUB_SHA::7}.txt"
+          git init -q && git checkout -q -b ci-feedback-stress
+          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add . && git commit -q -m "Stress excerpt ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-feedback-stress || true
 
   # Proves the release pipeline (build, signing wiring, checks) with a THROWAWAY key made on the runner. Nothing from
   # it is stored or published. It needs no secrets, so it also runs where secrets are unavailable.
