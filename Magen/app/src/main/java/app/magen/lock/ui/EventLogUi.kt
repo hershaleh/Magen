@@ -333,7 +333,7 @@ private fun EventItem(event: MagenEvent, onClick: () -> Unit) {
 private fun repairIntent(pkg: String, type: String, ctxForRepair: Context? = null): Intent? = when {
     type.contains("accessibility") -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
     type.contains("notification") -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))
-    type.contains("background") -> app.magen.lock.BatteryExemption.requestIntent(ctxForRepair ?: return null)
+    type.contains("background") -> ctxForRepair?.let { app.magen.lock.BatteryExemption.requestIntent(it) }
     type.contains("location") -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))
     else -> null
 }
