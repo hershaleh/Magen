@@ -220,19 +220,10 @@ fun PermissionCards(p: Perms, showOwner: Boolean) {
             desc = R.string.perm_battery_desc,
             on = p.battery,
             onEnable = {
-                val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                try {
-                    Session.trip()
-                    ctx.startActivity(direct)
-                } catch (error: Exception) {
-                    try {
-                        Session.trip()
-                        ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    } catch (second: Exception) {
-                        Session.cancelTrip()
-                        Toast.makeText(ctx, ctx.getString(R.string.settings_open_failed), Toast.LENGTH_LONG).show()
-                    }
+                Session.trip()
+                if (!app.magen.lock.BatteryExemption.open(ctx)) {
+                    Session.cancelTrip()
+                    Toast.makeText(ctx, ctx.getString(R.string.settings_open_failed), Toast.LENGTH_LONG).show()
                 }
             },
         ) {

@@ -1,5 +1,6 @@
 package app.magen.lock.ui
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -201,7 +202,7 @@ fun EventLogPanel(title: String, subtitle: String, showProtectionStatus: Boolean
     val selected = selectedId?.let { EventLog.find(it) }
     if (selected != null) {
         val ctx = LocalContext.current
-        val repair = if (selected.state != EventState.RESOLVED) repairIntent(ctx.packageName, selected.type) else null
+        val repair = if (selected.state != EventState.RESOLVED) repairIntent(ctx.packageName, selected.type, ctx) else null
         ModalBottomSheet(onDismissRequest = { selectedId = null }) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -329,10 +330,10 @@ private fun EventItem(event: MagenEvent, onClick: () -> Unit) {
 }
 
 /** The settings screen that fixes an open event of [type], or null when there is nothing to open. */
-private fun repairIntent(pkg: String, type: String): Intent? = when {
+private fun repairIntent(pkg: String, type: String, ctxForRepair: Context? = null): Intent? = when {
     type.contains("accessibility") -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
     type.contains("notification") -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))
-    type.contains("background") -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+    type.contains("background") -> app.magen.lock.BatteryExemption.requestIntent(ctxForRepair ?: return null)
     type.contains("location") -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))
     else -> null
 }

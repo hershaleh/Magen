@@ -281,7 +281,13 @@ internal fun openFix(ctx: Context, fix: Fix, onNavigate: (Int) -> Unit) {
             newTask = false,
             failed = R.string.admin_open_failed,
         )
-        Fix.BATTERY -> go(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        Fix.BATTERY -> {
+            Session.trip()
+            if (!app.magen.lock.BatteryExemption.open(ctx)) {
+                Session.cancelTrip()
+                android.widget.Toast.makeText(ctx, ctx.getString(R.string.settings_open_failed), android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
         Fix.NOTIFICATIONS ->
             if (Build.VERSION.SDK_INT >= 26) {
                 go(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
