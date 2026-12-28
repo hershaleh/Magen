@@ -1,0 +1,60 @@
+branch=design/google-magen sha=c693ccb6e6701ee6be1a4946a8e6cf622419049b runs=25 class=app.magen.lock.ScreenBlockingIntegrationTest
+20 5
+=== run-14.txt
+app.magen.lock.ScreenBlockingIntegrationTest:....
+Error in aSystemWindowOverTheAppDoesNotRemoveOrMoveTheCover(app.magen.lock.ScreenBlockingIntegrationTest):
+java.lang.AssertionError: the cover is still on the component while the notification shade is open
+...
+Time: 34.695
+There was 1 failure:
+1) aSystemWindowOverTheAppDoesNotRemoveOrMoveTheCover(app.magen.lock.ScreenBlockingIntegrationTest)
+java.lang.AssertionError: the cover is still on the component while the notification shade is open
+FAILURES!!!
+Tests run: 8,  Failures: 1
+=== run-15.txt
+app.magen.lock.ScreenBlockingIntegrationTest:.......
+Error in aComponentRuleCreatedFromTheRealScreenCoversExactlyTheComponentAndBlocksOnlyIt(app.magen.lock.ScreenBlockingIntegrationTest):
+java.lang.AssertionError: a touch on the covered component must not reach it [service=21015791 statuses={itc1=ENFORCED_UNCERTAIN:כיסוי מונח על הרכיב. אי אפשר להוכיח שהפעולה חסומה (קיצורי דרך, שירותי נגישות אחרים והתראות עוקפים)} covers={itc1=Rect(834, 1671 - 1017, 1854)} truth=Rect(834, 1671 - 1017, 1854) rules=[itc1:true] lastTap=tap@644904 overlays=[] trace=[639793 ev com.android.launcher3/QuickstepLauncher sc=true transient=false, 639793 left  for com.android.launcher3, 640148 ev app.magen.lock.test/FrameLayout sc=true transient=false, 640148 left com.android.launcher3 for app.magen.lock.test, 640698 ev app.magen.lock.test/FixtureActivity sc=true transient=false, 640773 ev app.magen.lock.test/FrameLayout sc=false transient=false, 640828 ev app.magen.lock.test/FixtureActivity sc=true transient=false, 644705 ev app.magen.lock.test/null sc=false transient=false, 644708 act Cover itc1, 644712 status {itc1=ENFORCED_UNCERTAIN}, 644909 ev app.magen.lock.test/null sc=false transient=false, 644916 status {itc1=ENFORCED_UNCERTAIN}]] expected:<0> but was:<1>
+Time: 34.575
+There was 1 failure:
+1) aComponentRuleCreatedFromTheRealScreenCoversExactlyTheComponentAndBlocksOnlyIt(app.magen.lock.ScreenBlockingIntegrationTest)
+java.lang.AssertionError: a touch on the covered component must not reach it [service=21015791 statuses={itc1=ENFORCED_UNCERTAIN:כיסוי מונח על הרכיב. אי אפשר להוכיח שהפעולה חסומה (קיצורי דרך, שירותי נגישות אחרים והתראות עוקפים)} covers={itc1=Rect(834, 1671 - 1017, 1854)} truth=Rect(834, 1671 - 1017, 1854) rules=[itc1:true] lastTap=tap@644904 overlays=[] trace=[639793 ev com.android.launcher3/QuickstepLauncher sc=true transient=false, 639793 left  for com.android.launcher3, 640148 ev app.magen.lock.test/FrameLayout sc=true transient=false, 640148 left com.android.launcher3 for app.magen.lock.test, 640698 ev app.magen.lock.test/FixtureActivity sc=true transient=false, 640773 ev app.magen.lock.test/FrameLayout sc=false transient=false, 640828 ev app.magen.lock.test/FixtureActivity sc=true transient=false, 644705 ev app.magen.lock.test/null sc=false transient=false, 644708 act Cover itc1, 644712 status {itc1=ENFORCED_UNCERTAIN}, 644909 ev app.magen.lock.test/null sc=false transient=false, 644916 status {itc1=ENFORCED_UNCERTAIN}]] expected:<0> but was:<1>
+FAILURES!!!
+Tests run: 8,  Failures: 1
+=== run-5.txt
+app.magen.lock.ScreenBlockingIntegrationTest:......
+Error in aScreenRuleSendsTheAppBackAndTheStateIsOnlyVerifiedWhenTheScreenWasReallyLeft(app.magen.lock.ScreenBlockingIntegrationTest):
+java.lang.AssertionError: Timed out after 12000ms waiting for: the state says enforced [service=132641234 statuses={its1=NOT_DETECTED:} covers={} truth=Rect(834, 1671 - 1017, 1854) rules=[its1:true] lastTap=none trace=[204060 ev app.magen.lock.test/FrameLayout sc=true transient=false, 204060 left  for app.magen.lock.test, 204599 ev app.magen.lock.test/HomeFixtureActivity sc=true transient=false, 204661 ev app.magen.lock.test/FrameLayout sc=false transient=false, 204846 ev app.magen.lock.test/FixtureActivity sc=true transient=false, 204898 ev app.magen.lock.test/FrameLayout sc=false transient=false, 205024 act GoBack its1, 205038 status {its1=ENFORCED_UNCERTAIN}, 205045 ev app.magen.lock.test/null sc=false transient=false, 205049 ev app.magen.lock.test/FixtureActivity sc=true transient=false, 205094 status {its1=DETECTED_UNCERTAIN}, 205206 ev app.magen.lock.test/null sc=false transient=false, 205233 ev app.magen.lock.test/HomeFixtureActivity sc=true transient=false, 205261 status {its1=NOT_DETECTED}, 205366 ev app.magen.lock.test/null sc=false transient=false, 205367 ev app.magen.lock.test/HomeFixtureActivity sc=true transient=false, 205371 status {its1=NOT_DETECTED}, 208812 ev app.magen.lock.test/null sc=false transient=false, 208813 status {its1=NOT_DETECTED}, 213821 ev app.magen.lock.test/null sc=false transient=false, 213822 status {its1=NOT_DETECTED}]]
+.
+Time: 43.843
+There was 1 failure:
+1) aScreenRuleSendsTheAppBackAndTheStateIsOnlyVerifiedWhenTheScreenWasReallyLeft(app.magen.lock.ScreenBlockingIntegrationTest)
+java.lang.AssertionError: Timed out after 12000ms waiting for: the state says enforced [service=132641234 statuses={its1=NOT_DETECTED:} covers={} truth=Rect(834, 1671 - 1017, 1854) rules=[its1:true] lastTap=none trace=[204060 ev app.magen.lock.test/FrameLayout sc=true transient=false, 204060 left  for app.magen.lock.test, 204599 ev app.magen.lock.test/HomeFixtureActivity sc=true transient=false, 204661 ev app.magen.lock.test/FrameLayout sc=false transient=false, 204846 ev app.magen.lock.test/FixtureActivity sc=true transient=false, 204898 ev app.magen.lock.test/FrameLayout sc=false transient=false, 205024 act GoBack its1, 205038 status {its1=ENFORCED_UNCERTAIN}, 205045 ev app.magen.lock.test/null sc=false transient=false, 205049 ev app.magen.lock.test/FixtureActivity sc=true transient=false, 205094 status {its1=DETECTED_UNCERTAIN}, 205206 ev app.magen.lock.test/null sc=false transient=false, 205233 ev app.magen.lock.test/HomeFixtureActivity sc=true transient=false, 205261 status {its1=NOT_DETECTED}, 205366 ev app.magen.lock.test/null sc=false transient=false, 205367 ev app.magen.lock.test/HomeFixtureActivity sc=true transient=false, 205371 status {its1=NOT_DETECTED}, 208812 ev app.magen.lock.test/null sc=false transient=false, 208813 status {its1=NOT_DETECTED}, 213821 ev app.magen.lock.test/null sc=false transient=false, 213822 status {its1=NOT_DETECTED}]]
+FAILURES!!!
+Tests run: 8,  Failures: 1
+=== run-8.txt
+app.magen.lock.ScreenBlockingIntegrationTest:....
+Error in aSystemWindowOverTheAppDoesNotRemoveOrMoveTheCover(app.magen.lock.ScreenBlockingIntegrationTest):
+java.lang.AssertionError: the cover is still on the component while the notification shade is open
+..
+Error in aComponentRuleCreatedFromTheRealScreenCoversExactlyTheComponentAndBlocksOnlyIt(app.magen.lock.ScreenBlockingIntegrationTest):
+java.lang.AssertionError: a touch on the covered component must not reach it [service=158396634 statuses={itc1=ENFORCED_UNCERTAIN:כיסוי מונח על הרכיב. אי אפשר להוכיח שהפעולה חסומה (קיצורי דרך, שירותי נגישות אחרים והתראות עוקפים)} covers={itc1=Rect(834, 1671 - 1017, 1854)} truth=Rect(834, 1671 - 1017, 1854) rules=[itc1:true] lastTap=tap@356669 overlays=[] trace=[351486 ev com.android.launcher3/QuickstepLauncher sc=true transient=false, 351486 left  for com.android.launcher3, 351746 ev app.magen.lock.test/FrameLayout sc=true transient=false, 351746 left com.android.launcher3 for app.magen.lock.test, 352422 ev app.magen.lock.test/FixtureActivity sc=true transient=false, 352423 ev app.magen.lock.test/FrameLayout sc=false transient=false, 352444 ev app.magen.lock.test/FixtureActivity sc=true transient=false, 356473 ev app.magen.lock.test/null sc=false transient=false, 356474 act Cover itc1, 356479 status {itc1=ENFORCED_UNCERTAIN}, 356673 ev app.magen.lock.test/null sc=false transient=false, 356678 status {itc1=ENFORCED_UNCERTAIN}]] expected:<0> but was:<1>
+Time: 41.843
+There were 2 failures:
+1) aSystemWindowOverTheAppDoesNotRemoveOrMoveTheCover(app.magen.lock.ScreenBlockingIntegrationTest)
+java.lang.AssertionError: the cover is still on the component while the notification shade is open
+2) aComponentRuleCreatedFromTheRealScreenCoversExactlyTheComponentAndBlocksOnlyIt(app.magen.lock.ScreenBlockingIntegrationTest)
+java.lang.AssertionError: a touch on the covered component must not reach it [service=158396634 statuses={itc1=ENFORCED_UNCERTAIN:כיסוי מונח על הרכיב. אי אפשר להוכיח שהפעולה חסומה (קיצורי דרך, שירותי נגישות אחרים והתראות עוקפים)} covers={itc1=Rect(834, 1671 - 1017, 1854)} truth=Rect(834, 1671 - 1017, 1854) rules=[itc1:true] lastTap=tap@356669 overlays=[] trace=[351486 ev com.android.launcher3/QuickstepLauncher sc=true transient=false, 351486 left  for com.android.launcher3, 351746 ev app.magen.lock.test/FrameLayout sc=true transient=false, 351746 left com.android.launcher3 for app.magen.lock.test, 352422 ev app.magen.lock.test/FixtureActivity sc=true transient=false, 352423 ev app.magen.lock.test/FrameLayout sc=false transient=false, 352444 ev app.magen.lock.test/FixtureActivity sc=true transient=false, 356473 ev app.magen.lock.test/null sc=false transient=false, 356474 act Cover itc1, 356479 status {itc1=ENFORCED_UNCERTAIN}, 356673 ev app.magen.lock.test/null sc=false transient=false, 356678 status {itc1=ENFORCED_UNCERTAIN}]] expected:<0> but was:<1>
+FAILURES!!!
+Tests run: 8,  Failures: 2
+=== run-9.txt
+app.magen.lock.ScreenBlockingIntegrationTest:....
+Error in aSystemWindowOverTheAppDoesNotRemoveOrMoveTheCover(app.magen.lock.ScreenBlockingIntegrationTest):
+java.lang.AssertionError: the cover is still on the component while the notification shade is open
+...
+Time: 48.394
+There was 1 failure:
+1) aSystemWindowOverTheAppDoesNotRemoveOrMoveTheCover(app.magen.lock.ScreenBlockingIntegrationTest)
+java.lang.AssertionError: the cover is still on the component while the notification shade is open
+FAILURES!!!
+Tests run: 8,  Failures: 1
