@@ -175,7 +175,7 @@ class ScreenBlockingIntegrationTest {
         return Math.abs(c.left - t.left) <= tol && Math.abs(c.top - t.top) <= tol && Math.abs(c.right - t.right) <= tol && Math.abs(c.bottom - t.bottom) <= tol
     }
 
-    /** Diagnostics only: when the last tap was sent (same clock as the guard trace) and which overlay windows existed then. */
+    /** Diagnostics only: when the last tap was sent (same clock as the guard trace) and whether the input dispatcher knew the cover. */
     @Volatile private var lastTap = "none"
 
     /**
@@ -184,16 +184,6 @@ class ScreenBlockingIntegrationTest {
      * (stage 9.4: taps sent 25-200 ms after the cover was placed still reached the component).
      */
     private fun coverWindowIsOnScreen(): Boolean = runCatching { shell("dumpsys input").contains("MagenCover-itc1") }.getOrDefault(false)
-
-    /** Diagnostics only: when the last tap was sent (same clock as the guard trace) and which overlay windows existed then. */
-    @Volatile private var lastTap = "none"
-
-    /** The cover window has drawn its first frame, so it is on the screen and can take touches (main thread read). */
-    private fun coverWindowIsOnScreen(): Boolean {
-        var d = false
-        inst.runOnMainSync { d = guard.coverDrawn().contains("itc1") }
-        return d
-    }
 
     private fun tap(r: Rect) {
         lastTap = "tap@${SystemClock.uptimeMillis() % 1_000_000} coverInInput=${coverWindowIsOnScreen()}"
