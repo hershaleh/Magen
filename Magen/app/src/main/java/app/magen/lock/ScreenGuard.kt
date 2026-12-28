@@ -252,6 +252,10 @@ class ScreenGuard(private val svc: GuardService) {
             else if (Build.VERSION.SDK_INT >= 28) it.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
         placed[id] = Rect(l, t, r, b)
+        // Diagnostics/tests only: when this cover drew its first frame (until then the window is not on the screen yet).
+        v.viewTreeObserver.addOnDrawListener(object : android.view.ViewTreeObserver.OnDrawListener {
+            override fun onDraw() { if (covers[id] === v && !drawnAt.containsKey(id)) { drawnAt[id] = SystemClock.uptimeMillis(); trace("drawn $id") } }
+        })
         return if (svc.addOverlayView(v, lp)) { covers[id] = v; true } else { placed.remove(id); false }
     }
 
@@ -266,7 +270,12 @@ class ScreenGuard(private val svc: GuardService) {
         Rect(loc[0], loc[1], loc[0] + v.width, loc[1] + v.height)
     }
 
+    /** When each cover drew its first frame, by rule id. For tests and diagnostics; nothing reads it to decide anything. */
+    private val drawnAt = HashMap<String, Long>()
+    fun coverDrawn(): Set<String> = drawnAt.keys.toSet()
+
     private fun removeCover(id: String) {
+        drawnAt.remove(id)
         placed.remove(id)
         covers.remove(id)?.let { svc.removeOverlayView(it) }
     }
