@@ -36,6 +36,7 @@ import androidx.core.content.ContextCompat
 import app.magen.lock.core.AppRule
 import app.magen.lock.core.BlockSource
 import app.magen.lock.core.Decision
+import app.magen.lock.core.KeywordMatch
 import app.magen.lock.core.Focus
 import app.magen.lock.core.SelfGuard
 import app.magen.lock.core.WebFilter
@@ -724,9 +725,11 @@ class GuardService : AccessibilityService() {
             block(R.string.blocked_apk)
             return
         }
+        // "Contains" matching for the person's own keywords and the built-in categories (issue #8). The protection checks above
+        // keep their exact matching on purpose.
         val hit = Store.blockingEnabled && Store.blockedSettings.mapNotNull { Catalog.byId[it] }
-            .any { c -> c.keywords.any { Catalog.norm(it) in top } }
-        val custom = Store.blockingEnabled && Store.customKeywords.any { Catalog.norm(it) in top }
+            .any { c -> c.keywords.any { KeywordMatch.matchesAny(it, top) } }
+        val custom = Store.blockingEnabled && Store.customKeywords.any { KeywordMatch.matchesAny(it, top) }
         if (hit || custom) block(R.string.blocked_settings)
     }
 

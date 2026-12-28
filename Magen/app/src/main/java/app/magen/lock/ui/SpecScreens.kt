@@ -406,9 +406,12 @@ private fun CustomRulesScreen(page: Int, onOpen: (Int) -> Unit) {
 @Composable
 private fun KeywordRulesPage() {
     var keyword by rememberSaveable { mutableStateOf("") }
-    SpecPage("חסימה לפי מילות מפתח", "מסך שמופיעה בו אחת המילים האלה ייסגר. כדאי להשתמש במילה ממוקדת, כדי לא לחסום מסכים שאינם קשורים.") {
+    SpecPage("חסימה לפי מילות מפתח", "מסך שבכותרתו מופיעה אחת המילים האלה ייסגר (גם כחלק מכותרת ארוכה יותר). כדאי להשתמש במילה ממוקדת, כדי לא לחסום מסכים שאינם קשורים.") {
         SpecCard("הוספת מילה") {
             TextBox("מילת מפתח או כותרת מסך", keyword, { keyword = it }, Modifier.fillMaxWidth())
+            if (keyword.isNotBlank() && app.magen.lock.core.KeywordMatch.isShort(keyword)) {
+                Text("המילה קצרה מ-3 תווים, ולכן היא תחסום רק מסך שכל הכותרת שלו זהה לה.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
             Button(onClick = { Store.addKeyword(keyword); keyword = "" }, enabled = keyword.isNotBlank()) { Text("הוספה") }
         }
         if (Store.customKeywords.isNotEmpty()) SpecCard("המילות שלך") {

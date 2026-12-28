@@ -105,6 +105,7 @@
     <string name="cat_about">About phone</string>
     <string name="custom_title">Block any other page</string>
     <string name="custom_desc">To find a page name, open Settings, search for the option you want to block, and open it. Note the title at the top of the page and return here. Enter just the title or paste the full path; Magen uses the final page name.</string>
+    <string name="custom_short_warning">This keyword is shorter than 3 characters, so it only blocks a screen whose whole title equals it.</string>
     <string name="custom_hint">Page title as shown in Settings</string>
     <string name="custom_add">Add</string>
 

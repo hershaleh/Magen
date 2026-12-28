@@ -516,6 +516,8 @@ fun CustomKeywordsCard() {
                 isError = rejected,
                 supportingText = if (rejected) {
                     { Text(stringResource(R.string.custom_generic_rejected)) }
+                } else if (text.isNotBlank() && app.magen.lock.core.KeywordMatch.isShort(text)) {
+                    { Text(stringResource(R.string.custom_short_warning)) }
                 } else {
                     null
                 },

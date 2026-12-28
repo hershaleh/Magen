@@ -105,6 +105,7 @@
     <string name="cat_about">מידע על הטלפון</string>
     <string name="custom_title">חסימת כל דף אחר</string>
     <string name="custom_desc">כדי למצוא את שם הדף, פתחו את הגדרות הטלפון, חפשו את האפשרות הרצויה ופתחו אותה. העתיקו את הכותרת שמופיעה בראש הדף וחזרו לכאן. אפשר להזין כותרת בלבד או להדביק נתיב מלא; מגן תשתמש בשם הדף האחרון בנתיב.</string>
+    <string name="custom_short_warning">המילה קצרה מ-3 תווים, ולכן היא תחסום רק מסך שכל הכותרת שלו זהה לה.</string>
     <string name="custom_hint">כותרת הדף כפי שמופיעה בהגדרות</string>
     <string name="custom_add">הוספה</string>
 
