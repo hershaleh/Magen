@@ -138,7 +138,15 @@ class ScreenRuleEngine(private val essential: (String) -> Boolean) {
                         r.status = RuleStatus(EnfState.NOT_DETECTED, "")
                     }
                 }
-                MatchKind.PARTIAL -> { r.coverFailed = false; uncover(rule, r, out); r.pendingVerify = false; r.status = RuleStatus(EnfState.DETECTED_UNCERTAIN, m.reason) }
+                MatchKind.PARTIAL -> {
+                    r.coverFailed = false; uncover(rule, r, out)
+                    // A half-read screen right after the back is the closing transition, not a new screen (stage 9.4: on the
+                    // emulator the old screen was read once without its activity name between the back and the next
+                    // screen, the proof was dropped and the rule was reported "not detected" although it had worked).
+                    // The wait for proof survives for a short moment only; a later partial read is not about our back.
+                    if (!(r.pendingVerify && nowMs - r.lastActionAt <= VERIFY_GRACE_MS)) r.pendingVerify = false
+                    r.status = RuleStatus(EnfState.DETECTED_UNCERTAIN, m.reason)
+                }
                 MatchKind.DRIFTED -> { uncover(rule, r, out); r.pendingVerify = false; r.status = RuleStatus(EnfState.NEEDS_REVALIDATION, m.reason) }
                 MatchKind.MATCH -> when (rule.kind) {
                     RuleKind.SCREEN -> enforceScreen(rule, r, nowMs, out)
@@ -229,6 +237,8 @@ class ScreenRuleEngine(private val essential: (String) -> Boolean) {
         const val WINDOW_MS = 10_000L
         const val COOLDOWN_MS = 30_000L
         const val MIN_GAP_MS = 400L
+        /** How long after a back a partial read of the old screen still counts as part of that back. */
+        const val VERIFY_GRACE_MS = 3_000L
         const val MAX_FAILED_CYCLES = 2
         const val MAX_COVER_PERCENT = 40
     }

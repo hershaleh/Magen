@@ -41,6 +41,29 @@ class ScreenRuleEngineTest {
     }
 
     @Test
+    fun aHalfReadOldScreenRightAfterTheBackDoesNotLoseTheProof() {
+        val e = engine()
+        val r = listOf(Tree.screenRule())
+        e.evaluate(r, snap(Tree.reels(), at = 1_000L), 1_000L)
+        // The closing transition: the same screen, read once without its activity name.
+        e.evaluate(r, snap(Tree.reels(), activity = null, at = 1_100L), 1_100L)
+        assertEquals(EnfState.DETECTED_UNCERTAIN, e.state("r1"))
+        e.evaluate(r, snap(Tree.home(), activity = "A", at = 1_500L), 1_500L)
+        assertEquals(EnfState.ENFORCED_VERIFIED, e.state("r1"))
+    }
+
+    @Test
+    fun aPartialReadLongAfterTheBackIsNotAboutTheBackAndNothingIsVerifiedFromIt() {
+        val e = engine()
+        val r = listOf(Tree.screenRule())
+        e.evaluate(r, snap(Tree.reels(), at = 1_000L), 1_000L)
+        val late = 1_000L + ScreenRuleEngine.VERIFY_GRACE_MS + 1
+        e.evaluate(r, snap(Tree.reels(), activity = null, at = late), late)
+        e.evaluate(r, snap(Tree.home(), activity = "A", at = late + 400), late + 400)
+        assertEquals(EnfState.NOT_DETECTED, e.state("r1"))
+    }
+
+    @Test
     fun leavingTheAppAfterTheBackIsNotProofThatTheBackWorked() {
         val e = engine()
         val r = listOf(Tree.screenRule())
