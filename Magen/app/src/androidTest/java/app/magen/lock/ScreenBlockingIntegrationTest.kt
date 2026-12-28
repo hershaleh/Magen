@@ -178,10 +178,21 @@ class ScreenBlockingIntegrationTest {
     /** Diagnostics only: when the last tap was sent (same clock as the guard trace) and which overlay windows existed then. */
     @Volatile private var lastTap = "none"
 
-    private fun overlayWindows(): String = runCatching {
-        ua.windows.filter { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }
-            .map { val b = Rect(); it.getBoundsInScreen(b); b.toShortString() }.toString()
-    }.getOrElse { "windows? $it" }
+    private fun overlayRects(): List<Rect> = ua.windows
+        .filter { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }
+        .map { val b = Rect(); it.getBoundsInScreen(b); b }
+
+    private fun overlayWindows(): String = runCatching { overlayRects().map { it.toShortString() }.toString() }.getOrElse { "windows? $it" }
+
+    /**
+     * The guard has recorded a cover, and the window manager really lists an overlay window on that spot. Only then does a
+     * touch land on the cover: right after addView the window exists in the app but is not yet on the screen
+     * (stage 9.4: taps sent ~200 ms after the cover was placed reached the component while no overlay window was listed).
+     */
+    private fun coverWindowIsOnScreen(): Boolean {
+        val t = truthOfTarget()
+        return runCatching { overlayRects().any { it.contains(t.centerX(), t.centerY()) } }.getOrDefault(false)
+    }
 
     private fun tap(r: Rect) {
         lastTap = "tap@${SystemClock.uptimeMillis() % 1_000_000} overlays=${overlayWindows()}"
@@ -204,6 +215,7 @@ class ScreenBlockingIntegrationTest {
         assertTrue("the cover must not be larger than the component (cover ${cover.width()}x${cover.height()}, component ${truth.width()}x${truth.height()})",
             cover.width().toLong() * cover.height() <= planned * 105 / 100)
         assertEquals("exactly one cover exists", 1, guard.coverBounds().size)
+        waitUntil("the cover is a real window on the screen, listed by the window manager over the component") { coverWindowIsOnScreen() }
 
         targetClicks.set(0); otherClicks.set(0)
         tap(truth)
@@ -285,7 +297,7 @@ class ScreenBlockingIntegrationTest {
         waitUntil("cover placed") { coverMatchesTarget() }
         shell("cmd statusbar expand-notifications")
         Thread.sleep(2_000)
-        assertTrue("the cover is still on the component while the notification shade is open", coverMatchesTargetOrShadeCovers())
+        assertTrue("the cover is still on the component while the notification shade is open [${diag()}]", coverMatchesTargetOrShadeCovers())
         shell("cmd statusbar collapse")
         waitUntil("cover still aligned after the shade closed") { coverMatchesTarget() }
         assertEquals(1, guard.coverBounds().size)
