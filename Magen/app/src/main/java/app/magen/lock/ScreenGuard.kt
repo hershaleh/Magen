@@ -247,6 +247,7 @@ class ScreenGuard(private val svc: GuardService) {
         }
         val lp = svc.overlayParams(r - l, b - t, Gravity.TOP or Gravity.LEFT, t).also {
             it.x = l
+            it.title = "MagenCover-$id" // a stable name: tests and `dumpsys` can tell this window from others
             // Without this a display cutout shifts the cover in landscape and it no longer sits on the component.
             if (Build.VERSION.SDK_INT >= 30) it.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             else if (Build.VERSION.SDK_INT >= 28) it.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES

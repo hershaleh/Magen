@@ -178,6 +178,16 @@ class ScreenBlockingIntegrationTest {
     /** Diagnostics only: when the last tap was sent (same clock as the guard trace) and which overlay windows existed then. */
     @Volatile private var lastTap = "none"
 
+    /**
+     * The cover is a window the input dispatcher knows about. Only then does a touch land on it: after addView the app
+     * has the window and has even drawn it, but on a slow emulator the system registers it for input a little later
+     * (stage 9.4: taps sent 25-200 ms after the cover was placed still reached the component).
+     */
+    private fun coverWindowIsOnScreen(): Boolean = runCatching { shell("dumpsys input").contains("MagenCover-itc1") }.getOrDefault(false)
+
+    /** Diagnostics only: when the last tap was sent (same clock as the guard trace) and which overlay windows existed then. */
+    @Volatile private var lastTap = "none"
+
     /** The cover window has drawn its first frame, so it is on the screen and can take touches (main thread read). */
     private fun coverWindowIsOnScreen(): Boolean {
         var d = false
@@ -186,7 +196,7 @@ class ScreenBlockingIntegrationTest {
     }
 
     private fun tap(r: Rect) {
-        lastTap = "tap@${SystemClock.uptimeMillis() % 1_000_000} coverDrawn=${coverWindowIsOnScreen()}"
+        lastTap = "tap@${SystemClock.uptimeMillis() % 1_000_000} coverInInput=${coverWindowIsOnScreen()}"
         shell("input tap ${r.centerX()} ${r.centerY()}"); Thread.sleep(500)
     }
 
@@ -206,7 +216,7 @@ class ScreenBlockingIntegrationTest {
         assertTrue("the cover must not be larger than the component (cover ${cover.width()}x${cover.height()}, component ${truth.width()}x${truth.height()})",
             cover.width().toLong() * cover.height() <= planned * 105 / 100)
         assertEquals("exactly one cover exists", 1, guard.coverBounds().size)
-        waitUntil("the cover window has drawn its first frame") { coverWindowIsOnScreen() }
+        waitUntil("the cover window is registered for input") { coverWindowIsOnScreen() }
 
         targetClicks.set(0); otherClicks.set(0)
         tap(truth)
