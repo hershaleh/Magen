@@ -74,7 +74,7 @@ class ScreenBlockingIntegrationTest {
     private fun diag(): String = runCatching {
         val svc = GuardService.instance
         val g = svc?.screenGuard
-        "service=${svc?.let { System.identityHashCode(it) }} statuses=${g?.statuses?.mapValues { it.value.state.name + ':' + it.value.detail }} covers=${g?.coverBounds()} truth=$targetRect rules=${ScreenRuleStore.rules.map { it.id + ':' + it.enabled }} trace=${g?.traceSnapshot()?.takeLast(30)}"
+        "service=${svc?.let { System.identityHashCode(it) }} statuses=${g?.statuses?.mapValues { it.value.state.name + ':' + it.value.detail }} covers=${g?.coverBounds()} truth=$targetRect rules=${ScreenRuleStore.rules.map { it.id + ':' + it.enabled }} lastTap=$lastTap trace=${g?.traceSnapshot()?.takeLast(30)}"
     }.getOrElse { "diag failed: $it" }
 
     private fun <T> waitFor(what: String, ms: Long = 12_000, block: () -> T?): T {
@@ -175,7 +175,18 @@ class ScreenBlockingIntegrationTest {
         return Math.abs(c.left - t.left) <= tol && Math.abs(c.top - t.top) <= tol && Math.abs(c.right - t.right) <= tol && Math.abs(c.bottom - t.bottom) <= tol
     }
 
-    private fun tap(r: Rect) { shell("input tap ${r.centerX()} ${r.centerY()}"); Thread.sleep(500) }
+    /** Diagnostics only: when the last tap was sent (same clock as the guard trace) and which overlay windows existed then. */
+    @Volatile private var lastTap = "none"
+
+    private fun overlayWindows(): String = runCatching {
+        ua.windows.filter { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }
+            .map { val b = Rect(); it.getBoundsInScreen(b); b.toShortString() }.toString()
+    }.getOrElse { "windows? $it" }
+
+    private fun tap(r: Rect) {
+        lastTap = "tap@${SystemClock.uptimeMillis() % 1_000_000} overlays=${overlayWindows()}"
+        shell("input tap ${r.centerX()} ${r.centerY()}"); Thread.sleep(500)
+    }
 
 
     // ---- component rule: create, save, detect, cover, block ----------------------------------------------------
