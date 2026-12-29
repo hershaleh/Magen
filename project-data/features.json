@@ -1,0 +1,1666 @@
+[
+  {
+    "id": "F-001",
+    "name": "מנוע מדיניות חסימת אפליקציות",
+    "category": "חסימת אפליקציות",
+    "subcategory": "מדיניות",
+    "purpose": "החלטת חסימה אחת לכל המסלולים (כלל אישי, קבוצה, מכסה, לוח זמנים, שבת) כדי למנוע סתירות בין מנגנונים.",
+    "origin": [
+      "S-003"
+    ],
+    "priority": "P0",
+    "class": "essential",
+    "implementation": {
+      "state": "implemented",
+      "since": "2026-10",
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/BlockEngine.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/AppEnforcement.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/RuleRunner.kt",
+        "Magen/app/src/main/java/app/magen/lock/RuleRuntime.kt",
+        "Magen/app/src/main/java/app/magen/lock/GuardService.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "התנהגות על מכשיר אמיתי (BF88) ועל יצרנים אחרים",
+        "אכיפה על אפליקציות חיצוניות אמיתיות (נבדק רק מול אפליקציית בדיקה)"
+      ]
+    },
+    "android": {
+      "min_api": 23
+    },
+    "permissions": [],
+    "tests": [
+      "TS-engine"
+    ],
+    "docs": [
+      "docs/app-blocking.md"
+    ],
+    "issues": [],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "החלטה אחת לכל נתיב החסימה",
+      "חפיפות מקורות נפתרות עקבית"
+    ]
+  },
+  {
+    "id": "F-002",
+    "name": "מכסות שימוש",
+    "category": "חסימת אפליקציות",
+    "subcategory": "מכסות",
+    "purpose": "הגבלת זמן שימוש יומי לאפליקציה, עם התראה 5 דקות לפני.",
+    "origin": [
+      "S-003",
+      "S-005"
+    ],
+    "priority": "P1",
+    "class": "essential",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/Quota.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/RuleRunner.kt",
+        "Magen/app/src/main/java/app/magen/lock/RuleRuntime.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "ספירה מבוססת אירועי נגישות: דיוק במכשיר אמיתי לא נמדד",
+        "התנהגות Doze"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-engine"
+    ],
+    "docs": [
+      "docs/spec-progress-report.md"
+    ],
+    "issues": [],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "מכסה נספרת בחזית בלבד",
+      "חסימה בהגעה למכסה"
+    ]
+  },
+  {
+    "id": "F-003",
+    "name": "לוחות זמנים והפסקות",
+    "category": "חסימת אפליקציות",
+    "subcategory": "לוחות זמנים",
+    "purpose": "חסימה לפי שעות/ימים לאפליקציה ולכל המכשיר, כולל מעבר חצות וחריגי תאריך.",
+    "origin": [
+      "S-003",
+      "S-005"
+    ],
+    "priority": "P1",
+    "class": "essential",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/BlockSchedule.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/BlockEngine.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "דיוק התראות תלוי בתזמון של Android (לא נבדק)"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-engine"
+    ],
+    "docs": [
+      "docs/spec-progress-report.md"
+    ],
+    "issues": [],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "מעבר חצות",
+      "חריגי תאריך"
+    ]
+  },
+  {
+    "id": "F-004",
+    "name": "שבת וחגים",
+    "category": "זמן ולוח עברי",
+    "subcategory": "שבת/חג",
+    "purpose": "חסימה אוטומטית בשבת ובחגים לפי לוח עברי וזמני שקיעה/הדלקת נרות (NOAA), עם התראה מראש ונעילת הגדרות.",
+    "origin": [
+      "S-003",
+      "S-005"
+    ],
+    "priority": "P1",
+    "class": "essential",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/HebrewCalendar.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/SolarTimes.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/JewishTimes.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/CivilDate.kt",
+        "Magen/app/src/main/java/app/magen/lock/ExtrasRuntime.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "סטייה של דקות אפשרית; לא נבדק מול לוח רשמי למיקומים שונים",
+        "לא נבדק במכשיר (GPS, מיקום ידני)"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [
+      "ACCESS_COARSE_LOCATION",
+      "ACCESS_FINE_LOCATION",
+      "ACCESS_BACKGROUND_LOCATION"
+    ],
+    "tests": [
+      "TS-calendar"
+    ],
+    "docs": [
+      "docs/spec-progress-report.md"
+    ],
+    "issues": [],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "חלונות שבת לפי מיקום",
+      "התראה לפני כניסת שבת"
+    ]
+  },
+  {
+    "id": "F-005",
+    "name": "שעון אמין והגנה משינוי שעון",
+    "category": "זמן ולוח עברי",
+    "subcategory": "שעון",
+    "purpose": "זמן מונוטוני (elapsedRealtime + מזהה אתחול) כך ששינוי שעון הקיר או אתחול לא מקצרים חסימה או התחייבות.",
+    "origin": [
+      "S-003",
+      "S-005",
+      "S-017"
+    ],
+    "priority": "P0",
+    "class": "essential",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/TrustedClock.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/Deadline.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "ללא Device Owner אפשר לקדם שעון אחרי אתחול (מוצהר ב-spec-progress-report)",
+        "אין סנכרון SNTP (ראו רעיון A-018)"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-time"
+    ],
+    "docs": [
+      "docs/audit-stage9.md",
+      "docs/spec-progress-report.md"
+    ],
+    "issues": [],
+    "risks": [
+      "R-009"
+    ],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "אירוע clock_changed ביומן",
+      "נעילה לפי Deadline ולא שעון קיר"
+    ]
+  },
+  {
+    "id": "F-006",
+    "name": "מסך חסימה",
+    "category": "ממשק",
+    "subcategory": "מסך חסימה",
+    "purpose": "מסך שמסביר למה האפליקציה נחסמה (שם, סמל, סיבה לפי מקור); Back אינו סוגר אותו.",
+    "origin": [
+      "S-003",
+      "S-017"
+    ],
+    "priority": "P1",
+    "class": "important",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/BlockActivity.kt",
+        "Magen/app/src/main/java/app/magen/lock/LockActivity.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "הקראת TalkBack",
+        "מראה בגדלי טקסט שונים"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-audit",
+      "TS-ui"
+    ],
+    "docs": [
+      "docs/audit-stage9.md"
+    ],
+    "issues": [],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "Back אינו סוגר את מסך החסימה"
+    ]
+  },
+  {
+    "id": "F-007",
+    "name": "חסימת חלקי הגדרות (קטלוג 58 דפים)",
+    "category": "חסימת הגדרות",
+    "subcategory": "קטלוג",
+    "purpose": "חסימת מסכי הגדרות לפי כותרת (58 קטגוריות ב-Catalog) והגבלות מערכת (Device Owner) היכן שנתמך.",
+    "origin": [
+      "S-003"
+    ],
+    "priority": "P1",
+    "class": "essential",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/Catalog.kt",
+        "Magen/app/src/main/java/app/magen/lock/Policy.kt",
+        "Magen/app/src/main/java/app/magen/lock/GuardService.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "התאמה תלויה בכותרות היצרן והשפה: Android 16 בעברית לא אומת (Issue #8)",
+        "תמיכת יצרן בהגבלות Device Owner משתנה"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-settings"
+    ],
+    "docs": [
+      "Magen/README.md"
+    ],
+    "issues": [
+      8
+    ],
+    "risks": [
+      "R-006"
+    ],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "זיהוי לפי כותרת בראש 30% מהמסך",
+      "רמת אכיפה מוצגת לכל קטגוריה"
+    ]
+  },
+  {
+    "id": "F-008",
+    "name": "מילות מפתח אישיות והתאמת 'מכיל'",
+    "category": "חסימת הגדרות",
+    "subcategory": "מילות מפתח",
+    "purpose": "חסימת מסך הגדרות שכותרתו מכילה מילה שהמשתמש הגדיר (נרמול עברית/אנגלית; מילה קצרה מ-3 תווים: רק שוויון מלא).",
+    "origin": [
+      "S-018",
+      "S-016"
+    ],
+    "priority": "P1",
+    "class": "important",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/KeywordMatch.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/CustomKeyword.kt",
+        "Magen/app/src/main/java/app/magen/lock/Store.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "הכותרת בפועל ב-Android 16 בעברית לא אומתה (Issue #8 פתוח)",
+        "סטייה מהאישור: גבולות מילה גמישים (עד 2 אותיות) במקום תת-מחרוזת טהורה: ממתין לאישור (D-008)"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-settings"
+    ],
+    "docs": [
+      "docs/audit-stage9-4.md"
+    ],
+    "issues": [
+      8
+    ],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [
+      "D-001",
+      "D-008"
+    ],
+    "tasks": [
+      "K-003",
+      "K-005"
+    ],
+    "acceptance": [
+      "'נקודה חמה' מתאימה ל'הגדרות נקודה חמה ניידת'",
+      "אין שינוי במבנה הנתונים ובגיבוי",
+      "בדיקות האבטחה לא הורחבו"
+    ]
+  },
+  {
+    "id": "F-009",
+    "name": "חסימת התקנה והסרה (מסכי מתקין)",
+    "category": "הגנה עצמית",
+    "subcategory": "מתקין",
+    "purpose": "זיהוי מסכי התקנה/הסרה ופעולה לפי מצב ההגנה, תוך הבחנה בין הסרה מאושרת של מגן לבין הסרה זרה.",
+    "origin": [
+      "S-003",
+      "S-007"
+    ],
+    "priority": "P1",
+    "class": "essential",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/InstallerScreen.kt",
+        "Magen/app/src/main/java/app/magen/lock/GuardService.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "ניסוחי יצרנים של מסכי מתקין",
+        "זרימות הסרה אמיתיות"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-installer"
+    ],
+    "docs": [
+      "docs/self-protection.md"
+    ],
+    "issues": [],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "הסרה מאושרת של מגן לא נחסמת בטעות"
+    ]
+  },
+  {
+    "id": "F-010",
+    "name": "חסימת מסכים ורכיבים בתוך אפליקציות",
+    "category": "חסימה פנימית",
+    "subcategory": "מסך/רכיב",
+    "purpose": "כלל שנוצר מתוך המסך האמיתי: חזרה אחורה על מסך, או כיסוי מדויק על רכיב עם מזהה ייחודי. מצב 'נאכף' מופרד מ'מאומת'.",
+    "origin": [
+      "S-003"
+    ],
+    "priority": "P1",
+    "class": "advanced",
+    "implementation": {
+      "state": "implemented",
+      "since": "2026-12-20",
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/ScreenGuard.kt",
+        "Magen/app/src/main/java/app/magen/lock/ScreenRuleStore.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/ScreenRuleEngine.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/ScreenRules.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/SignatureBuilder.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/ScreenRuleCodec.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed",
+        "integration_passed",
+        "emulator_tested"
+      ],
+      "flags": [],
+      "evidence": [
+        {
+          "type": "ci",
+          "ref": "52223281232",
+          "note": "30/30 ריצות רצופות של ScreenBlockingIntegrationTest באמולטור API 34 (אחרי תיקוני 9.4)"
+        }
+      ],
+      "not_verified": [
+        "אפליקציות אמיתיות (Instagram, YouTube): איזה אחוז חושף מזהים",
+        "מסך מפוצל, PiP, RTL, cutout אמיתי",
+        "מכשיר אמיתי ויצרנים",
+        "כשל 'וילון' לא-יציב (R-003) ללא סיבה מוכחת"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-screen-unit",
+      "TS-screen-emu"
+    ],
+    "docs": [
+      "docs/screen-component-blocking.md",
+      "docs/audit-stage9-4.md"
+    ],
+    "issues": [],
+    "risks": [
+      "R-002",
+      "R-003"
+    ],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [
+      "K-004"
+    ],
+    "acceptance": [
+      "כיסוי תואם לגבולות הרכיב בסבילות 6px",
+      "מגע על הרכיב לא מגיע אליו",
+      "'מאומת' רק אחרי שהמסך הבא נקרא"
+    ]
+  },
+  {
+    "id": "F-011",
+    "name": "OCR מקומי כתנאי בכללי מסך",
+    "category": "חסימה פנימית",
+    "subcategory": "OCR",
+    "purpose": "קריאת טקסט מצויר מהמסך (Tesseract, אופליין) כתנאי נוסף בכלל מסך, עם כללי ביטחון: לא חוסם בספק, ספירת ניסיונות, עומס מוגבל.",
+    "origin": [
+      "S-009"
+    ],
+    "priority": "P2",
+    "class": "advanced",
+    "implementation": {
+      "state": "implemented",
+      "since": "2026-12-22",
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/Ocr.kt",
+        "Magen/app/src/main/java/app/magen/lock/OcrSettings.kt",
+        "Magen/app/src/main/java/app/magen/lock/VisualReader.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/VisualText.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed",
+        "emulator_tested"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "אפליקציות אמיתיות, טקסט קטן, כהה/בהיר",
+        "מכשירים איטיים וסוללה לאורך זמן",
+        "Android 6–10 לא נתמך (מדווח)"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-ocr-unit",
+      "TS-ocr-emu"
+    ],
+    "docs": [
+      "docs/ocr.md"
+    ],
+    "issues": [],
+    "risks": [
+      "R-007"
+    ],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "לא חוסם בקריאה לא בטוחה",
+      "עומס מתחת ל-50% בבדיקה"
+    ]
+  },
+  {
+    "id": "F-012",
+    "name": "כתוביות ותוכן משתנה בווידאו (רצף OCR)",
+    "category": "חסימה פנימית",
+    "subcategory": "וידאו",
+    "purpose": "טקסט נחשב 'נמצא' רק אחרי 3 קריאות עוקבות מתמונות שונות; בלי שמירת פריימים או רשת.",
+    "origin": [
+      "S-009"
+    ],
+    "priority": "P2",
+    "class": "experimental",
+    "implementation": {
+      "state": "implemented",
+      "since": "2026-12-23",
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/VideoStop.kt",
+        "Magen/app/src/main/java/app/magen/lock/VisualReader.kt",
+        "Magen/app/src/main/java/app/magen/lock/GuardService.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed",
+        "emulator_tested"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "תוכן מחזורי עלול להיחסם בתדר מסוים (תועד, הבדיקה הוסרה)",
+        "וידאו אמיתי; FLAG_SECURE/DRM לא ניתן לצילום"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-ocr-unit",
+      "TS-ocr-emu"
+    ],
+    "docs": [
+      "docs/ocr.md"
+    ],
+    "issues": [],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "פריים קפוא לא מאשר חסימה"
+    ]
+  },
+  {
+    "id": "F-013",
+    "name": "VideoStop: זיהוי נגני וידאו",
+    "category": "חסימה פנימית",
+    "subcategory": "וידאו",
+    "purpose": "זיהוי רכיבי נגן בעץ הנגישות וחסימה/הסרה לפי כלל.",
+    "origin": [
+      "S-003",
+      "S-005"
+    ],
+    "priority": "P2",
+    "class": "experimental",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/VideoStop.kt",
+        "Magen/app/src/main/java/app/magen/lock/GuardService.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "זיהוי רכיבים בלבד: עלול לפספס או לטעות",
+        "4 בדיקות יחידה בלבד, ללא אמולטור ייעודי",
+        "הסריקה על השרשור הראשי: jank לא נמדד (ממצא 6 בשלב 9)"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-ocr-unit"
+    ],
+    "docs": [
+      "docs/spec-progress-report.md"
+    ],
+    "issues": [],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "כבוי כברירת מחדל"
+    ]
+  },
+  {
+    "id": "F-014",
+    "name": "השעיית אפליקציות (Device Owner)",
+    "category": "חסימת אפליקציות",
+    "subcategory": "אכיפה מערכתית",
+    "purpose": "setPackagesSuspended עם קריאה חוזרת, rollback ושחרור בטוח; חיבור לשער השחרור.",
+    "origin": [
+      "S-006"
+    ],
+    "priority": "P1",
+    "class": "advanced",
+    "implementation": {
+      "state": "implemented",
+      "since": "2026-12-18",
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/AppSuspender.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/AppEnforcement.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed",
+        "emulator_tested"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "השעיה אמיתית (Device Owner) לא נבדקה: 10 בדיקות ממתינות מפורטות ב-app-blocking.md",
+        "התנהגות Doze, אתחול, הסרת Device Owner שלא דרך מגן"
+      ]
+    },
+    "android": {
+      "min_api": 24
+    },
+    "permissions": [],
+    "tests": [
+      "TS-suspend"
+    ],
+    "docs": [
+      "docs/app-blocking.md"
+    ],
+    "issues": [],
+    "risks": [
+      "R-001"
+    ],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "שחרור בסוף כלל בתוך כדקה",
+      "שער שחרור מסרב כל עוד נשארה השעיה"
+    ]
+  },
+  {
+    "id": "F-015",
+    "name": "סינון DNS מקומי (VPN)",
+    "category": "רשת",
+    "subcategory": "DNS",
+    "purpose": "מנהרה מקומית שמסננת שאילתות DNS לפי כללי הדומיינים, בלי לוגים ובלי רשת; משחררת את עצמה כשה-resolver לא עונה.",
+    "origin": [
+      "S-010"
+    ],
+    "priority": "P2",
+    "class": "advanced",
+    "implementation": {
+      "state": "implemented",
+      "since": "2026-12-23",
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/MagenVpnService.kt",
+        "Magen/app/src/main/java/app/magen/lock/NetSettings.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/Dns.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/DnsFilter.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/IpPackets.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/NetPolicy.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/NetDiagnostics.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed",
+        "emulator_tested"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "DoH/DoT/QUIC/IP ישיר עוקפים (מוצהר)",
+        "מעבר Wi-Fi/סלולר, Always-on אמיתי, IPv6 בפועל, סוללה",
+        "מכשיר אמיתי כלל לא"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-net-unit",
+      "TS-net-emu"
+    ],
+    "docs": [
+      "docs/vpn.md"
+    ],
+    "issues": [],
+    "risks": [
+      "R-004"
+    ],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "שם חסום נענה במכשיר ולא מגיע ל-resolver",
+      "אין שמות בקבצים/לוגים"
+    ]
+  },
+  {
+    "id": "F-016",
+    "name": "הגנה עצמית: מגן לא חוסמת ולא נועלת את עצמה",
+    "category": "הגנה עצמית",
+    "subcategory": "SelfGuard",
+    "purpose": "SelfGuard מונע כל נתיב שבו מגן או Keeper נחסמים, מושעים או נועלים את המשתמש מחוץ למכשיר.",
+    "origin": [
+      "S-007"
+    ],
+    "priority": "P0",
+    "class": "essential",
+    "implementation": {
+      "state": "implemented",
+      "since": "2026-12-17",
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/SelfGuard.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/SafetyGate.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/SafetyDiagnostics.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "התנהגות על Android 6 (API 23) ובאתחול/עדכון תחת הגנה",
+        "בדיקת מכשיר לכל מסלולי השחרור"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-selfprot"
+    ],
+    "docs": [
+      "docs/self-protection.md"
+    ],
+    "issues": [],
+    "risks": [
+      "R-001"
+    ],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "מגן ו-Keeper לא נשלחים ל-API ולא מושעים בשום נתיב"
+    ]
+  },
+  {
+    "id": "F-017",
+    "name": "מצב חזק (Device Owner) ומדיניות הגבלות",
+    "category": "הגנה עצמית",
+    "subcategory": "Device Owner",
+    "purpose": "החלת מדיניות הגבלות מערכת (UserManager) עם דיווח וקריאה חוזרת, מתוך הגדרה חד־פעמית ב-adb.",
+    "origin": [
+      "S-003",
+      "S-005",
+      "S-007"
+    ],
+    "priority": "P0",
+    "class": "essential",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/Policy.kt",
+        "Magen/app/src/main/java/app/magen/lock/AdminReceiver.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "Policy.apply על מכשיר Device Owner אמיתי",
+        "ממשק שמציג את Policy.lastReport",
+        "תמיכת יצרן (MTK/BF88)"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [
+      "Device Admin",
+      "Device Owner"
+    ],
+    "tests": [
+      "TS-selfprot"
+    ],
+    "docs": [
+      "docs/self-protection.md",
+      "Magen/README.md"
+    ],
+    "issues": [],
+    "risks": [
+      "R-001",
+      "R-005"
+    ],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "הגבלה חזקה עוברת ProtectionGate",
+      "הגבלות שנמנעו מתועדות ב-lastWithheld"
+    ]
+  },
+  {
+    "id": "F-018",
+    "name": "שער שחרור והתאוששות (Release Gate)",
+    "category": "הגנה עצמית",
+    "subcategory": "שחרור",
+    "purpose": "הסרת הגנה/העברה ל-Keeper/שחרור Device Owner מותרים רק אחרי ניקוי מאומת של כל ההגבלות וההשעיות.",
+    "origin": [
+      "S-007",
+      "S-017"
+    ],
+    "priority": "P0",
+    "class": "essential",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/SafetyGate.kt",
+        "Magen/app/src/main/java/app/magen/lock/Policy.kt",
+        "Magen/app/src/main/java/app/magen/lock/Keeper.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "בדיקת מכשיר לכל ארבעת נתיבי היציאה",
+        "API 23"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-selfprot"
+    ],
+    "docs": [
+      "docs/self-protection.md",
+      "docs/audit-stage9.md"
+    ],
+    "issues": [],
+    "risks": [
+      "R-001"
+    ],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "שחרור נדחה כשהמצב לא קריא או שנשארה השעיה"
+    ]
+  },
+  {
+    "id": "F-019",
+    "name": "Magen Keeper (מודול נפרד)",
+    "category": "הגנה עצמית",
+    "subcategory": "Keeper",
+    "purpose": "אפליקציה נלווית שמחזיקה בבעלות Device Owner או מגבה אותה, עם נעילת ניסיונות PIN לפי Deadline.",
+    "origin": [
+      "S-003",
+      "S-017"
+    ],
+    "priority": "P1",
+    "class": "important",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/keeper/src/main/java/app/magen/keeper/KeeperStore.kt",
+        "Magen/keeper/src/main/java/app/magen/keeper/Transfer.kt",
+        "Magen/app/src/main/java/app/magen/lock/Keeper.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "העברת בעלות בפועל על מכשיר אמיתי",
+        "אין קובץ בדיקה ייעודי למודול ה-Keeper (נבדק בסריקה)"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-audit"
+    ],
+    "docs": [
+      "docs/audit-stage9.md"
+    ],
+    "issues": [],
+    "risks": [
+      "R-001"
+    ],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "נעילת ניסיונות עמידה לשינוי שעון"
+    ]
+  },
+  {
+    "id": "F-020",
+    "name": "זמן נוסף באישור שותף (ללא שרת)",
+    "category": "הגנה עצמית",
+    "subcategory": "שותף אחריות",
+    "purpose": "בקשת זמן נוסף שמאושרת בקוד HMAC אופליין מול שותף, בהיקף מוגדר; צימוד ראשוני עם אימות SAS ומפתחות ECDSA P-256.",
+    "origin": [
+      "S-014",
+      "S-015"
+    ],
+    "priority": "P1",
+    "class": "important",
+    "implementation": {
+      "state": "implemented",
+      "since": "2026-12-25",
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/Accountability.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/ExtraLedger.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/ExtraLedger.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/Pairing.kt",
+        "Magen/app/src/main/java/app/magen/lock/ParentKeys.kt",
+        "Magen/app/src/main/java/app/magen/lock/ExtrasStore.kt",
+        "Magen/app/src/main/java/app/magen/lock/ExtraEligibility.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed",
+        "emulator_tested"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "צימוד בין שני מכשירים אמיתיים",
+        "בקשה על אפליקציה מושעית בפועל (Device Owner)"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-extras"
+    ],
+    "docs": [
+      "docs/audit-stage9-2.md",
+      "docs/audit-stage9-3.md"
+    ],
+    "issues": [],
+    "risks": [
+      "R-008"
+    ],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "אישור ממוקד להיקף הבקשה",
+      "אימות SAS 12 ספרות"
+    ]
+  },
+  {
+    "id": "F-021",
+    "name": "יומן אבטחה ואירועים",
+    "category": "תיעוד ובקרה",
+    "subcategory": "יומן",
+    "purpose": "יומן אירועים עם חומרה, מיזוג חזרות, ייצוא עם תצוגה מקדימה וכפתור תיקון שפותח את ההגדרה הרלוונטית.",
+    "origin": [
+      "S-003",
+      "S-005"
+    ],
+    "priority": "P1",
+    "class": "important",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/SecurityLog.kt",
+        "Magen/app/src/main/java/app/magen/lock/EventLog.kt",
+        "Magen/app/src/main/java/app/magen/lock/ui/EventLogUi.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "תיקון אוטומטי: רק פתיחת ההגדרה (מוצהר)"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-log"
+    ],
+    "docs": [
+      "docs/spec-progress-report.md"
+    ],
+    "issues": [],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "תקרה 1000 אירועים",
+      "ייצוא רק אחרי תצוגה מקדימה"
+    ]
+  },
+  {
+    "id": "F-022",
+    "name": "גיבוי ושחזור הגדרות",
+    "category": "תיעוד ובקרה",
+    "subcategory": "גיבוי",
+    "purpose": "גיבוי ידני ויומי עם אזהרת החלשה ובדיקת נעילה (התחייבות/שבת) לפני שחזור.",
+    "origin": [
+      "S-003",
+      "S-005"
+    ],
+    "priority": "P1",
+    "class": "important",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/BackupFormat.kt",
+        "Magen/app/src/main/java/app/magen/lock/Backups.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "בחירת קובץ חיצוני חסרה (מוצהר)",
+        "שחזור מגיבוי במכשיר אמיתי"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-backup"
+    ],
+    "docs": [
+      "docs/spec-progress-report.md",
+      "docs/audit-stage9.md"
+    ],
+    "issues": [],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "שחזור אסור תחת התחייבות פעילה"
+    ]
+  },
+  {
+    "id": "F-023",
+    "name": "ניטור והתאוששות (אתחול, בריאות, אבחון)",
+    "category": "יציבות",
+    "subcategory": "התאוששות",
+    "purpose": "BootReceiver/SyncReceiver/Health: אימות מחדש אחרי אתחול/עדכון, דיווח כשהנגישות לא חזרה, סנכרון השעיה.",
+    "origin": [
+      "S-003",
+      "S-006"
+    ],
+    "priority": "P1",
+    "class": "essential",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/BootReceiver.kt",
+        "Magen/app/src/main/java/app/magen/lock/SyncReceiver.kt",
+        "Magen/app/src/main/java/app/magen/lock/Health.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "Direct Boot אינו ממומש (A-001): ההגנה מתחילה אחרי פתיחת נעילה ראשונה (נבדק בסריקת קוד)",
+        "התאוששות מתמשכת מקריסת הנגישות",
+        "התנהגות Doze"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-selfprot"
+    ],
+    "docs": [
+      "docs/app-blocking.md"
+    ],
+    "issues": [],
+    "risks": [
+      "R-010"
+    ],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "אימות מדיניות אחרי אתחול"
+    ]
+  },
+  {
+    "id": "F-024",
+    "name": "עדכון עצמי מאומת",
+    "category": "יציבות",
+    "subcategory": "עדכון",
+    "purpose": "הורדה מ-GitHub Releases בלבד, אימות חתימה (fail-closed), מחיקת קובץ חלקי.",
+    "origin": [
+      "S-017"
+    ],
+    "priority": "P2",
+    "class": "important",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/Updater.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/UpdateCheck.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "התקנה בפועל על מכשיר"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-audit"
+    ],
+    "docs": [
+      "docs/audit-stage9.md"
+    ],
+    "issues": [],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "חתימה לא ידועה = דחייה",
+      "כתובת נעולה ל-github.com/hershaleh/Magen/releases/download/"
+    ]
+  },
+  {
+    "id": "F-025",
+    "name": "ממשק Compose, ניווט ו-RTL",
+    "category": "ממשק",
+    "subcategory": "ניווט",
+    "purpose": "חמש לשוניות (בית, אפליקציות, זמנים, הגנה, עוד), אשף הרשאות, עברית מלאה ו-RTL.",
+    "origin": [
+      "S-003"
+    ],
+    "priority": "P1",
+    "class": "important",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/MainActivity.kt",
+        "Magen/app/src/main/java/app/magen/lock/ui/Screens.kt",
+        "Magen/app/src/main/java/app/magen/lock/ui/Status.kt",
+        "Magen/app/src/main/java/app/magen/lock/ui/Guide.kt",
+        "Magen/app/src/main/java/app/magen/lock/ui/SettingsHub.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed",
+        "emulator_tested"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "RTL/LTR וגדלי טקסט במכשיר",
+        "UI_SPEC_AUDIT עצמו קובע שהאפיון אינו מושלם: סעיף 'Still incomplete'"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-ui"
+    ],
+    "docs": [
+      "Magen/UI_SPEC_AUDIT.md"
+    ],
+    "issues": [],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "20 בדיקות UI באמולטור"
+    ]
+  },
+  {
+    "id": "F-026",
+    "name": "חתימת Release פרטית ו-Release לא ניתן לדיבוג",
+    "category": "שחרור",
+    "subcategory": "חתימה",
+    "purpose": "חתימת גרסאות מתוך GitHub Secrets בלבד; בניית release מסרבת לחתום במפתח הדיבוג הציבורי.",
+    "origin": [
+      "S-011"
+    ],
+    "priority": "P0",
+    "class": "essential",
+    "implementation": {
+      "state": "in_progress",
+      "since": "2026-12-26",
+      "code": [
+        ".github/workflows/build.yml",
+        "docs/signing.md"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "release-build אדום בכוונה עד שהמשתמש יוצר keystore ו-4 Secrets (K-001)",
+        "התקנה על מכשיר עם גרסה קיימת (חתימה שונה)"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-ci"
+    ],
+    "docs": [
+      "docs/signing.md",
+      "docs/audit-stage9-3.md"
+    ],
+    "issues": [],
+    "risks": [
+      "R-011"
+    ],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [
+      "K-001"
+    ],
+    "acceptance": [
+      "אין מפתח/סיסמה ב-Git/לוגים",
+      "release-selftest ירוק עם מפתח חד־פעמי"
+    ]
+  },
+  {
+    "id": "F-027",
+    "name": "החרגת חיסכון בסוללה (בקשה ישירה)",
+    "category": "יציבות",
+    "subcategory": "סוללה",
+    "purpose": "כל כפתורי 'חיסכון בסוללה' פותחים את הבקשה הישירה (ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS) ולא את רשימת כל האפליקציות.",
+    "origin": [
+      "S-018"
+    ],
+    "priority": "P2",
+    "class": "important",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/BatteryExemption.kt",
+        "Magen/app/src/main/java/app/magen/lock/ui/Status.kt",
+        "Magen/app/src/main/java/app/magen/lock/ui/Guide.kt",
+        "Magen/app/src/main/java/app/magen/lock/ui/EventLogUi.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "לא אומת במכשיר אמיתי / Android 16 (Issue #7 פתוח בכוונה)",
+        "התנהגות הדיאלוג משתנה אצל יצרנים"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [
+      "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+    ],
+    "tests": [
+      "TS-audit"
+    ],
+    "docs": [
+      "docs/audit-stage9-4.md"
+    ],
+    "issues": [
+      7
+    ],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [
+      "D-002"
+    ],
+    "tasks": [
+      "K-002"
+    ],
+    "acceptance": [
+      "דיאלוג המערכת מופיע ולא נחסם על ידי מגן"
+    ]
+  },
+  {
+    "id": "F-028",
+    "name": "קבוצות חסימה",
+    "category": "חסימת אפליקציות",
+    "subcategory": "קבוצות",
+    "purpose": "קבוצות אפליקציות עם כללים משותפים (BlockGroups).",
+    "origin": [
+      "S-005"
+    ],
+    "priority": "P2",
+    "class": "important",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/BlockGroups.kt",
+        "Magen/app/src/main/java/app/magen/lock/ui/GroupsUi.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "אין קובץ בדיקה ייעודי ל-BlockGroups (לא נמצא בסריקה)",
+        "לא נבדק במכשיר"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-engine"
+    ],
+    "docs": [
+      "docs/app-blocking.md"
+    ],
+    "issues": [],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "כללי קבוצה נפתרים באותו מנוע החלטה"
+    ]
+  },
+  {
+    "id": "F-029",
+    "name": "סינון כתובות באתרי דפדפן",
+    "category": "חסימה פנימית",
+    "subcategory": "דפדפנים",
+    "purpose": "קריאת שורת הכתובת של דפדפנים נפוצים וחסימה לפי כללי דומיין.",
+    "origin": [
+      "S-003"
+    ],
+    "priority": "P2",
+    "class": "advanced",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/WebFilter.kt",
+        "Magen/app/src/main/java/app/magen/lock/GuardService.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "תלוי במזהי שורת הכתובת של כל דפדפן (רשימה ידועה)",
+        "דפדפן חדש או מעוצב עלול לא להתגלות"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [],
+    "tests": [
+      "TS-net-unit"
+    ],
+    "docs": [
+      "docs/vpn.md"
+    ],
+    "issues": [],
+    "risks": [
+      "R-004"
+    ],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "הכתובת מזוהה מרשימת מזהים ידועים"
+    ]
+  },
+  {
+    "id": "F-030",
+    "name": "מצב מיקוד, התחייבות ומיקום",
+    "category": "התנהגות",
+    "subcategory": "מיקוד והתחייבות",
+    "purpose": "סשן מיקוד (רשימה מותרת, פומודורו), מצב התחייבות שלא ניתן לקצר, כללים לפי מקום.",
+    "origin": [
+      "S-020"
+    ],
+    "priority": "P2",
+    "class": "advanced",
+    "implementation": {
+      "state": "implemented",
+      "since": null,
+      "code": [
+        "Magen/app/src/main/java/app/magen/lock/core/Focus.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/Commitment.kt",
+        "Magen/app/src/main/java/app/magen/lock/core/SmartKey.kt"
+      ]
+    },
+    "verification": {
+      "achieved": [
+        "unit_passed",
+        "ci_passed"
+      ],
+      "flags": [],
+      "evidence": [],
+      "not_verified": [
+        "לא נבדק במכשיר; אין ראיה לבדיקת מיקום אמיתית",
+        "הרשאות NFC ו-SEND_SMS מוצהרות במניפסט: השימוש בהן לא תועד כאן ולא אומת (נדרשת בדיקת הצדקה)"
+      ]
+    },
+    "android": {
+      "min_api": null
+    },
+    "permissions": [
+      "NFC",
+      "SEND_SMS",
+      "ACCESS_FINE_LOCATION"
+    ],
+    "tests": [
+      "TS-extras"
+    ],
+    "docs": [
+      "docs/audit-stage9.md"
+    ],
+    "issues": [],
+    "risks": [],
+    "depends_on": [],
+    "decisions": [],
+    "tasks": [],
+    "acceptance": [
+      "התחייבות לא מתקצרת אף כששעון הקיר משתנה"
+    ]
+  }
+]

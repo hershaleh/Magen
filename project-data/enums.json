@@ -1,0 +1,135 @@
+{
+  "_doc": "אוצר מילים סגור. הוולידטור דוחה כל ערך שאינו כאן. לא משנים משמעות של ערך קיים בלי החלטה.",
+  "implementation": {
+    "idea": "רעיון",
+    "research": "מחקר",
+    "designing": "בתכנון",
+    "ready": "מוכן לפיתוח",
+    "in_progress": "בפיתוח",
+    "implemented": "ממומש",
+    "deprecated": "הוצא משימוש"
+  },
+  "verification": {
+    "not_tested": {
+      "label": "לא נבדק",
+      "rank": 0,
+      "meaning": "אין ראיה לבדיקה כלשהי."
+    },
+    "unit_passed": {
+      "label": "בדיקות יחידה עברו",
+      "rank": 1,
+      "meaning": "לוגיקה טהורה (JVM/Robolectric) נבדקה. אינה מוכיחה אינטגרציה."
+    },
+    "integration_passed": {
+      "label": "בדיקות אינטגרציה עברו",
+      "rank": 2,
+      "meaning": "רכיבים אמיתיים יחד (למשל שירות נגישות מול אפליקציית בדיקה), בלי להיות בהכרח ב-CI."
+    },
+    "ci_passed": {
+      "label": "CI עבר",
+      "rank": 3,
+      "meaning": "build, lint ובדיקות ב-GitHub Actions. אינו הוכחה שהיכולת עובדת במכשיר."
+    },
+    "emulator_tested": {
+      "label": "אמולטור נבדק",
+      "rank": 4,
+      "meaning": "נבדק על אמולטור (כיום API 34 ב-CI). אמולטור אינו מכשיר אמיתי ואינו מייצג יצרנים."
+    },
+    "device_tested": {
+      "label": "מכשיר אמיתי נבדק",
+      "rank": 5,
+      "meaning": "נבדק על מכשיר פיזי אחד, עם תוצאה מתועדת (devices.json + ראיה)."
+    },
+    "multi_device_verified": {
+      "label": "אומת במספר מכשירים",
+      "rank": 6,
+      "meaning": "לפחות שני מכשירים פיזיים שונים (יצרן/גרסה) עם ראיות."
+    }
+  },
+  "verification_flags": {
+    "partial": "אימות חלקי",
+    "failed": "נכשל"
+  },
+  "idea_class": {
+    "essential": "חיוני למוצר",
+    "important": "חשוב",
+    "advanced": "מתקדם",
+    "experimental": "ניסיוני",
+    "high_risk": "בסיכון גבוה",
+    "unsupported": "לא אפשרי או לא נתמך",
+    "deferred": "נדחה",
+    "out_of_scope": "מחוץ לתחום"
+  },
+  "decision_status": {
+    "agent_proposal": "הצעה של סוכן",
+    "recommendation": "המלצה",
+    "pending": "החלטה ממתינה",
+    "approved": "החלטה שאושרה על ידי המשתמש",
+    "rejected": "נדחתה על ידי המשתמש",
+    "superseded": "הוחלפה"
+  },
+  "priority": {
+    "P0": "קריטי",
+    "P1": "גבוה",
+    "P2": "בינוני",
+    "P3": "נמוך"
+  },
+  "task_status": {
+    "todo": "לביצוע",
+    "in_progress": "בביצוע",
+    "blocked": "חסום",
+    "awaiting_user": "ממתין לאישור/פעולה שלי",
+    "done": "הושלם",
+    "cancelled": "בוטל"
+  },
+  "severity": {
+    "critical": "קריטי",
+    "high": "גבוה",
+    "medium": "בינוני",
+    "low": "נמוך"
+  },
+  "likelihood": {
+    "high": "גבוהה",
+    "medium": "בינונית",
+    "low": "נמוכה",
+    "unknown": "לא ידועה"
+  },
+  "risk_status": {
+    "open": "פתוח",
+    "mitigated": "מטופל חלקית",
+    "closed": "סגור (עם ראיה)",
+    "accepted": "התקבל (החלטה)",
+    "monitoring": "במעקב"
+  },
+  "test_type": {
+    "unit": "יחידה (JVM)",
+    "robolectric": "Robolectric",
+    "emulator": "אמולטור",
+    "ci_job": "משימת CI",
+    "manual_device": "ידני במכשיר",
+    "manual_emulator": "ידני באמולטור",
+    "source_scan": "סריקת מקור"
+  },
+  "source_reliability": {
+    "verified_repo": "נבדק מול המאגר",
+    "first_party_doc": "מסמך פנימי",
+    "agent_report": "דיווח סוכן (לא אומת)",
+    "external_claim": "טענה חיצונית (לא אומתה)"
+  },
+  "market": {
+    "exists": "קיים בשוק",
+    "partial": "קיים חלקית",
+    "original": "רעיון מקורי",
+    "unknown": "לא ידוע"
+  },
+  "feasibility": {
+    "proven_in_code": "קוד מצוטט במחקר (לא הורץ אצלנו)",
+    "documented_api": "API תיעודי",
+    "none": "אין הוכחה",
+    "verified_here": "אומת במאגר/בבדיקה שלנו"
+  },
+  "device_kind": {
+    "real": "מכשיר אמיתי",
+    "emulator": "אמולטור"
+  }
+}

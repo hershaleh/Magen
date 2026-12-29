@@ -1,0 +1,460 @@
+{
+ "repo": "hershaleh/Magen",
+ "synced_at": "2026-12-29T06:54:48+00:00",
+ "visibility": "public",
+ "default_branch": "main",
+ "issues": [
+  {
+   "number": 8,
+   "title": "מנגנון חסימה לא אמין",
+   "state": "open",
+   "url": "https://github.com/hershaleh/Magen/issues/8",
+   "labels": [],
+   "updated": "2026-12-28T06:58:33Z",
+   "comments": 3
+  },
+  {
+   "number": 7,
+   "title": "פתיחת הרשאת חיסכון בסוללה",
+   "state": "open",
+   "url": "https://github.com/hershaleh/Magen/issues/7",
+   "labels": [],
+   "updated": "2026-12-28T06:22:06Z",
+   "comments": 2
+  }
+ ],
+ "pulls": [
+  {
+   "number": 6,
+   "title": "Feature/spec merged",
+   "state": "open",
+   "merged": false,
+   "head": "feature/spec-merged",
+   "base": "feature/ui-spec-v1",
+   "url": "https://github.com/hershaleh/Magen/pull/6",
+   "updated": "2026-12-02T07:28:51Z"
+  },
+  {
+   "number": 5,
+   "title": "Magen — implement approved UI specification (in progress)",
+   "state": "open",
+   "merged": false,
+   "head": "feature/ui-spec-v1",
+   "base": "test/unit-infra",
+   "url": "https://github.com/hershaleh/Magen/pull/5",
+   "updated": "2026-11-08T00:46:10Z"
+  },
+  {
+   "number": 4,
+   "title": "Fix: report and verify Device Owner policy application",
+   "state": "open",
+   "merged": false,
+   "head": "fix/policy-apply-diagnostics",
+   "base": "main",
+   "url": "https://github.com/hershaleh/Magen/pull/4",
+   "updated": "2026-11-04T01:58:53Z"
+  },
+  {
+   "number": 3,
+   "title": "Prevent stale uninstall block when leaving strong mode",
+   "state": "closed",
+   "merged": true,
+   "head": "fix/verify-uninstall-unblock",
+   "base": "main",
+   "url": "https://github.com/hershaleh/Magen/pull/3",
+   "updated": "2026-10-17T20:38:08Z"
+  },
+  {
+   "number": 2,
+   "title": "Combine blocking improvements with safe strong-mode uninstall",
+   "state": "closed",
+   "merged": true,
+   "head": "fix/magen-blocking-and-protection",
+   "base": "fix/safe-strong-mode-uninstall",
+   "url": "https://github.com/hershaleh/Magen/pull/2",
+   "updated": "2026-10-22T17:29:22Z"
+  },
+  {
+   "number": 1,
+   "title": "Fix safe uninstall flow in strong mode (v1.2)",
+   "state": "closed",
+   "merged": true,
+   "head": "fix/safe-strong-mode-uninstall",
+   "base": "fix/magen-blocking-and-protection",
+   "url": "https://github.com/hershaleh/Magen/pull/1",
+   "updated": "2026-10-22T17:31:22Z"
+  }
+ ],
+ "runs": [
+  {
+   "id": 52243826319,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "81d4b3e",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52243826319",
+   "created": "2026-12-28T06:58:35Z"
+  },
+  {
+   "id": 52241010989,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "cfc2206",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52241010989",
+   "created": "2026-12-28T06:38:10Z"
+  },
+  {
+   "id": 52238771388,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "b500699",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52238771388",
+   "created": "2026-12-28T06:22:00Z"
+  },
+  {
+   "id": 52231903179,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "248db6f",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52231903179",
+   "created": "2026-12-28T05:29:13Z"
+  },
+  {
+   "id": 52226881944,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "b8b22cb",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52226881944",
+   "created": "2026-12-28T04:48:50Z"
+  },
+  {
+   "id": 52223281232,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "b8b22cb",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52223281232",
+   "created": "2026-12-28T04:19:25Z"
+  },
+  {
+   "id": 52223201911,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "b8b22cb",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52223201911",
+   "created": "2026-12-28T04:18:46Z"
+  },
+  {
+   "id": 52219453195,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "73aecba",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52219453195",
+   "created": "2026-12-28T03:47:41Z"
+  },
+  {
+   "id": 52219376064,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "73aecba",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52219376064",
+   "created": "2026-12-28T03:47:02Z"
+  },
+  {
+   "id": 52218269074,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "5939971",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52218269074",
+   "created": "2026-12-28T03:37:53Z"
+  },
+  {
+   "id": 52218188725,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "5939971",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52218188725",
+   "created": "2026-12-28T03:37:13Z"
+  },
+  {
+   "id": 52214557830,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "ff9fe4a",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52214557830",
+   "created": "2026-12-28T03:08:11Z"
+  },
+  {
+   "id": 52214476300,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "ff9fe4a",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52214476300",
+   "created": "2026-12-28T03:07:32Z"
+  },
+  {
+   "id": 52210267378,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "c530df9",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52210267378",
+   "created": "2026-12-28T02:32:46Z"
+  },
+  {
+   "id": 52210187538,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "c530df9",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52210187538",
+   "created": "2026-12-28T02:32:07Z"
+  },
+  {
+   "id": 52206578973,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "c693ccb",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52206578973",
+   "created": "2026-12-28T02:03:08Z"
+  },
+  {
+   "id": 52206514396,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "c693ccb",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52206514396",
+   "created": "2026-12-28T02:02:38Z"
+  },
+  {
+   "id": 52203822725,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "c7304b2",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52203822725",
+   "created": "2026-12-28T01:39:57Z"
+  },
+  {
+   "id": 52201866802,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "c7304b2",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52201866802",
+   "created": "2026-12-28T01:23:24Z"
+  },
+  {
+   "id": 52201508340,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "ee4b2c8",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52201508340",
+   "created": "2026-12-28T01:20:28Z"
+  },
+  {
+   "id": 52131929842,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "af245b6",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52131929842",
+   "created": "2026-12-27T15:41:52Z"
+  },
+  {
+   "id": 51971702739,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "924c59c",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/51971702739",
+   "created": "2026-12-26T15:58:06Z"
+  },
+  {
+   "id": 51971411932,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "28bddef",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/51971411932",
+   "created": "2026-12-26T15:55:29Z"
+  },
+  {
+   "id": 51745735778,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "9280d15",
+   "status": "completed",
+   "conclusion": "success",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/51745735778",
+   "created": "2026-12-25T07:14:49Z"
+  },
+  {
+   "id": 51743376921,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "ad496e8",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/51743376921",
+   "created": "2026-12-25T06:56:51Z"
+  },
+  {
+   "id": 51743105393,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "ce41411",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/51743105393",
+   "created": "2026-12-25T06:54:43Z"
+  },
+  {
+   "id": 51742961393,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "dd58cb2",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/51742961393",
+   "created": "2026-12-25T06:53:33Z"
+  },
+  {
+   "id": 51737713264,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "31e35df",
+   "status": "completed",
+   "conclusion": "success",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/51737713264",
+   "created": "2026-12-25T06:13:19Z"
+  },
+  {
+   "id": 51737697061,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "8898d54",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/51737697061",
+   "created": "2026-12-25T06:13:11Z"
+  },
+  {
+   "id": 51667250357,
+   "name": "Build APK",
+   "branch": "design/google-magen",
+   "sha": "4ee9a45",
+   "status": "completed",
+   "conclusion": "success",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/51667250357",
+   "created": "2026-12-24T21:08:03Z"
+  }
+ ],
+ "releases": [
+  {
+   "tag": "build-529",
+   "date": "2026-12-02T07:46:34Z",
+   "url": "https://github.com/hershaleh/Magen/releases/tag/build-529"
+  },
+  {
+   "tag": "build-525",
+   "date": "2026-12-02T07:13:31Z",
+   "url": "https://github.com/hershaleh/Magen/releases/tag/build-525"
+  },
+  {
+   "tag": "build-522",
+   "date": "2026-12-01T23:08:30Z",
+   "url": "https://github.com/hershaleh/Magen/releases/tag/build-522"
+  },
+  {
+   "tag": "build-513",
+   "date": "2026-11-30T23:31:57Z",
+   "url": "https://github.com/hershaleh/Magen/releases/tag/build-513"
+  },
+  {
+   "tag": "build-510",
+   "date": "2026-11-30T23:22:19Z",
+   "url": "https://github.com/hershaleh/Magen/releases/tag/build-510"
+  },
+  {
+   "tag": "build-504",
+   "date": "2026-11-30T15:46:00Z",
+   "url": "https://github.com/hershaleh/Magen/releases/tag/build-504"
+  },
+  {
+   "tag": "build-501",
+   "date": "2026-11-30T04:00:45Z",
+   "url": "https://github.com/hershaleh/Magen/releases/tag/build-501"
+  },
+  {
+   "tag": "build-499",
+   "date": "2026-11-30T03:52:43Z",
+   "url": "https://github.com/hershaleh/Magen/releases/tag/build-499"
+  },
+  {
+   "tag": "build-492",
+   "date": "2026-11-29T21:57:27Z",
+   "url": "https://github.com/hershaleh/Magen/releases/tag/build-492"
+  },
+  {
+   "tag": "build-485",
+   "date": "2026-11-29T15:57:12Z",
+   "url": "https://github.com/hershaleh/Magen/releases/tag/build-485"
+  }
+ ],
+ "branches": [
+  "ci-feedback",
+  "ci-feedback-emulator",
+  "ci-feedback-stress",
+  "ci-screenshots",
+  "design/google-magen",
+  "feature/spec-merged",
+  "feature/spec-next",
+  "feature/spec-v1",
+  "feature/ui-round3",
+  "feature/ui-spec-v1",
+  "fix/magen-blocking-and-protection",
+  "fix/policy-apply-diagnostics",
+  "fix/safe-strong-mode-uninstall",
+  "fix/verify-uninstall-unblock",
+  "main",
+  "test/unit-infra"
+ ]
+}

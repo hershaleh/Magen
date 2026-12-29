@@ -1,0 +1,715 @@
+{
+ "generated_at": "2026-12-29T06:54:44+00:00",
+ "repo_head": "81d4b3e799faed93da79cc1bcac01dde0d1f97c1",
+ "tool": "sync_code.py",
+ "note": "חיפוש טקסטואלי בקוד: מצביע על חפיפה אפשרית, אינו מוכיח התנהגות. מצא≠עובד.",
+ "ideas": {
+  "A-001": {
+   "probes": [
+    {
+     "probe": "directBootAware",
+     "found_in": []
+    },
+    {
+     "probe": "LOCKED_BOOT_COMPLETED",
+     "found_in": []
+    },
+    {
+     "probe": "createDeviceProtectedStorageContext",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-002": {
+   "probes": [
+    {
+     "probe": "setLockTaskPackages",
+     "found_in": []
+    },
+    {
+     "probe": "isKeyguardLocked",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-003": {
+   "probes": [
+    {
+     "probe": "addDisallowedApplication",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/MagenVpnService.kt"
+     ]
+    },
+    {
+     "probe": "addAllowedApplication",
+     "found_in": []
+    }
+   ],
+   "any_found": true
+  },
+  "A-007": {
+   "probes": [
+    {
+     "probe": "setGlobalPrivateDnsModeSpecifiedHost",
+     "found_in": []
+    },
+    {
+     "probe": "DISALLOW_CONFIG_PRIVATE_DNS",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/Catalog.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-008": {
+   "probes": [
+    {
+     "probe": "setAlwaysOnVpnPackage",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-009": {
+   "probes": [
+    {
+     "probe": "installCaCert",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-010": {
+   "probes": [
+    {
+     "probe": "setMeteredDataDisabledPackages",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-011": {
+   "probes": [
+    {
+     "probe": "setApplicationRestrictions",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-012": {
+   "probes": [
+    {
+     "probe": "CATEGORY_APP_BROWSER",
+     "found_in": []
+    },
+    {
+     "probe": "magnet:",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-013": {
+   "probes": [
+    {
+     "probe": "incognito",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-014": {
+   "probes": [
+    {
+     "probe": "safe=off",
+     "found_in": []
+    },
+    {
+     "probe": "SafeSearch",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/ui/GroupsUi.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-015": {
+   "probes": [
+    {
+     "probe": "WebView",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/ui/GroupsUi.kt",
+      "Magen/app/src/main/java/app/magen/lock/ui/SpecScreens.kt"
+     ]
+    },
+    {
+     "probe": "CustomTabs",
+     "found_in": []
+    }
+   ],
+   "any_found": true
+  },
+  "A-016": {
+   "probes": [
+    {
+     "probe": "setApplicationHidden",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-017": {
+   "probes": [
+    {
+     "probe": "setUserControlDisabledPackages",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/Policy.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-018": {
+   "probes": [
+    {
+     "probe": "SntpClient",
+     "found_in": []
+    },
+    {
+     "probe": "elapsedRealtime",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/AppSuspender.kt",
+      "Magen/app/src/main/java/app/magen/lock/ExtrasRuntime.kt",
+      "Magen/app/src/main/java/app/magen/lock/GuardService.kt",
+      "Magen/app/src/main/java/app/magen/lock/MainActivity.kt",
+      "Magen/app/src/main/java/app/magen/lock/Policy.kt",
+      "Magen/app/src/main/java/app/magen/lock/RuleRuntime.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-019": {
+   "probes": [
+    {
+     "probe": "setKeepUninstalledPackages",
+     "found_in": []
+    },
+    {
+     "probe": "installExistingPackage",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-020": {
+   "probes": [
+    {
+     "probe": "setApplicationHidden",
+     "found_in": []
+    },
+    {
+     "probe": "ACTION_SCREEN_OFF",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/GuardService.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-021": {
+   "probes": [
+    {
+     "probe": "UiHider",
+     "found_in": []
+    },
+    {
+     "probe": "DetectionRule",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-022": {
+   "probes": [
+    {
+     "probe": "takeScreenshot",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/VisualReader.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-023": {
+   "probes": [
+    {
+     "probe": "MediaSessionManager",
+     "found_in": []
+    },
+    {
+     "probe": "NotificationListenerService",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-024": {
+   "probes": [
+    {
+     "probe": "accessibility_display_daltonizer",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-025": {
+   "probes": [
+    {
+     "probe": "launchCount",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-026": {
+   "probes": [
+    {
+     "probe": "AutoDnd",
+     "found_in": []
+    },
+    {
+     "probe": "ChallengeActivity",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-027": {
+   "probes": [
+    {
+     "probe": "setLockTaskPackages",
+     "found_in": []
+    },
+    {
+     "probe": "addPersistentPreferredActivity",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-028": {
+   "probes": [
+    {
+     "probe": "PackageInstaller.Session",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-029": {
+   "probes": [
+    {
+     "probe": "WebView",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/ui/GroupsUi.kt",
+      "Magen/app/src/main/java/app/magen/lock/ui/SpecScreens.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-030": {
+   "probes": [
+    {
+     "probe": "registerContentObserver",
+     "found_in": []
+    },
+    {
+     "probe": "WRITE_SECURE_SETTINGS",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-031": {
+   "probes": [
+    {
+     "probe": "FactoryResetProtectionPolicy",
+     "found_in": []
+    },
+    {
+     "probe": "DISALLOW_FACTORY_RESET",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/Catalog.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-032": {
+   "probes": [
+    {
+     "probe": "setSecurityLoggingEnabled",
+     "found_in": []
+    },
+    {
+     "probe": "setNetworkLoggingEnabled",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-033": {
+   "probes": [
+    {
+     "probe": "setPermittedInputMethods",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-034": {
+   "probes": [
+    {
+     "probe": "setPermittedAccessibilityServices",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-035": {
+   "probes": [
+    {
+     "probe": "setWifiSsidPolicy",
+     "found_in": []
+    },
+    {
+     "probe": "setConfiguredNetworksLockdownState",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-036": {
+   "probes": [
+    {
+     "probe": "setUsbDataSignalingEnabled",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-037": {
+   "probes": [
+    {
+     "probe": "setSystemUpdatePolicy",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-038": {
+   "probes": [
+    {
+     "probe": "setCameraDisabled",
+     "found_in": []
+    },
+    {
+     "probe": "setScreenCaptureDisabled",
+     "found_in": []
+    },
+    {
+     "probe": "setStatusBarDisabled",
+     "found_in": []
+    },
+    {
+     "probe": "setKeyguardDisabled",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-039": {
+   "probes": [
+    {
+     "probe": "PolicyUpdateReceiver",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-040": {
+   "probes": [
+    {
+     "probe": "getUserRestrictions",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/Policy.kt"
+     ]
+    },
+    {
+     "probe": "resolveActivity",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/AppSuspender.kt",
+      "Magen/app/src/main/java/app/magen/lock/GuardService.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-041": {
+   "probes": [
+    {
+     "probe": "setComponentEnabledSetting",
+     "found_in": []
+    },
+    {
+     "probe": "SECRET_CODE",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-042": {
+   "probes": [
+    {
+     "probe": "Duress",
+     "found_in": []
+    },
+    {
+     "probe": "SimSnapshot",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-043": {
+   "probes": [
+    {
+     "probe": "Ed25519",
+     "found_in": []
+    },
+    {
+     "probe": "ECDSA",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/core/Pairing.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-044": {
+   "probes": [
+    {
+     "probe": "Commitment",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/ExtrasStore.kt",
+      "Magen/app/src/main/java/app/magen/lock/core/Commitment.kt",
+      "Magen/app/src/main/java/app/magen/lock/ui/ExtrasScreens.kt",
+      "Magen/app/src/main/java/app/magen/lock/ui/GuideHub.kt"
+     ]
+    },
+    {
+     "probe": "EmergencyOverride",
+     "found_in": []
+    }
+   ],
+   "any_found": true
+  },
+  "A-045": {
+   "probes": [
+    {
+     "probe": "setDelegatedScopes",
+     "found_in": []
+    },
+    {
+     "probe": "transferOwnership",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/Keeper.kt",
+      "Magen/app/src/main/java/app/magen/lock/Policy.kt",
+      "Magen/keeper/src/main/java/app/magen/keeper/Transfer.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-046": {
+   "probes": [
+    {
+     "probe": "Shizuku",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/ui/GroupsUi.kt"
+     ]
+    },
+    {
+     "probe": "Dhizuku",
+     "found_in": []
+    }
+   ],
+   "any_found": true
+  },
+  "A-047": {
+   "probes": [
+    {
+     "probe": "SupervisionManager",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-048": {
+   "probes": [
+    {
+     "probe": "Magisk",
+     "found_in": []
+    },
+    {
+     "probe": "isRooted",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-051": {
+   "probes": [
+    {
+     "probe": "HMAC",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-055": {
+   "probes": [
+    {
+     "probe": "DISALLOW_ADD_MANAGED_PROFILE",
+     "found_in": []
+    },
+    {
+     "probe": "DISALLOW_ADD_PRIVATE_PROFILE",
+     "found_in": []
+    },
+    {
+     "probe": "DISALLOW_ADD_USER",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/Catalog.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-061": {
+   "probes": [
+    {
+     "probe": "isSafeMode",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-063": {
+   "probes": [
+    {
+     "probe": "setPackagesSuspended",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/AppSuspender.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-065": {
+   "probes": [
+    {
+     "probe": "takeScreenshot",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/VisualReader.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-069": {
+   "probes": [
+    {
+     "probe": "TYPE_STEP_COUNTER",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-072": {
+   "probes": [
+    {
+     "probe": "NFC",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/Catalog.kt",
+      "Magen/app/src/main/java/app/magen/lock/ExtrasStore.kt",
+      "Magen/app/src/main/java/app/magen/lock/core/SmartKey.kt",
+      "Magen/app/src/main/java/app/magen/lock/ui/ExtrasScreens.kt",
+      "Magen/app/src/main/java/app/magen/lock/ui/GroupsUi.kt",
+      "Magen/app/src/main/java/app/magen/lock/ui/GuideHub.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-075": {
+   "probes": [
+    {
+     "probe": "Place",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/ExtrasRuntime.kt",
+      "Magen/app/src/main/java/app/magen/lock/ExtrasStore.kt",
+      "Magen/app/src/main/java/app/magen/lock/RuleRuntime.kt",
+      "Magen/app/src/main/java/app/magen/lock/core/RuleConfig.kt",
+      "Magen/app/src/main/java/app/magen/lock/core/RuleRunner.kt",
+      "Magen/app/src/main/java/app/magen/lock/core/SmartKey.kt"
+     ]
+    },
+    {
+     "probe": "SmartKey",
+     "found_in": []
+    }
+   ],
+   "any_found": true
+  },
+  "A-078": {
+   "probes": [
+    {
+     "probe": "InstallerScreen",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/GuardService.kt",
+      "Magen/app/src/main/java/app/magen/lock/core/InstallerScreen.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  },
+  "A-085": {
+   "probes": [
+    {
+     "probe": "installCaCert",
+     "found_in": []
+    }
+   ],
+   "any_found": false
+  },
+  "A-093": {
+   "probes": [
+    {
+     "probe": "SafetyDiagnostics",
+     "found_in": [
+      "Magen/app/src/main/java/app/magen/lock/core/SafetyDiagnostics.kt",
+      "Magen/app/src/main/java/app/magen/lock/ui/SpecScreens.kt"
+     ]
+    }
+   ],
+   "any_found": true
+  }
+ }
+}

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "C-core",
+    "name": "core",
+    "title": "חבילה טהורה (JVM)",
+    "role": "מנוע חוקים, זמנים, לוח שנה עברי, מכסות, קידוד, התאמת מילות מפתח",
+    "code": "Magen/app/src/main/java/app/magen/lock/core",
+    "permissions": [],
+    "limits": "אין תלות ב-Android; נבדקת ביחידות",
+    "risks": []
+  },
+  {
+    "id": "C-guard",
+    "name": "GuardService",
+    "title": "שירות נגישות יחיד",
+    "role": "קורא אירועי נגישות, אוכף חסימות, מפעיל ScreenGuard",
+    "code": "Magen/app/src/main/java/app/magen/lock/GuardService.kt",
+    "permissions": [
+      "BIND_ACCESSIBILITY_SERVICE"
+    ],
+    "limits": "נגישות כבויה = אין אכיפה; יצרנים הורגים שירותים; כל הכיסויים תלויים בו",
+    "risks": [
+      "R-002",
+      "R-003"
+    ]
+  },
+  {
+    "id": "C-screen",
+    "name": "ScreenGuard + ScreenRuleEngine",
+    "title": "כיסוי מסך/רכיב",
+    "role": "חלונות TYPE_ACCESSIBILITY_OVERLAY, מכונת מצבים",
+    "code": "Magen/app/src/main/java/app/magen/lock/ScreenGuard.kt",
+    "permissions": [
+      "נגישות"
+    ],
+    "limits": "עקיפה במסך מפוצל/PiP לא נבדקה; כותרות משתנות לפי יצרן/שפה",
+    "risks": [
+      "R-005",
+      "R-006"
+    ]
+  },
+  {
+    "id": "C-policy",
+    "name": "Policy / AdminReceiver",
+    "title": "הגבלות Device Owner",
+    "role": "DISALLOW_*, setUserControlDisabledPackages",
+    "code": "Magen/app/src/main/java/app/magen/lock/Policy.kt",
+    "permissions": [
+      "Device Owner"
+    ],
+    "limits": "בלי Device Owner רוב ההגבלות לא פעילות; סכנת נעילה אם לא מנוקות",
+    "risks": [
+      "R-001"
+    ]
+  },
+  {
+    "id": "C-suspend",
+    "name": "AppSuspender",
+    "title": "השעיית אפליקציות",
+    "role": "setPackagesSuspended",
+    "code": "Magen/app/src/main/java/app/magen/lock/AppSuspender.kt",
+    "permissions": [
+      "Device Owner"
+    ],
+    "limits": "השעיה חלה רק על אפליקציות עם כלל",
+    "risks": [
+      "R-001"
+    ]
+  },
+  {
+    "id": "C-selfguard",
+    "name": "SelfGuard / SafetyGate",
+    "title": "שחרור בטוח",
+    "role": "שער יציאה יחיד ושחזור",
+    "code": "Magen/app/src/main/java/app/magen/lock/",
+    "permissions": [],
+    "limits": "לא נבדק במכשיר אמיתי",
+    "risks": [
+      "R-001"
+    ]
+  },
+  {
+    "id": "C-keeper",
+    "name": "Keeper",
+    "title": "מודול שומר",
+    "role": "מתקין/מעדכן ושומר מגן; minSdk 28",
+    "code": "Keeper/",
+    "permissions": [
+      "Device Owner"
+    ],
+    "limits": "אין בדיקות במודול",
+    "risks": [
+      "R-007"
+    ]
+  },
+  {
+    "id": "C-vpn",
+    "name": "MagenVpnService + DnsFilter",
+    "title": "סינון DNS",
+    "role": "DNS/UDP 53 בלבד",
+    "code": "Magen/app/src/main/java/app/magen/lock/",
+    "permissions": [
+      "BIND_VPN_SERVICE"
+    ],
+    "limits": "DoH/DoT/QUIC/IP ישיר אינם מכוסים",
+    "risks": [
+      "R-004"
+    ]
+  },
+  {
+    "id": "C-ocr",
+    "name": "VisualReader",
+    "title": "OCR",
+    "role": "Tesseract ו-takeScreenshot",
+    "code": "Magen/app/src/main/java/app/magen/lock/VisualReader.kt",
+    "permissions": [
+      "API 30+"
+    ],
+    "limits": "תלוי בחלונות שאינם מוגנים; סוללה",
+    "risks": [
+      "R-005"
+    ]
+  },
+  {
+    "id": "C-clock",
+    "name": "TrustedClock / Deadline",
+    "title": "שעון אמין",
+    "role": "elapsedRealtime + boot id",
+    "code": "Magen/app/src/main/java/app/magen/lock/core",
+    "permissions": [],
+    "limits": "אחרי אתחול אין קו בסיס אמין בלי רשת",
+    "risks": [
+      "R-009"
+    ]
+  },
+  {
+    "id": "C-accountability",
+    "name": "Pairing / Accountability / ExtraLedger",
+    "title": "שותף אחריות",
+    "role": "ECDSA P-256 ו-SAS, אישורים אופליין",
+    "code": "Magen/app/src/main/java/app/magen/lock/",
+    "permissions": [],
+    "limits": "ניהול מפתחות",
+    "risks": [
+      "R-008"
+    ]
+  },
+  {
+    "id": "C-updater",
+    "name": "Updater / UpdateCheck",
+    "title": "עדכון עצמי",
+    "role": "fail-closed מול releases",
+    "code": "Magen/app/src/main/java/app/magen/lock/",
+    "permissions": [
+      "INTERNET"
+    ],
+    "limits": "נתיב עדכון = שטח אמון",
+    "risks": [
+      "R-011"
+    ]
+  }
+]

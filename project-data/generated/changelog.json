@@ -1,0 +1,2007 @@
+{
+ "generated_at": "2026-12-29T06:54:44+00:00",
+ "repo_head": "81d4b3e799faed93da79cc1bcac01dde0d1f97c1",
+ "tool": "sync_code.py",
+ "commits": [
+  {
+   "hash": "81d4b3e",
+   "date": "2026-12-28",
+   "subject": "Stage 9.4 / #8: audit document updated with the implementation and manual test steps"
+  },
+  {
+   "hash": "cfc2206",
+   "date": "2026-12-28",
+   "subject": "Stage 9.4 / #8: keyword 'contains' matching with Hebrew/English normalisation, short-word warning, tests"
+  },
+  {
+   "hash": "eca197b",
+   "date": "2026-12-28",
+   "subject": "Stage 9.4 / #8: document the approved keyword-matching decision and acceptance criteria"
+  },
+  {
+   "hash": "b500699",
+   "date": "2026-12-28",
+   "subject": "Stage 9.4 follow-up: #7 device test steps, #8/curtain tracking, stress evidence"
+  },
+  {
+   "hash": "248db6f",
+   "date": "2026-12-28",
+   "subject": "Stage 9.4: results in the audit document"
+  },
+  {
+   "hash": "59117ca",
+   "date": "2026-12-28",
+   "subject": "Stage 9.4: audit document"
+  },
+  {
+   "hash": "b8b22cb",
+   "date": "2026-12-28",
+   "subject": "Stage 9.4: a half-read old screen right after the back no longer drops the verification (state machine, with tests)"
+  },
+  {
+   "hash": "73aecba",
+   "date": "2026-12-28",
+   "subject": "Stage 9.4: remove duplicate helper left in the test file"
+  },
+  {
+   "hash": "5939971",
+   "date": "2026-12-28",
+   "subject": "Stage 9.4: component test waits until the input dispatcher lists the cover window before tapping"
+  },
+  {
+   "hash": "ff9fe4a",
+   "date": "2026-12-28",
+   "subject": "Stage 9.4: cover first-frame signal (diagnostic) replaces the window-list wait, which never lists Magen's overlay"
+  },
+  {
+   "hash": "c530df9",
+   "date": "2026-12-28",
+   "subject": "Stage 9.4: the component test taps only after the cover is a listed overlay window (real condition, not a delay); shade test reports its trace"
+  },
+  {
+   "hash": "c693ccb",
+   "date": "2026-12-28",
+   "subject": "Stage 9.4: record tap time and overlay windows in the failure message (diagnostics only)"
+  },
+  {
+   "hash": "c7304b2",
+   "date": "2026-12-28",
+   "subject": "Stage 9.4: fix compile error in repairIntent (no return in expression body)"
+  },
+  {
+   "hash": "ee4b2c8",
+   "date": "2026-12-28",
+   "subject": "Stage 9.4: battery-exemption buttons open the direct request instead of the general app list (issue #7)"
+  },
+  {
+   "hash": "af245b6",
+   "date": "2026-12-27",
+   "subject": "Stage 9.4: diagnostics for the screen-blocking emulator flake (event trace) and a manual stress job"
+  },
+  {
+   "hash": "924c59c",
+   "date": "2026-12-26",
+   "subject": "Stage 9.3: fix compile errors (Focus import, duplicate ctx)"
+  },
+  {
+   "hash": "28bddef",
+   "date": "2026-12-26",
+   "subject": "Stage 9.3: private release signing from secrets, request eligibility, verified pairing, requests for suspended apps"
+  },
+  {
+   "hash": "9280d15",
+   "date": "2026-12-25",
+   "subject": "Stage 9.2: UI test landmark follows the new pairing card"
+  },
+  {
+   "hash": "ad496e8",
+   "date": "2026-12-25",
+   "subject": "Stage 9.2: import ParentKeys in the partner screen"
+  },
+  {
+   "hash": "ce41411",
+   "date": "2026-12-25",
+   "subject": "Stage 9.2: docs"
+  },
+  {
+   "hash": "dd58cb2",
+   "date": "2026-12-25",
+   "subject": "Stage 9.2: scoped parent approval, public-key pairing, non-debuggable release"
+  },
+  {
+   "hash": "31e35df",
+   "date": "2026-12-25",
+   "subject": "Stage 9.1: document node release fix"
+  },
+  {
+   "hash": "8898d54",
+   "date": "2026-12-25",
+   "subject": "Stage 9.1: release AccessibilityNodeInfo on every traversal path (API<33), with source tests"
+  },
+  {
+   "hash": "4ee9a45",
+   "date": "2026-12-24",
+   "subject": "Docs: stage 9 CI result"
+  },
+  {
+   "hash": "3150c76",
+   "date": "2026-12-24",
+   "subject": "Stage 9: compile fixes (Keeper editor use, ReleaseGate import, pairing flag setter)"
+  },
+  {
+   "hash": "9a97275",
+   "date": "2026-12-24",
+   "subject": "Stage 9: close the Google AI Studio findings (block Back, Keeper lockout, API23 release clearing, restore lock check, updater fail-closed, video scan clock/recycle, trustedNow, pairing code, CI)"
+  },
+  {
+   "hash": "e2674ac",
+   "date": "2026-12-24",
+   "subject": "Docs: VPN test results and what still needs a real device"
+  },
+  {
+   "hash": "d1e7167",
+   "date": "2026-12-24",
+   "subject": "Screen blocking emulator test: wait for the state to settle after leaving the screen (cover removal comes first)"
+  },
+  {
+   "hash": "a1f9dae",
+   "date": "2026-12-24",
+   "subject": "OCR emulator test: a stale or waiting outcome is as safe as unavailable for a protected window"
+  },
+  {
+   "hash": "4e9c5e4",
+   "date": "2026-12-24",
+   "subject": "VPN emulator tests: wait until lookups reach the new tunnel before asserting"
+  },
+  {
+   "hash": "e897a87",
+   "date": "2026-12-24",
+   "subject": "Docs: video fingerprint note"
+  },
+  {
+   "hash": "f48ae70",
+   "date": "2026-12-24",
+   "subject": "Video: fingerprint ignores status and navigation bars (a clock tick made a frozen video look like it moved)"
+  },
+  {
+   "hash": "cf022de",
+   "date": "2026-12-24",
+   "subject": "VPN: fix executor constructor syntax"
+  },
+  {
+   "hash": "889b2ba",
+   "date": "2026-12-23",
+   "subject": "VPN: local DNS-filter engine (VpnService, DNS-only tunnel) on the existing web rules, diagnostics, tests, docs"
+  },
+  {
+   "hash": "bdea112",
+   "date": "2026-12-23",
+   "subject": "Video captions: robust emulator tests (count real send-backs), drop aliasing-prone alternating test, docs"
+  },
+  {
+   "hash": "7bc08de",
+   "date": "2026-12-23",
+   "subject": "Video captions: consistent-run OCR anchors on existing reader/engine, frame reuse, fast-pace budget, tests and docs"
+  },
+  {
+   "hash": "8d48bbf",
+   "date": "2026-12-22",
+   "subject": "Docs: local OCR (what works, what was tested, limits)"
+  },
+  {
+   "hash": "4f311a6",
+   "date": "2026-12-22",
+   "subject": "OCR: re-evaluate when a pass finishes (bypass scan gap); keep the last verified proof"
+  },
+  {
+   "hash": "df6c24d",
+   "date": "2026-12-22",
+   "subject": "OCR: process() requires API 30 (lint)"
+  },
+  {
+   "hash": "c106f98",
+   "date": "2026-12-22",
+   "subject": "OCR: call getUTF8Text explicitly"
+  },
+  {
+   "hash": "88df390",
+   "date": "2026-12-22",
+   "subject": "OCR: Tesseract4Android 4.9.0 from JitPack (restricted to its group)"
+  },
+  {
+   "hash": "4ae3420",
+   "date": "2026-12-21",
+   "subject": "Local OCR as an extra condition of screen rules (Tesseract, Hebrew+English, opt-in)"
+  },
+  {
+   "hash": "2f8b039",
+   "date": "2026-12-20",
+   "subject": "Docs: screen blocking integration results and remaining limits"
+  },
+  {
+   "hash": "fbb6303",
+   "date": "2026-12-20",
+   "subject": "Covers: keep or move the existing window instead of re-adding it (no touch gaps); test checks the real window and waits for the activity"
+  },
+  {
+   "hash": "dcea0f5",
+   "date": "2026-12-20",
+   "subject": "Screen guard: re-read the front app on the service tick; ignore transient windows for cover removal"
+  },
+  {
+   "hash": "07a993f",
+   "date": "2026-12-20",
+   "subject": "Integration test: wait for the previous service instance to shut down; richer timeout diagnostics"
+  },
+  {
+   "hash": "7c03773",
+   "date": "2026-12-20",
+   "subject": "Integration test: fixture activities in plain Java (test APK has no Kotlin runtime)"
+  },
+  {
+   "hash": "49ab592",
+   "date": "2026-12-20",
+   "subject": "Integration test: start fixture activities through am start"
+  },
+  {
+   "hash": "56843f2",
+   "date": "2026-12-20",
+   "subject": "CI: include test-app logcat and top activity in failure excerpt"
+  },
+  {
+   "hash": "560435f",
+   "date": "2026-12-20",
+   "subject": "Integration test: register receivers with explicit export flag (lint)"
+  },
+  {
+   "hash": "0f422ef",
+   "date": "2026-12-20",
+   "subject": "Integration test: fixture app talks to the test over broadcasts (separate process)"
+  },
+  {
+   "hash": "f2bbbff",
+   "date": "2026-12-20",
+   "subject": "Screen blocking integration stage: engine/guard fixes and emulator integration test"
+  },
+  {
+   "hash": "22b9038",
+   "date": "2026-12-20",
+   "subject": "Screen and component blocking inside apps (stage 5)"
+  },
+  {
+   "hash": "ac9d073",
+   "date": "2026-12-18",
+   "subject": "Fix duplicate @Volatile on ownerRemovalPending (already volatile)"
+  },
+  {
+   "hash": "5c5544e",
+   "date": "2026-12-18",
+   "subject": "Audit fixes: drop uninstalled apps from the suspended list; no suspension while releasing Device Owner"
+  },
+  {
+   "hash": "e7df773",
+   "date": "2026-12-18",
+   "subject": "docs: sync reliability notes and manual device test list"
+  },
+  {
+   "hash": "ab8b447",
+   "date": "2026-12-18",
+   "subject": "ci: also print unit test summary to the job log"
+  },
+  {
+   "hash": "0fb717d",
+   "date": "2026-12-18",
+   "subject": "Reliable app-suspension sync, honest diagnostics, CI test summary"
+  },
+  {
+   "hash": "06c8efe",
+   "date": "2026-12-18",
+   "subject": "App blocking: central policy engine, verified suspension enforcement, rollback"
+  },
+  {
+   "hash": "e329f1f",
+   "date": "2026-12-18",
+   "subject": "docs: self-protection stage 2 notes"
+  },
+  {
+   "hash": "01c0bad",
+   "date": "2026-12-18",
+   "subject": "Safety layer: verified release gate, real recovery-path checks, diagnostics screen"
+  },
+  {
+   "hash": "1773e34",
+   "date": "2026-12-17",
+   "subject": "Self-protection: Magen can never block or lock itself; staged-release and recovery gates"
+  },
+  {
+   "hash": "679a7f5",
+   "date": "2026-12-08",
+   "subject": "Group settings: plain-Hebrew explanations on every screen; development tools open an explanation dialog"
+  },
+  {
+   "hash": "830c80d",
+   "date": "2026-12-08",
+   "subject": "בפיתוח: add SecureGuardMDM features, GPT-research mechanisms and the high-risk items (96 tools)"
+  },
+  {
+   "hash": "71977e8",
+   "date": "2026-12-08",
+   "subject": "Fix test compile"
+  },
+  {
+   "hash": "bf1a347",
+   "date": "2026-12-08",
+   "subject": "Add 'בפיתוח' category with the research tools (saved per blocking, not enforced yet)"
+  },
+  {
+   "hash": "8dc9c5d",
+   "date": "2026-12-08",
+   "subject": "Fix walkthrough back navigation"
+  },
+  {
+   "hash": "8a540ca",
+   "date": "2026-12-08",
+   "subject": "Blocking definition: category tiles (apps+installs, settings, network, more); optional-times wording"
+  },
+  {
+   "hash": "4307952",
+   "date": "2026-12-08",
+   "subject": "Fix UI test compile: back button lookup"
+  },
+  {
+   "hash": "d4a9c84",
+   "date": "2026-12-08",
+   "subject": "Blocking options only via blocking definition; rename to 'יצירת חסימה חדשה'"
+  },
+  {
+   "hash": "624dc27",
+   "date": "2026-12-07",
+   "subject": "UI test: walk through creating a blocking group and capture screenshots"
+  },
+  {
+   "hash": "94a8a77",
+   "date": "2026-12-07",
+   "subject": "Blocking groups: new Home (text stats + master button), Blockings list with group dialog, times and categorized settings"
+  },
+  {
+   "hash": "46940a8",
+   "date": "2026-12-04",
+   "subject": "Update UI test landmark for partner pairing button"
+  },
+  {
+   "hash": "f2d4d0c",
+   "date": "2026-12-04",
+   "subject": "Partner page: clear 3-step layout; compact buttons instead of full-width ones"
+  },
+  {
+   "hash": "7526a0c",
+   "date": "2026-12-04",
+   "subject": "Design experiment: fix icon bitmap import"
+  },
+  {
+   "hash": "23c788b",
+   "date": "2026-12-04",
+   "subject": "Design experiment round 5: even tiles, VideoStop app list with icons, narrow in-line drop-downs, swap release/about"
+  },
+  {
+   "hash": "2c29640",
+   "date": "2026-12-03",
+   "subject": "Design experiment round 4: remove community toggle and partner notifications entry, custom rules as tiles with pages, clearer tools wording, simpler backup"
+  },
+  {
+   "hash": "8c1b4e9",
+   "date": "2026-12-03",
+   "subject": "Design experiment: fix custom accent setter name clash"
+  },
+  {
+   "hash": "9d97c0a",
+   "date": "2026-12-03",
+   "subject": "Design experiment round 3: drop-downs everywhere, custom accent picker, privacy folded away, install blocks under Blockings, quieter switches, Times entry hidden"
+  },
+  {
+   "hash": "380e56b",
+   "date": "2026-12-03",
+   "subject": "Design experiment: add state delegate imports"
+  },
+  {
+   "hash": "03b6616",
+   "date": "2026-12-03",
+   "subject": "Design experiment: ten review fixes (back buttons, guide return, protection in settings, issues in notifications, simpler choice controls, no level choice, merged partner tool, home on/off dialog)"
+  },
+  {
+   "hash": "b836176",
+   "date": "2026-12-03",
+   "subject": "Design experiment: remember checkup refresh state"
+  },
+  {
+   "hash": "c25a43c",
+   "date": "2026-12-02",
+   "subject": "Design experiment: fix checkup header imports"
+  },
+  {
+   "hash": "f8af6f4",
+   "date": "2026-12-02",
+   "subject": "Design experiment: security-checkup header on the Protection screen"
+  },
+  {
+   "hash": "eb8dc9d",
+   "date": "2026-12-02",
+   "subject": "Design experiment: nav test matches four-item bar"
+  },
+  {
+   "hash": "0f4eb42",
+   "date": "2026-12-02",
+   "subject": "Design experiment: app name in top bar, test navigation via gear"
+  },
+  {
+   "hash": "bd9e097",
+   "date": "2026-12-02",
+   "subject": "Google-style Magen design experiment: Google palette, cookie status hero, tile grids, 4-item nav with settings gear"
+  },
+  {
+   "hash": "90b1a2b",
+   "date": "2026-12-02",
+   "subject": "Quieter status lines, nav bar without fixed height"
+  },
+  {
+   "hash": "4985320",
+   "date": "2026-12-02",
+   "subject": "Import Check icon"
+  },
+  {
+   "hash": "6c2c059",
+   "date": "2026-12-02",
+   "subject": "Redesign: neutral palette, flat lists, big page titles, status card on home, no logo bar"
+  },
+  {
+   "hash": "6fe3638",
+   "date": "2026-12-02",
+   "subject": "Group the tools and blocking hub lists; test scrolls to the time guard"
+  },
+  {
+   "hash": "ffda73e",
+   "date": "2026-12-02",
+   "subject": "Design: tonal Material 3 colour scheme, Material You option, grouped rounded lists, larger shapes and headings"
+  },
+  {
+   "hash": "cee9f9f",
+   "date": "2026-12-02",
+   "subject": "Walkthrough: capture the tools pages before opening the guides"
+  },
+  {
+   "hash": "bdbeeea",
+   "date": "2026-12-02",
+   "subject": "Walkthrough: use the privacy page's current heading"
+  },
+  {
+   "hash": "3d1fe4e",
+   "date": "2026-12-01",
+   "subject": "Lint: handle SecurityException when posting event notifications"
+  },
+  {
+   "hash": "ef516c3",
+   "date": "2026-12-01",
+   "subject": "Fix JVM signature clashes in ExtrasStore setters"
+  },
+  {
+   "hash": "04fd5d3",
+   "date": "2026-12-01",
+   "subject": "Fix icon imports and FlowRow opt-in"
+  },
+  {
+   "hash": "5fe0787",
+   "date": "2026-12-01",
+   "subject": "Protection area, guides hub, backup redesign, settings (attempts, privacy, notifications, accent colours)"
+  },
+  {
+   "hash": "35e914b",
+   "date": "2026-12-01",
+   "subject": "Walkthrough waits for the sample event itself"
+  },
+  {
+   "hash": "bc512e3",
+   "date": "2026-12-01",
+   "subject": "Walkthrough waits for the notifications feed and shows a sample event"
+  },
+  {
+   "hash": "569bd4d",
+   "date": "2026-12-01",
+   "subject": "Re-run CI after a transient artifact download failure"
+  },
+  {
+   "hash": "a624157",
+   "date": "2026-12-01",
+   "subject": "Tests follow the new notification menu and release rows"
+  },
+  {
+   "hash": "26c3893",
+   "date": "2026-12-01",
+   "subject": "Import HorizontalDivider"
+  },
+  {
+   "hash": "e3a6d61",
+   "date": "2026-12-01",
+   "subject": "Flat design: sections and list rows instead of cards; notifications become a day-grouped feed with a bottom sheet"
+  },
+  {
+   "hash": "188cea0",
+   "date": "2026-11-30",
+   "subject": "Tools: single back bar, hub and sub-pages share the page chrome"
+  },
+  {
+   "hash": "243e624",
+   "date": "2026-11-30",
+   "subject": "Walkthrough also captures the advanced tools pages"
+  },
+  {
+   "hash": "19dd8f1",
+   "date": "2026-11-30",
+   "subject": "Design: one back bar everywhere, equal home tiles, bordered settings groups, active tools banner"
+  },
+  {
+   "hash": "39e4149",
+   "date": "2026-11-30",
+   "subject": "Lint: location calls are guarded by explicit permission checks"
+  },
+  {
+   "hash": "2ae7df0",
+   "date": "2026-11-30",
+   "subject": "Fix JVM signature clash in ExtrasStore"
+  },
+  {
+   "hash": "5c01bbf",
+   "date": "2026-11-30",
+   "subject": "Community module is optional and hidden; test for the advanced tools"
+  },
+  {
+   "hash": "c0715f1",
+   "date": "2026-11-30",
+   "subject": "Rename private picker types to avoid clash"
+  },
+  {
+   "hash": "c19d06c",
+   "date": "2026-11-30",
+   "subject": "Add home_action_tools string"
+  },
+  {
+   "hash": "62a1437",
+   "date": "2026-11-30",
+   "subject": "Add focus sessions, commitment mode, website filter, places, NFC key and accountability partner"
+  },
+  {
+   "hash": "2fb8573",
+   "date": "2026-11-29",
+   "subject": "Fix ArrowBack import"
+  },
+  {
+   "hash": "c815b8b",
+   "date": "2026-11-29",
+   "subject": "Settings: back arrow icon, chips for theme/navigation, stacked language row; drop duplicate release title"
+  },
+  {
+   "hash": "60271d3",
+   "date": "2026-11-29",
+   "subject": "Walkthrough: wait for each page before taking its screenshot"
+  },
+  {
+   "hash": "e15a8ad",
+   "date": "2026-11-29",
+   "subject": "Test: blocking switch now asks for the code before turning off"
+  },
+  {
+   "hash": "dfe0e08",
+   "date": "2026-11-29",
+   "subject": "Blocking-settings page: search first, one compact info card, how-to at the bottom; test fixes"
+  },
+  {
+   "hash": "5c999c1",
+   "date": "2026-11-29",
+   "subject": "Update: verifying state and real errors; not-found hint; one event log; PIN before blocking off, pause for an hour; share backup; more walkthrough screenshots"
+  },
+  {
+   "hash": "e39fe69",
+   "date": "2026-11-29",
+   "subject": "Release screen as option cards, soft buttons, restyled event cards; test scrolls to empty-log message"
+  },
+  {
+   "hash": "c70af1d",
+   "date": "2026-11-29",
+   "subject": "Navigation reset on tap, narrower drawer, single-setting search, settings sub-pages embedded (no link-only screens), removed non-functional switches, modern forms and segmented tabs"
+  },
+  {
+   "hash": "9ed6655",
+   "date": "2026-11-29",
+   "subject": "UI test: several categories now have sub-settings; open the first (network)"
+  },
+  {
+   "hash": "96f21a6",
+   "date": "2026-11-29",
+   "subject": "In-app update from GitHub releases; sub-settings catalog (~200 pages under main categories) with device-availability note"
+  },
+  {
+   "hash": "29cf6d9",
+   "date": "2026-11-29",
+   "subject": "Update UI test for settings categories with sub-settings button"
+  },
+  {
+   "hash": "9d5af41",
+   "date": "2026-11-29",
+   "subject": "Fix missing R import in SpecScreens"
+  },
+  {
+   "hash": "346f94b",
+   "date": "2026-11-29",
+   "subject": "UI: modern home, drawer only in side-menu mode and RTL-aware, outlined icons, whole-page scrolling in app list, settings categories with block toggle and sub-settings, English rendering layer"
+  },
+  {
+   "hash": "c38e941",
+   "date": "2026-11-28",
+   "subject": "Fix route screens overlapping the status bar; remove duplicate heading in device schedule"
+  },
+  {
+   "hash": "3d03c81",
+   "date": "2026-11-28",
+   "subject": "CI: capture and publish screenshots of the spec screens (ci-screenshots branch)"
+  },
+  {
+   "hash": "0e051cb",
+   "date": "2026-11-27",
+   "subject": "Add spec progress report (section 19 format)"
+  },
+  {
+   "hash": "314e721",
+   "date": "2026-11-27",
+   "subject": "Per-severity mark-read on open, notification settings entry, real diagnostics card"
+  },
+  {
+   "hash": "fbc8e7d",
+   "date": "2026-11-27",
+   "subject": "Log retention with size cap, export preview, Android version change and battery restriction checks"
+  },
+  {
+   "hash": "5bcbcbe",
+   "date": "2026-11-27",
+   "subject": "Show the enforcement level (system or screen blocking) for each settings category"
+  },
+  {
+   "hash": "4a3a9a2",
+   "date": "2026-11-27",
+   "subject": "Event log: open the matching settings screen to repair accessibility, notification and location events"
+  },
+  {
+   "hash": "d2bf763",
+   "date": "2026-11-27",
+   "subject": "Refresh app lists and drop rules of uninstalled apps (package add/remove listener)"
+  },
+  {
+   "hash": "f61636c",
+   "date": "2026-11-27",
+   "subject": "Gap report: VideoStop and device schedule wired"
+  },
+  {
+   "hash": "84ffe48",
+   "date": "2026-11-27",
+   "subject": "Merge remote-tracking branch 'origin/main' into feature/spec-merged"
+  },
+  {
+   "hash": "06aed3d",
+   "date": "2026-11-27",
+   "subject": "VideoStop: detector, rule storage, enforcement through the central engine, real settings"
+  },
+  {
+   "hash": "65207ac",
+   "date": "2026-11-27",
+   "subject": "Device-wide blocking schedule: engine, storage, tests and real screen"
+  },
+  {
+   "hash": "6f674ff",
+   "date": "2026-11-27",
+   "subject": "Update gap report after CI"
+  },
+  {
+   "hash": "4a797ae",
+   "date": "2026-11-27",
+   "subject": "Show the blocked app's icon and name; fill Shabbat place from device location"
+  },
+  {
+   "hash": "aeb8c91",
+   "date": "2026-11-27",
+   "subject": "Update UI tests for the wired groups, Shabbat and backup screens; scroll to the event"
+  },
+  {
+   "hash": "81d1c4a",
+   "date": "2026-11-27",
+   "subject": "CI: publish emulator failure excerpt"
+  },
+  {
+   "hash": "5f2ac73",
+   "date": "2026-11-27",
+   "subject": "Fix androidTest compile: isDisplayed is not available, use assertIsDisplayed"
+  },
+  {
+   "hash": "50530f6",
+   "date": "2026-11-27",
+   "subject": "Handle missing notification permission when warning (lint MissingPermission)"
+  },
+  {
+   "hash": "912471c",
+   "date": "2026-11-27",
+   "subject": "CI: publish failure excerpt to ci-feedback branch"
+  },
+  {
+   "hash": "10ccd3d",
+   "date": "2026-11-27",
+   "subject": "Mirror rule events into EventLog, add boot check receiver, update gap report"
+  },
+  {
+   "hash": "61fe80a",
+   "date": "2026-11-27",
+   "subject": "Merge feature/spec-v1 engines into feature/ui-spec-v1 and wire the preview screens"
+  },
+  {
+   "hash": "3dc65ec",
+   "date": "2026-11-08",
+   "subject": "Make event log UI test wait for rendered screen after navigation"
+  },
+  {
+   "hash": "8ecb487",
+   "date": "2026-11-08",
+   "subject": "Import Android version constant for locale fallback"
+  },
+  {
+   "hash": "7219457",
+   "date": "2026-11-08",
+   "subject": "Reuse validated APK instead of rebuilding preview"
+  },
+  {
+   "hash": "02712af",
+   "date": "2026-11-08",
+   "subject": "Avoid duplicate Gradle builds in validation workflow"
+  },
+  {
+   "hash": "781e951",
+   "date": "2026-11-08",
+   "subject": "Respect system language in app layout direction"
+  },
+  {
+   "hash": "6294398",
+   "date": "2026-11-08",
+   "subject": "Add Hebrew notifications navigation label"
+  },
+  {
+   "hash": "3654c50",
+   "date": "2026-11-08",
+   "subject": "Add English notifications navigation label"
+  },
+  {
+   "hash": "6cfe57f",
+   "date": "2026-11-08",
+   "subject": "Localize notifications navigation label correctly"
+  },
+  {
+   "hash": "f8328c6",
+   "date": "2026-11-08",
+   "subject": "Make emulator UI tests locale deterministic"
+  },
+  {
+   "hash": "b673ed2",
+   "date": "2026-11-08",
+   "subject": "Stabilize authenticated UI test setup"
+  },
+  {
+   "hash": "29378cd",
+   "date": "2026-11-08",
+   "subject": "Fix emulator test state initialization"
+  },
+  {
+   "hash": "5df9a24",
+   "date": "2026-11-08",
+   "subject": "Preserve idempotent settings persistence while logging only real changes"
+  },
+  {
+   "hash": "7d06f59",
+   "date": "2026-11-08",
+   "subject": "Use explicit event lookup in the detail dialog"
+  },
+  {
+   "hash": "c3eae8d",
+   "date": "2026-11-08",
+   "subject": "Keep event-log storage failures isolated from app enforcement"
+  },
+  {
+   "hash": "ad421bc",
+   "date": "2026-11-08",
+   "subject": "Record and resolve verified Android policy enforcement failures"
+  },
+  {
+   "hash": "8a43a07",
+   "date": "2026-11-08",
+   "subject": "Support verified resolution of repeated policy failures"
+  },
+  {
+   "hash": "8fcaa9d",
+   "date": "2026-11-08",
+   "subject": "Update diagnostics UI test for the connected persistent event log"
+  },
+  {
+   "hash": "b8bf61c",
+   "date": "2026-11-08",
+   "subject": "Test persistent event grouping, read state, and notification center"
+  },
+  {
+   "hash": "c223f70",
+   "date": "2026-11-08",
+   "subject": "Connect Notifications and Security Log screens to the persistent event center"
+  },
+  {
+   "hash": "78d522d",
+   "date": "2026-11-08",
+   "subject": "Add bounded scrolling to event detail dialogs"
+  },
+  {
+   "hash": "a7accca",
+   "date": "2026-11-08",
+   "subject": "Add searchable event center and event details UI"
+  },
+  {
+   "hash": "879b23b",
+   "date": "2026-11-08",
+   "subject": "Record saved security and blocking changes in the local event log"
+  },
+  {
+   "hash": "d959ee0",
+   "date": "2026-11-08",
+   "subject": "Add persistent local event log foundation"
+  },
+  {
+   "hash": "e2550d2",
+   "date": "2026-11-08",
+   "subject": "Connect legacy appearance animation control to saved preferences"
+  },
+  {
+   "hash": "ae73f95",
+   "date": "2026-11-08",
+   "subject": "Test immediate and persistent theme selection"
+  },
+  {
+   "hash": "29734cc",
+   "date": "2026-11-08",
+   "subject": "Update theme settings guidance after implementing global themes"
+  },
+  {
+   "hash": "57edd14",
+   "date": "2026-11-08",
+   "subject": "Connect appearance controls to the persistent theme setting"
+  },
+  {
+   "hash": "8ff8408",
+   "date": "2026-11-08",
+   "subject": "Apply the selected theme across the entire app"
+  },
+  {
+   "hash": "2e7597e",
+   "date": "2026-11-08",
+   "subject": "Persist the global theme preference"
+  },
+  {
+   "hash": "6d188f3",
+   "date": "2026-11-08",
+   "subject": "Target the VPN subsetting row inside the dialog"
+  },
+  {
+   "hash": "de17040",
+   "date": "2026-11-08",
+   "subject": "Scroll to the VPN row in the expanded settings dialog test"
+  },
+  {
+   "hash": "42800a8",
+   "date": "2026-11-08",
+   "subject": "Make long system-settings subcategory dialogs scrollable"
+  },
+  {
+   "hash": "c933d69",
+   "date": "2026-11-08",
+   "subject": "Cancel stale Magen CI runs when a newer commit arrives"
+  },
+  {
+   "hash": "43a8444",
+   "date": "2026-11-08",
+   "subject": "Assert the selected Times screen survives activity recreation"
+  },
+  {
+   "hash": "3949a65",
+   "date": "2026-11-08",
+   "subject": "Wait for the launch overlay before UI assertions"
+  },
+  {
+   "hash": "fa6551d",
+   "date": "2026-11-08",
+   "subject": "Match the actual attention banner text in the home switch test"
+  },
+  {
+   "hash": "7a83484",
+   "date": "2026-11-08",
+   "subject": "Align navigation landmarks with the app's actual screen headings"
+  },
+  {
+   "hash": "e96855e",
+   "date": "2026-11-08",
+   "subject": "Keep the real app in foreground and make UI assertions locale-aware"
+  },
+  {
+   "hash": "e0a65b8",
+   "date": "2026-11-08",
+   "subject": "Handle Notifications in the visual walkthrough landmark"
+  },
+  {
+   "hash": "16fbb24",
+   "date": "2026-11-08",
+   "subject": "Fix remaining navigation test landmark references"
+  },
+  {
+   "hash": "b489488",
+   "date": "2026-11-08",
+   "subject": "Read localized test labels from the active app activity"
+  },
+  {
+   "hash": "297c7f3",
+   "date": "2026-11-08",
+   "subject": "Exercise the real PIN gate in main-screen UI tests"
+  },
+  {
+   "hash": "40d0d7a",
+   "date": "2026-11-08",
+   "subject": "Upgrade tracing consistently across app and test variants"
+  },
+  {
+   "hash": "6139d31",
+   "date": "2026-11-08",
+   "subject": "Fix navigation test landmark helper naming"
+  },
+  {
+   "hash": "5d3095e",
+   "date": "2026-11-08",
+   "subject": "Make Hebrew UI tests deterministic across emulator locales"
+  },
+  {
+   "hash": "ba654d3",
+   "date": "2026-11-08",
+   "subject": "Align AndroidX tracing with Compose UI test runtime"
+  },
+  {
+   "hash": "50a3c60",
+   "date": "2026-11-08",
+   "subject": "Clean up activity-bound emulator test imports"
+  },
+  {
+   "hash": "2e088aa",
+   "date": "2026-11-08",
+   "subject": "Bind emulator UI tests to the real app activity"
+  },
+  {
+   "hash": "3d0eae1",
+   "date": "2026-11-05",
+   "subject": "Add rules UI (quotas, schedules, groups, Shabbat, log, backup) and local backups"
+  },
+  {
+   "hash": "a87d47e",
+   "date": "2026-11-05",
+   "subject": "Fix missing Compose UI test import"
+  },
+  {
+   "hash": "0b073df",
+   "date": "2026-11-05",
+   "subject": "Fix settings drawer icon reference"
+  },
+  {
+   "hash": "0ee4a21",
+   "date": "2026-11-05",
+   "subject": "Use valid filled Settings icon"
+  },
+  {
+   "hash": "94eaa1e",
+   "date": "2026-11-05",
+   "subject": "Add missing Settings and font imports for blocking screens"
+  },
+  {
+   "hash": "c060916",
+   "date": "2026-11-05",
+   "subject": "Use existing outlined Settings navigation icon"
+  },
+  {
+   "hash": "00c4b3b",
+   "date": "2026-11-05",
+   "subject": "Use blocking back test tag"
+  },
+  {
+   "hash": "2a29941",
+   "date": "2026-11-05",
+   "subject": "Add stable tag to blocking-page back action"
+  },
+  {
+   "hash": "1d84129",
+   "date": "2026-11-05",
+   "subject": "Remove duplicate Settings string resource"
+  },
+  {
+   "hash": "f093bc9",
+   "date": "2026-11-05",
+   "subject": "Remove duplicate Settings string resource"
+  },
+  {
+   "hash": "e7fffeb",
+   "date": "2026-11-05",
+   "subject": "Anchor Settings at the bottom of the navigation drawer"
+  },
+  {
+   "hash": "2f04574",
+   "date": "2026-11-05",
+   "subject": "Add dedicated Settings navigation label"
+  },
+  {
+   "hash": "79e55e6",
+   "date": "2026-11-05",
+   "subject": "Add dedicated Settings navigation label"
+  },
+  {
+   "hash": "8ec6ec1",
+   "date": "2026-11-05",
+   "subject": "Add dedicated Settings navigation label"
+  },
+  {
+   "hash": "c5c5f54",
+   "date": "2026-11-05",
+   "subject": "Add dedicated Settings navigation label"
+  },
+  {
+   "hash": "bda017d",
+   "date": "2026-11-05",
+   "subject": "Update UI tests for the revised navigation and nested settings"
+  },
+  {
+   "hash": "171ca81",
+   "date": "2026-11-05",
+   "subject": "Complete layout imports for blocking category navigation"
+  },
+  {
+   "hash": "c7957a2",
+   "date": "2026-11-05",
+   "subject": "Add navigation and dialog imports; filter categories safely"
+  },
+  {
+   "hash": "52e3c72",
+   "date": "2026-11-05",
+   "subject": "Use Settings icon in navigation"
+  },
+  {
+   "hash": "2f303af",
+   "date": "2026-11-05",
+   "subject": "Refine blocking hub and nested Settings categories"
+  },
+  {
+   "hash": "bc4d9d9",
+   "date": "2026-11-05",
+   "subject": "Improve navigation drawer and compact protection cards"
+  },
+  {
+   "hash": "03a0072",
+   "date": "2026-11-04",
+   "subject": "Wire quotas, schedules and Shabbat blocking into the guard service"
+  },
+  {
+   "hash": "f4ad7c0",
+   "date": "2026-11-04",
+   "subject": "Use existing Compose matcher for Settings back row"
+  },
+  {
+   "hash": "af308cb",
+   "date": "2026-11-04",
+   "subject": "Fix emulator selectors for attention notice and Settings back row"
+  },
+  {
+   "hash": "9c97432",
+   "date": "2026-11-04",
+   "subject": "Add spec engines: quotas, schedules, block engine, Shabbat/holidays, security log, backup"
+  },
+  {
+   "hash": "34e5f6e",
+   "date": "2026-11-04",
+   "subject": "Update audit for Home master switch, drawer alignment and PIN auto-submit progress"
+  },
+  {
+   "hash": "15a7a97",
+   "date": "2026-11-04",
+   "subject": "Make the Home master switch a true circular protection button"
+  },
+  {
+   "hash": "d1c45ab",
+   "date": "2026-11-04",
+   "subject": "Persist the self-protection baseline before asserting master-switch independence"
+  },
+  {
+   "hash": "b8c7ac7",
+   "date": "2026-11-04",
+   "subject": "Fix settings-category back navigation selector in emulator test"
+  },
+  {
+   "hash": "9b300c1",
+   "date": "2026-11-04",
+   "subject": "Use stable tab semantics tags in emulator navigation tests"
+  },
+  {
+   "hash": "0a624b9",
+   "date": "2026-11-04",
+   "subject": "Add stable semantics tags to Blocking and Times category tabs"
+  },
+  {
+   "hash": "070e338",
+   "date": "2026-11-04",
+   "subject": "Keep first PIN entry confirmation while testing auto-submit on subsequent entries"
+  },
+  {
+   "hash": "036237d",
+   "date": "2026-11-04",
+   "subject": "Auto-submit new PIN confirmation at the length chosen on first entry"
+  },
+  {
+   "hash": "8ee87c6",
+   "date": "2026-11-04",
+   "subject": "Verify Home warnings appear only for enabled configured rules"
+  },
+  {
+   "hash": "a5fef42",
+   "date": "2026-11-04",
+   "subject": "Refresh Home health summary when blocking settings or master state changes"
+  },
+  {
+   "hash": "aee4612",
+   "date": "2026-11-04",
+   "subject": "Hide enforcement warnings while the master blocking switch is intentionally off"
+  },
+  {
+   "hash": "69a9e03",
+   "date": "2026-11-04",
+   "subject": "Avoid JVM setter signature clash for the master switch"
+  },
+  {
+   "hash": "76b602b",
+   "date": "2026-11-04",
+   "subject": "Avoid JVM setter signature clash for the master switch"
+  },
+  {
+   "hash": "a0dafbc",
+   "date": "2026-11-04",
+   "subject": "Avoid JVM setter signature clash for the master switch"
+  },
+  {
+   "hash": "755480a",
+   "date": "2026-11-04",
+   "subject": "Add emulator coverage for Home master switch and empty attention state"
+  },
+  {
+   "hash": "7ffb3bd",
+   "date": "2026-11-04",
+   "subject": "Dismiss an active app lock immediately when the master switch is turned off"
+  },
+  {
+   "hash": "d77d783",
+   "date": "2026-11-04",
+   "subject": "Remove obsolete Home service-state variable after master switch"
+  },
+  {
+   "hash": "b04767d",
+   "date": "2026-11-04",
+   "subject": "Test persistence and separation of the master blocking switch"
+  },
+  {
+   "hash": "cee8e3b",
+   "date": "2026-11-04",
+   "subject": "Add a real Home master switch and suppress irrelevant attention card when no blocking rules exist"
+  },
+  {
+   "hash": "e668dc1",
+   "date": "2026-11-04",
+   "subject": "Gate user-configured app, Play, APK and Settings blocking behind the master switch"
+  },
+  {
+   "hash": "74972c1",
+   "date": "2026-11-04",
+   "subject": "Respect master blocking switch when applying verified Device Owner restrictions"
+  },
+  {
+   "hash": "021f50d",
+   "date": "2026-11-04",
+   "subject": "Add persisted master switch for user blocking rules, separate from Magen self-protection"
+  },
+  {
+   "hash": "38b0f32",
+   "date": "2026-11-04",
+   "subject": "Place hamburger to the right of the shield in Hebrew and left in English"
+  },
+  {
+   "hash": "7efa47c",
+   "date": "2026-11-04",
+   "subject": "Update UI tests for auto-submit PIN and revised navigation"
+  },
+  {
+   "hash": "8def7a7",
+   "date": "2026-11-04",
+   "subject": "Label the Home indicator as accessibility-service state, not overall protection"
+  },
+  {
+   "hash": "dbb83ae",
+   "date": "2026-11-04",
+   "subject": "Opt in to FlowRow API in whole-device schedule preview"
+  },
+  {
+   "hash": "54d83e4",
+   "date": "2026-11-04",
+   "subject": "Keep Home status control visually minimal"
+  },
+  {
+   "hash": "a6f1a04",
+   "date": "2026-11-04",
+   "subject": "Use three equal-width tab buttons for Blocking and Times hubs"
+  },
+  {
+   "hash": "5391455",
+   "date": "2026-11-04",
+   "subject": "Keep the hamburger drawer available in every navigation layout"
+  },
+  {
+   "hash": "8f0cc3a",
+   "date": "2026-11-04",
+   "subject": "Fix launch animation spec typing while keeping motion-off state static"
+  },
+  {
+   "hash": "993f165",
+   "date": "2026-11-04",
+   "subject": "Animate main screen transitions and honor reduced-motion preference"
+  },
+  {
+   "hash": "cad2633",
+   "date": "2026-11-04",
+   "subject": "Fix Material navigation item import in category tabs"
+  },
+  {
+   "hash": "76ba5eb",
+   "date": "2026-11-04",
+   "subject": "Use existing More icon for Settings drawer item"
+  },
+  {
+   "hash": "4a3fd5c",
+   "date": "2026-11-04",
+   "subject": "Record blocked-screen motion and PIN auto-submit progress in audit"
+  },
+  {
+   "hash": "159bb3c",
+   "date": "2026-11-04",
+   "subject": "Load motion preference in blocked-screen activities"
+  },
+  {
+   "hash": "96cd8fa",
+   "date": "2026-11-04",
+   "subject": "Load motion preference in blocked-screen activities"
+  },
+  {
+   "hash": "2255f5e",
+   "date": "2026-11-04",
+   "subject": "Add gentle blocked-screen enter and exit transitions with reduced-motion support"
+  },
+  {
+   "hash": "0c64548",
+   "date": "2026-11-04",
+   "subject": "Auto-submit PIN when its saved length has been entered; preserve one-time legacy migration"
+  },
+  {
+   "hash": "ba27094",
+   "date": "2026-11-04",
+   "subject": "Persist PIN length for safe immediate keypad submission"
+  },
+  {
+   "hash": "79e808e",
+   "date": "2026-11-04",
+   "subject": "Apply global reduced-motion preference to launch animation"
+  },
+  {
+   "hash": "37e8a5b",
+   "date": "2026-11-04",
+   "subject": "Show Home attention notice only for actionable health issues"
+  },
+  {
+   "hash": "c4188e1",
+   "date": "2026-11-04",
+   "subject": "Require hamburger tap to open the navigation drawer"
+  },
+  {
+   "hash": "fc6c6ba",
+   "date": "2026-11-04",
+   "subject": "Update audit with user-review UI revision and remaining gates"
+  },
+  {
+   "hash": "c700c2b",
+   "date": "2026-11-04",
+   "subject": "Move Settings discovery help out of Protection page"
+  },
+  {
+   "hash": "1c9f4a9",
+   "date": "2026-11-04",
+   "subject": "Remove duplicate Home header; app-wide header now owns logo and drawer"
+  },
+  {
+   "hash": "6ea87dc",
+   "date": "2026-11-04",
+   "subject": "Honor reduced-motion settings when opening and closing the navigation drawer"
+  },
+  {
+   "hash": "48c8db2",
+   "date": "2026-11-04",
+   "subject": "Connect global animation preference to persistent UI setting"
+  },
+  {
+   "hash": "d6eae45",
+   "date": "2026-11-04",
+   "subject": "Persist app-wide animation preference and respect Android reduced-motion scales"
+  },
+  {
+   "hash": "acb2c9e",
+   "date": "2026-11-04",
+   "subject": "Add dedicated in-app notifications center screen"
+  },
+  {
+   "hash": "90a379f",
+   "date": "2026-11-04",
+   "subject": "Fix drawer navigation imports"
+  },
+  {
+   "hash": "5d9b938",
+   "date": "2026-11-04",
+   "subject": "Add wide overlay navigation drawer and first-class notifications destination"
+  },
+  {
+   "hash": "79621ae",
+   "date": "2026-11-04",
+   "subject": "Restructure Blocking and Times hubs around requested categories"
+  },
+  {
+   "hash": "8d64b0c",
+   "date": "2026-11-04",
+   "subject": "Redesign Home to minimal three-count layout and conditional attention notice"
+  },
+  {
+   "hash": "66fa13a",
+   "date": "2026-11-04",
+   "subject": "build: document why QUERY_ALL_PACKAGES is required"
+  },
+  {
+   "hash": "b74ffdd",
+   "date": "2026-11-04",
+   "subject": "refactor(ui): isolate release controls in their own settings page"
+  },
+  {
+   "hash": "a4cf1c0",
+   "date": "2026-11-04",
+   "subject": "fix: use explicit effect for app list loading"
+  },
+  {
+   "hash": "cc0dff9",
+   "date": "2026-11-04",
+   "subject": "fix: correct app list state producer formatting"
+  },
+  {
+   "hash": "3bc020c",
+   "date": "2026-11-04",
+   "subject": "fix: make app list state production explicit for lint"
+  },
+  {
+   "hash": "43c8a41",
+   "date": "2026-11-04",
+   "subject": "fix(ui): opt in to per-app schedule FlowRow"
+  },
+  {
+   "hash": "8b5c51f",
+   "date": "2026-11-04",
+   "subject": "feat(ui): expand per-app quota and schedule configuration preview"
+  },
+  {
+   "hash": "c9db73a",
+   "date": "2026-11-04",
+   "subject": "i18n: add app type filters"
+  },
+  {
+   "hash": "fba2844",
+   "date": "2026-11-04",
+   "subject": "i18n: add app type filters"
+  },
+  {
+   "hash": "3df78c9",
+   "date": "2026-11-04",
+   "subject": "feat(ui): distinguish system and user apps in app list"
+  },
+  {
+   "hash": "1f0f40b",
+   "date": "2026-11-04",
+   "subject": "docs: record UI implementation progress and remaining gaps"
+  },
+  {
+   "hash": "62e1c86",
+   "date": "2026-11-04",
+   "subject": "test: import hasAnyRule from UI status package"
+  },
+  {
+   "hash": "5732dc6",
+   "date": "2026-11-04",
+   "subject": "fix(ui): opt in to FlowRow in schedule preview"
+  },
+  {
+   "hash": "6e1a274",
+   "date": "2026-11-04",
+   "subject": "feat(ui): flesh out quotas schedules and Shabbat preview flows"
+  },
+  {
+   "hash": "c0f1083",
+   "date": "2026-11-04",
+   "subject": "feat(ui): redesign Home with circular protection and fixed attention card"
+  },
+  {
+   "hash": "d005afd",
+   "date": "2026-11-04",
+   "subject": "fix(ui): correct settings preview state imports"
+  },
+  {
+   "hash": "8f7456d",
+   "date": "2026-11-04",
+   "subject": "feat(ui): replace unstructured More page with settings hub"
+  },
+  {
+   "hash": "49d9b10",
+   "date": "2026-11-04",
+   "subject": "fix(ui): capture notification context before click"
+  },
+  {
+   "hash": "2b05039",
+   "date": "2026-11-04",
+   "subject": "fix(ui): capture settings context outside click callbacks"
+  },
+  {
+   "hash": "b4ec4b1",
+   "date": "2026-11-04",
+   "subject": "feat(ui): add Android-style categorized settings hub"
+  },
+  {
+   "hash": "580b967",
+   "date": "2026-11-04",
+   "subject": "docs: specify complete Android-style settings architecture"
+  },
+  {
+   "hash": "3cd0803",
+   "date": "2026-11-04",
+   "subject": "Document complete Magen UI specification audit"
+  },
+  {
+   "hash": "dd92617",
+   "date": "2026-11-04",
+   "subject": "Build UI preview APK even when unit tests fail"
+  },
+  {
+   "hash": "a9f544b",
+   "date": "2026-11-04",
+   "subject": "Add transparent time-tampering protection status to the Protection tab"
+  },
+  {
+   "hash": "dfd5152",
+   "date": "2026-11-04",
+   "subject": "Add a basic resource diagnostics view to settings"
+  },
+  {
+   "hash": "b0fde33",
+   "date": "2026-11-04",
+   "subject": "Expand quota, schedule, Shabbat and security-log UI details"
+  },
+  {
+   "hash": "8785d30",
+   "date": "2026-11-04",
+   "subject": "Keep the blocking screen open when system Back is pressed"
+  },
+  {
+   "hash": "4938f91",
+   "date": "2026-11-04",
+   "subject": "Align locked-app screen with the agreed top Home action"
+  },
+  {
+   "hash": "d8e5749",
+   "date": "2026-11-04",
+   "subject": "Use the unified blocked-screen title for locked apps"
+  },
+  {
+   "hash": "c970881",
+   "date": "2026-11-04",
+   "subject": "Add a direct entry to protection health monitoring"
+  },
+  {
+   "hash": "d9dcd9c",
+   "date": "2026-11-04",
+   "subject": "Clarify per-app schedule selection and exclusive date overrides"
+  },
+  {
+   "hash": "0fa9e2f",
+   "date": "2026-11-04",
+   "subject": "Complete quota and Shabbat screen details from the agreed defaults"
+  },
+  {
+   "hash": "7a61536",
+   "date": "2026-11-04",
+   "subject": "Add emulator coverage for the new specification screens"
+  },
+  {
+   "hash": "90ad8ea",
+   "date": "2026-11-04",
+   "subject": "Correct app-list refresh producer initialization"
+  },
+  {
+   "hash": "57788b7",
+   "date": "2026-11-04",
+   "subject": "Ensure hub pages occupy the full content viewport"
+  },
+  {
+   "hash": "ca71c6c",
+   "date": "2026-11-04",
+   "subject": "Move Settings and custom-rule management out of Protection into Blocking sections"
+  },
+  {
+   "hash": "a347392",
+   "date": "2026-11-04",
+   "subject": "Clean up specification screen imports"
+  },
+  {
+   "hash": "b3195ec",
+   "date": "2026-11-04",
+   "subject": "Make theme selection mutually exclusive in the settings preview"
+  },
+  {
+   "hash": "a4f6b38",
+   "date": "2026-11-04",
+   "subject": "Refresh installed app list on return and on demand"
+  },
+  {
+   "hash": "3f67dca",
+   "date": "2026-11-04",
+   "subject": "Protect essential Android packages from app-level locking"
+  },
+  {
+   "hash": "8b7d791",
+   "date": "2026-11-04",
+   "subject": "Declare package visibility for the complete installed-app list"
+  },
+  {
+   "hash": "a93f516",
+   "date": "2026-11-04",
+   "subject": "List installed applications beyond launcher-only apps"
+  },
+  {
+   "hash": "c68d409",
+   "date": "2026-11-04",
+   "subject": "Update in-app help map for unified navigation"
+  },
+  {
+   "hash": "0ffefdc",
+   "date": "2026-11-04",
+   "subject": "Update in-app help map for unified navigation"
+  },
+  {
+   "hash": "eabc74a",
+   "date": "2026-11-04",
+   "subject": "Update UI navigation tests for the unified five-tab layout"
+  },
+  {
+   "hash": "0300825",
+   "date": "2026-11-04",
+   "subject": "Load saved navigation preference when opening the main app"
+  },
+  {
+   "hash": "e0a8590",
+   "date": "2026-11-04",
+   "subject": "Persist navigation layout preference locally"
+  },
+  {
+   "hash": "820aa71",
+   "date": "2026-11-04",
+   "subject": "Connect language selection to existing app locale support"
+  },
+  {
+   "hash": "d7db7da",
+   "date": "2026-11-04",
+   "subject": "Align app blocking method choices in app details"
+  },
+  {
+   "hash": "a3cb2c7",
+   "date": "2026-11-04",
+   "subject": "Refine blocked screen with persistent Back handling and compact Home action"
+  },
+  {
+   "hash": "5a2f0b3",
+   "date": "2026-11-04",
+   "subject": "Implement selectable side, bottom and top navigation layouts"
+  },
+  {
+   "hash": "e5bb1d2",
+   "date": "2026-11-04",
+   "subject": "Make navigation layout preference shared with main scaffold"
+  },
+  {
+   "hash": "134fe2f",
+   "date": "2026-11-04",
+   "subject": "Make per-app detail screen scroll on compact devices"
+  },
+  {
+   "hash": "72f52a9",
+   "date": "2026-11-04",
+   "subject": "Fix composable resource lookup in catalog search"
+  },
+  {
+   "hash": "ff89321",
+   "date": "2026-11-04",
+   "subject": "Connect system settings catalog and custom keywords to existing controls"
+  },
+  {
+   "hash": "c299ac2",
+   "date": "2026-11-04",
+   "subject": "Add per-app detail screen with blocking method and extra settings tabs"
+  },
+  {
+   "hash": "4175028",
+   "date": "2026-11-04",
+   "subject": "Constrain nested detail screens to available height"
+  },
+  {
+   "hash": "3150f8a",
+   "date": "2026-11-04",
+   "subject": "Polish full-screen scrolling and add visible back navigation"
+  },
+  {
+   "hash": "c2f98b2",
+   "date": "2026-11-04",
+   "subject": "Fix scrolling content sizing in specification hubs"
+  },
+  {
+   "hash": "cafb7a5",
+   "date": "2026-11-04",
+   "subject": "Add labels for unified navigation"
+  },
+  {
+   "hash": "a9d5092",
+   "date": "2026-11-04",
+   "subject": "Add labels for unified navigation"
+  },
+  {
+   "hash": "5eae741",
+   "date": "2026-11-04",
+   "subject": "Align tab identifiers with unified navigation"
+  },
+  {
+   "hash": "fc86fc0",
+   "date": "2026-11-04",
+   "subject": "Replace main navigation with spec-first app structure"
+  },
+  {
+   "hash": "fa76393",
+   "date": "2026-11-04",
+   "subject": "Add UI-first specification screens"
+  },
+  {
+   "hash": "42324b1",
+   "date": "2026-11-03",
+   "subject": "Delete archion"
+  },
+  {
+   "hash": "9f64ed9",
+   "date": "2026-11-03",
+   "subject": "Create archion"
+  },
+  {
+   "hash": "3f5d4ed",
+   "date": "2026-11-03",
+   "subject": "Add configured-rule status to Store"
+  },
+  {
+   "hash": "2136630",
+   "date": "2026-11-03",
+   "subject": "Fix final regression tests to use Store API"
+  },
+  {
+   "hash": "facf954",
+   "date": "2026-11-03",
+   "subject": "Add final protection lifecycle regression tests"
+  },
+  {
+   "hash": "a65371f",
+   "date": "2026-11-03",
+   "subject": "Use AOSP emulator to avoid Google launcher crash"
+  },
+  {
+   "hash": "2032d1e",
+   "date": "2026-11-03",
+   "subject": "Import Bitmap for walkthrough screenshots"
+  },
+  {
+   "hash": "1c0c70c",
+   "date": "2026-11-03",
+   "subject": "Capture screenshots for each walkthrough screen"
+  },
+  {
+   "hash": "f83c74b",
+   "date": "2026-11-03",
+   "subject": "Wait for launch overlay to disappear in UI tests"
+  },
+  {
+   "hash": "524ebec",
+   "date": "2026-11-02",
+   "subject": "Record only the dedicated UI walkthrough"
+  },
+  {
+   "hash": "2772ae1",
+   "date": "2026-11-02",
+   "subject": "Avoid false API 23 policy verification errors"
+  },
+  {
+   "hash": "9a86305",
+   "date": "2026-11-02",
+   "subject": "Fix API 23 restriction verification"
+  },
+  {
+   "hash": "cedc4d3",
+   "date": "2026-11-02",
+   "subject": "Fix Android API compatibility for minSdk 23"
+  },
+  {
+   "hash": "8992291",
+   "date": "2026-11-02",
+   "subject": "Fix Android API compatibility for minSdk 23"
+  },
+  {
+   "hash": "0fc5d75",
+   "date": "2026-11-02",
+   "subject": "Fix Android API compatibility for minSdk 23"
+  },
+  {
+   "hash": "8809340",
+   "date": "2026-11-02",
+   "subject": "ci: run comprehensive Android validation"
+  },
+  {
+   "hash": "ce288b0",
+   "date": "2026-11-02",
+   "subject": "Avoid running JVM unit tests twice in CI"
+  },
+  {
+   "hash": "00e957e",
+   "date": "2026-11-02",
+   "subject": "Run JVM unit tests in CI before building APK"
+  },
+  {
+   "hash": "dfaef23",
+   "date": "2026-11-02",
+   "subject": "Always restore policy enforcement after owner release attempts"
+  },
+  {
+   "hash": "f415e9e",
+   "date": "2026-11-02",
+   "subject": "Fail closed on unsafe root owner-file removal"
+  },
+  {
+   "hash": "fe8bfdf",
+   "date": "2026-11-02",
+   "subject": "Make policy enforcement errors observable to the UI"
+  },
+  {
+   "hash": "af5de07",
+   "date": "2026-11-02",
+   "subject": "Fail closed when stale uninstall-block status cannot be queried"
+  },
+  {
+   "hash": "4702ca4",
+   "date": "2026-11-02",
+   "subject": "Show system policy enforcement failures on Home"
+  },
+  {
+   "hash": "235e1f5",
+   "date": "2026-11-02",
+   "subject": "Verify all restrictions are cleared before owner release"
+  },
+  {
+   "hash": "dda1ef1",
+   "date": "2026-11-02",
+   "subject": "Report and verify device policy application failures"
+  },
+  {
+   "hash": "88db2af",
+   "date": "2026-11-02",
+   "subject": "Avoid blocking UI while verifying admin removal"
+  },
+  {
+   "hash": "d206ba0",
+   "date": "2026-11-02",
+   "subject": "Fail emulator run when screen recording is missing or invalid"
+  },
+  {
+   "hash": "8516aaf",
+   "date": "2026-11-02",
+   "subject": "Add a human-paced emulator walkthrough recording test"
+  },
+  {
+   "hash": "caf209c",
+   "date": "2026-11-02",
+   "subject": "Write emulator recording to writable temp directory"
+  },
+  {
+   "hash": "980eea7",
+   "date": "2026-11-02",
+   "subject": "Fix remote screenrecord PID capture"
+  },
+  {
+   "hash": "0ff884d",
+   "date": "2026-11-02",
+   "subject": "Reliably stop and collect emulator screen recording"
+  },
+  {
+   "hash": "41633ed",
+   "date": "2026-11-02",
+   "subject": "Fix protection tab UI test landmark"
+  },
+  {
+   "hash": "4d130f8",
+   "date": "2026-11-02",
+   "subject": "Fix Compose test rule node query imports"
+  },
+  {
+   "hash": "a63e62b",
+   "date": "2026-11-02",
+   "subject": "Publish emulator UI recording as artifact"
+  },
+  {
+   "hash": "007db82",
+   "date": "2026-11-02",
+   "subject": "Record emulator UI test video"
+  },
+  {
+   "hash": "a01b870",
+   "date": "2026-11-02",
+   "subject": "Fix Compose UI test node queries"
+  },
+  {
+   "hash": "2571d36",
+   "date": "2026-11-02",
+   "subject": "Add Android emulator UI tests to GitHub Actions"
+  },
+  {
+   "hash": "190fee5",
+   "date": "2026-11-02",
+   "subject": "InstallerScreen: Magen's approved uninstall exception needs explicit uninstall evidence"
+  },
+  {
+   "hash": "c67f6b7",
+   "date": "2026-11-01",
+   "subject": "Stage 1c findings 1-3: own approved uninstall, approval window after reboot, TimesTab"
+  },
+  {
+   "hash": "63eaab2",
+   "date": "2026-11-01",
+   "subject": "Stage 1c: harden uninstall-screen detection, reboot-safe time windows, safe PIN checks"
+  },
+  {
+   "hash": "ab2ca4f",
+   "date": "2026-11-01",
+   "subject": "Stage 1b: extract custom-keyword parsing into pure core.CustomKeyword, add tests"
+  },
+  {
+   "hash": "4b915b1",
+   "date": "2026-11-01",
+   "subject": "Test infra 1a fix: relax restriction-key test, scope CI error reporting"
+  },
+  {
+   "hash": "8567f9f",
+   "date": "2026-11-01",
+   "subject": "Test infra 1a: JUnit and pure-logic tests for Catalog, CI unit-test step"
+  },
+  {
+   "hash": "1e86ba7",
+   "date": "2026-10-29",
+   "subject": "Redesign 2/5: Apps and Times"
+  },
+  {
+   "hash": "f8c227f",
+   "date": "2026-10-29",
+   "subject": "Redesign 1/5: design system, Home dashboard, new tab order"
+  },
+  {
+   "hash": "29722e2",
+   "date": "2026-10-28",
+   "subject": "Fix: status wording, uninstall-cancel notice, Keeper verification, UI hardening"
+  },
+  {
+   "hash": "8315092",
+   "date": "2026-10-28",
+   "subject": "Fix: removal window, trip window, ownership verification, status wording, notification ask, versionCode"
+  },
+  {
+   "hash": "76da47a",
+   "date": "2026-10-28",
+   "subject": "Stage 8: polish - fix line breaks in help strings, align Hebrew names, accessibility labels, LTR package names, drop stale unused keys"
+  },
+  {
+   "hash": "5e63dc1",
+   "date": "2026-10-28",
+   "subject": "Fix device-admin button on the Protection tab; explicit admin/owner status lines"
+  },
+  {
+   "hash": "64e8e1f",
+   "date": "2026-10-27",
+   "subject": "Stage 7: help by topic inside the existing guide screen, accurate status explanations, menu references updated"
+  },
+  {
+   "hash": "6d251e8",
+   "date": "2026-10-27",
+   "subject": "Stage 6: reorganise the More tab into app security, permissions, guides, release and recovery, language"
+  },
+  {
+   "hash": "33bb7b9",
+   "date": "2026-10-27",
+   "subject": "Stage 5: grouped Protection tab with real per-option state, dependency warnings, self-protection moved here"
+  },
+  {
+   "hash": "eb9cf69",
+   "date": "2026-10-27",
+   "subject": "Stage 4 (honest part): Times screen shows the real time-based state and states that schedules/profiles do not exist yet"
+  },
+  {
+   "hash": "2e3307f",
+   "date": "2026-10-27",
+   "subject": "Stage 3: apps tab with filters, package-name search, summary, empty states and confirmed bulk select/deselect of shown apps"
+  },
+  {
+   "hash": "2813952",
+   "date": "2026-10-27",
+   "subject": "Stage 2: smart Home screen with real protection state and a 'Protection check' button"
+  },
+  {
+   "hash": "6c17110",
+   "date": "2026-10-26",
+   "subject": "Always show the three Device Owner release actions; disabled with a note when Magen is not the owner"
+  },
+  {
+   "hash": "34b5d12",
+   "date": "2026-10-26",
+   "subject": "Stage 1: five-tab navigation (Home, Apps, Times, Protection, More) with Advanced protection sub-screen"
+  },
+  {
+   "hash": "1f8c926",
+   "date": "2026-10-26",
+   "subject": "Scrollable PIN pad on short screens, wrapping language chips, Settings tab icon/label"
+  },
+  {
+   "hash": "99f1767",
+   "date": "2026-10-26",
+   "subject": "Hide the normal Device Owner removal on phones where it fails (missing telephony provider)"
+  },
+  {
+   "hash": "3939c2a",
+   "date": "2026-10-26",
+   "subject": "Ask for the code on every return, harden app relock, alert on device-admin loss, Keeper always lists targets"
+  },
+  {
+   "hash": "cd8ff47",
+   "date": "2026-10-25",
+   "subject": "Fix: stop Strong mode from leaving a persistent uninstall block behind"
+  },
+  {
+   "hash": "2d16ab2",
+   "date": "2026-10-24",
+   "subject": "Verify the device-admin record is gone before opening uninstall, and show the system state on failure"
+  },
+  {
+   "hash": "9018695",
+   "date": "2026-10-23",
+   "subject": "Fix duplicate ic_bg resource in the keeper module"
+  }
+ ]
+}

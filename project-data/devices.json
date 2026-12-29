@@ -1,0 +1,68 @@
+[
+  {
+    "id": "DV-001",
+    "name": "אמולטור CI (GitHub Actions)",
+    "kind": "emulator",
+    "vendor": "Google (AVD)",
+    "model": "x86_64 default image",
+    "android": "14 (API 34)",
+    "magen_version": "עדכני בענף design/google-magen",
+    "tested_on": "2026-12-28",
+    "features_tested": [
+      "F-008",
+      "F-010",
+      "F-011",
+      "F-012",
+      "F-014",
+      "F-015",
+      "F-020",
+      "F-025"
+    ],
+    "results": "ראו tests.json: 69 בדיקות אמולטור",
+    "known_issues": [
+      "אינו Device Owner",
+      "אינו מייצג יצרנים"
+    ],
+    "still_required": [
+      "כל אחד מהפריטים תחת 'לא אומת' בכרטיסי היכולות"
+    ]
+  },
+  {
+    "id": "DV-002",
+    "name": "אמולטור Android 16 (של המשתמש; Issues #7/#8)",
+    "kind": "emulator",
+    "vendor": "Google (AVD)",
+    "model": "לא ידוע",
+    "android": "16",
+    "magen_version": "לא ידוע",
+    "tested_on": "2026-12-25/26 (תאריכי פתיחת Issues #7 ו-#8)",
+    "features_tested": [
+      "F-007",
+      "F-027"
+    ],
+    "results": "שתי תקלות דווחו ידנית: #7 (רשימת סוללה כללית נחסמה), #8 (חסימת נקודה חמה לא פעלה). אין לוג מצורף.",
+    "known_issues": [
+      "#7: תוקן בקוד, לא אומת",
+      "#8: לוגיקת התאמה שונתה, כותרת בפועל לא ידועה"
+    ],
+    "still_required": [
+      "בדיקה חוזרת של #7 ו-#8 (K-002, K-003)"
+    ]
+  },
+  {
+    "id": "DV-003",
+    "name": "BF88 (נגן Android 12, MTK) - יעד מרכזי",
+    "kind": "real",
+    "vendor": "לא ידוע",
+    "model": "BF88",
+    "android": "12 (API 31)",
+    "magen_version": "-",
+    "tested_on": null,
+    "features_tested": [],
+    "results": "לא נבדק. אין ראיות לבדיקה על מכשיר זה. על פי הנחיות העבודה אין להתקין עליו בלי אישור.",
+    "known_issues": [],
+    "still_required": [
+      "כל היכולות הרשומות כ'דורש מכשיר' (K-007)"
+    ]
+  }
+]

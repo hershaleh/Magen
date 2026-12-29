@@ -1,0 +1,276 @@
+[
+  {
+    "id": "K-001",
+    "title": "ליצור keystore חתימה ו-4 סודות ב-GitHub Actions",
+    "status": "awaiting_user",
+    "priority": "P0",
+    "owner": "user",
+    "description": "לפי docs/signing.md: MAGEN_KEYSTORE_BASE64/PASSWORD/KEY_ALIAS/KEY_PASSWORD. עד אז release-build אדום בכוונה ואין APK חתום.",
+    "features": [
+      "F-026"
+    ],
+    "issues": [],
+    "risks": [
+      "R-011"
+    ],
+    "decisions": [],
+    "depends_on": [],
+    "awaiting": "פעולת המשתמש בלבד (סודות אינם נכנסים ל-Git)"
+  },
+  {
+    "id": "K-002",
+    "title": "בדיקת מכשיר אמיתי לתיקון Issue #7 (פטור סוללה)",
+    "status": "awaiting_user",
+    "priority": "P1",
+    "owner": "user",
+    "description": "הוראות בדיקה ב-docs/audit-stage9-4.md. אין לסגור לפני אימות.",
+    "features": [
+      "F-025"
+    ],
+    "issues": [
+      7
+    ],
+    "risks": [],
+    "decisions": [
+      "D-002"
+    ],
+    "depends_on": [],
+    "awaiting": "אימות במכשיר אמיתי"
+  },
+  {
+    "id": "K-003",
+    "title": "בדיקת Android 16 בעברית לתיקון Issue #8 (התאמת 'מכיל')",
+    "status": "awaiting_user",
+    "priority": "P1",
+    "owner": "user",
+    "description": "אימות כותרות ההגדרות האמיתיות בעברית; הלוגיקה נבדקה ביחידות בלבד.",
+    "features": [
+      "F-007",
+      "F-008"
+    ],
+    "issues": [
+      8
+    ],
+    "risks": [],
+    "decisions": [
+      "D-001",
+      "D-003"
+    ],
+    "depends_on": [],
+    "awaiting": "אימות במכשיר אמיתי"
+  },
+  {
+    "id": "K-004",
+    "title": "מעקב אחר בדיקת הווילון הלא-יציבה",
+    "status": "in_progress",
+    "priority": "P2",
+    "owner": "claude",
+    "description": "aSystemWindowOverTheAppDoesNotRemoveOrMoveTheCover נכשלה 3/25 פעם אחת. אין תיקון מומצא; אם חוזרת — לנתח עקבות לפני שינוי קוד.",
+    "features": [
+      "F-010"
+    ],
+    "issues": [],
+    "risks": [
+      "R-006"
+    ],
+    "decisions": [
+      "D-004"
+    ],
+    "depends_on": []
+  },
+  {
+    "id": "K-005",
+    "title": "להכריע בסטייה D-008 (התאמת קידומות/סיומות עברית)",
+    "status": "awaiting_user",
+    "priority": "P2",
+    "owner": "user",
+    "description": "המשתמש לא אישר את הסטייה מהתאמה בסאבסטרינג טהור.",
+    "features": [
+      "F-008"
+    ],
+    "issues": [
+      8
+    ],
+    "risks": [],
+    "decisions": [
+      "D-008"
+    ],
+    "depends_on": [],
+    "awaiting": "החלטת מוצר"
+  },
+  {
+    "id": "K-006",
+    "title": "למיין את רעיונות Antigravity (95 פריטים) — החלטה לכל רעיון",
+    "status": "awaiting_user",
+    "priority": "P1",
+    "owner": "user",
+    "description": "כל רעיון ב-ideas.json במצב 'pending'. המערכת מציגה המלצות סוכן בלבד; אין הוספה אוטומטית לתוכנית.",
+    "features": [],
+    "issues": [],
+    "risks": [],
+    "decisions": [
+      "D-009"
+    ],
+    "depends_on": [],
+    "awaiting": "החלטות המשתמש"
+  },
+  {
+    "id": "K-007",
+    "title": "מעבר אימות מלא על BF88 (מכשיר אמיתי)",
+    "status": "todo",
+    "priority": "P0",
+    "owner": "user",
+    "description": "מגן לא הותקנה אי-פעם על מכשיר אמיתי. נדרש תכנון בטוח (בלי Factory Reset / בלי ניסויים מסוכנים בלי אישור).",
+    "features": [
+      "F-016",
+      "F-017",
+      "F-018",
+      "F-019"
+    ],
+    "issues": [],
+    "risks": [
+      "R-001",
+      "R-005"
+    ],
+    "decisions": [],
+    "depends_on": [],
+    "awaiting": "תוכנית בדיקה מאושרת"
+  },
+  {
+    "id": "K-008",
+    "title": "להכריע בגורל PRs פתוחים ישנים #4, #5, #6",
+    "status": "awaiting_user",
+    "priority": "P3",
+    "owner": "user",
+    "description": "ענפי פיצ'רים ישנים פתוחים; לא נסגרו ולא מוזגו.",
+    "features": [],
+    "issues": [],
+    "risks": [],
+    "decisions": [],
+    "depends_on": [],
+    "awaiting": "החלטת המשתמש"
+  },
+  {
+    "id": "K-009",
+    "title": "להוסיף את מסמך האפיון המרכזי למאגר",
+    "status": "awaiting_user",
+    "priority": "P1",
+    "owner": "user",
+    "description": "המסמך (S-002) אינו במאגר; כל הטענות עליו הן מדוח/שיחה. נדרש הקובץ.",
+    "features": [],
+    "issues": [],
+    "risks": [],
+    "decisions": [],
+    "depends_on": [],
+    "awaiting": "קובץ מהמשתמש"
+  },
+  {
+    "id": "K-010",
+    "title": "להפעיל GitHub Pages לפרסום האתר (אם רוצים)",
+    "status": "awaiting_user",
+    "priority": "P3",
+    "owner": "user",
+    "description": "לא הופעל. שימו לב: במאגר ציבורי האתר יהיה ציבורי (ראו K-012).",
+    "features": [],
+    "issues": [],
+    "risks": [
+      "R-012"
+    ],
+    "decisions": [
+      "D-007"
+    ],
+    "depends_on": [],
+    "awaiting": "החלטת המשתמש"
+  },
+  {
+    "id": "K-011",
+    "title": "סנכרון מתוזמן של נתוני GitHub ל-generated/",
+    "status": "todo",
+    "priority": "P3",
+    "owner": "claude",
+    "description": "ה-workflow pm-site.yml מתאים להרצה ידנית ובדחיפה; סנכרון מתוזמן דורש אישור (לא הופעל).",
+    "features": [],
+    "issues": [],
+    "risks": [],
+    "decisions": [],
+    "depends_on": []
+  },
+  {
+    "id": "K-012",
+    "title": "להכריע אם נתוני איומים/עקיפות והרעיונות שייכים למאגר ציבורי",
+    "status": "awaiting_user",
+    "priority": "P0",
+    "owner": "user",
+    "description": "המאגר ציבורי. מערכת הניהול כוללת מודל איומים ומחקר עקיפות ברמת המסמכים הקיימים ללא מתכוני ניצול. יש להחליט אם להעביר למאגר פרטי.",
+    "features": [],
+    "issues": [],
+    "risks": [
+      "R-012"
+    ],
+    "decisions": [
+      "D-007"
+    ],
+    "depends_on": [],
+    "awaiting": "החלטת המשתמש"
+  },
+  {
+    "id": "K-191",
+    "title": "שלב 9.1 — ממצאי ביקורת ראשונים (בוצע)",
+    "status": "done",
+    "priority": "P2",
+    "owner": "claude",
+    "description": "ראו docs/audit-stage9-1.md",
+    "features": [],
+    "issues": [],
+    "risks": [],
+    "decisions": [],
+    "depends_on": [],
+    "commit": "8898d54",
+    "date": "2026-12-24"
+  },
+  {
+    "id": "K-192",
+    "title": "שלב 9.2 (בוצע)",
+    "status": "done",
+    "priority": "P2",
+    "owner": "claude",
+    "description": "ראו docs/audit-stage9-2.md",
+    "features": [],
+    "issues": [],
+    "risks": [],
+    "decisions": [],
+    "depends_on": [],
+    "commit": "dd58cb2",
+    "date": "2026-12-25"
+  },
+  {
+    "id": "K-193",
+    "title": "שלב 9.3 (בוצע)",
+    "status": "done",
+    "priority": "P2",
+    "owner": "claude",
+    "description": "ראו docs/audit-stage9-3.md",
+    "features": [],
+    "issues": [],
+    "risks": [],
+    "decisions": [],
+    "depends_on": [],
+    "commit": "28bddef",
+    "date": "2026-12-26"
+  },
+  {
+    "id": "K-194",
+    "title": "שלב 9.4 — צירים לא יציבים, Issues #7/#8 (בוצע)",
+    "status": "done",
+    "priority": "P2",
+    "owner": "claude",
+    "description": "ראו docs/audit-stage9-4.md",
+    "features": [],
+    "issues": [],
+    "risks": [],
+    "decisions": [],
+    "depends_on": [],
+    "commit": "81d4b3e",
+    "date": "2026-12-28"
+  }
+]

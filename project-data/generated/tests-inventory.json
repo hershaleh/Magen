@@ -1,0 +1,345 @@
+{
+ "generated_at": "2026-12-29T06:54:44+00:00",
+ "repo_head": "81d4b3e799faed93da79cc1bcac01dde0d1f97c1",
+ "tool": "sync_code.py",
+ "files": [
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/AppSuspenderDeviceTest.kt",
+   "kind": "androidTest",
+   "tests": 8
+  },
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/MagenUiTest.kt",
+   "kind": "androidTest",
+   "tests": 20
+  },
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/OcrIntegrationTest.kt",
+   "kind": "androidTest",
+   "tests": 10
+  },
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/PartnerApprovalDeviceTest.kt",
+   "kind": "androidTest",
+   "tests": 6
+  },
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/ScreenBlockingIntegrationTest.kt",
+   "kind": "androidTest",
+   "tests": 8
+  },
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/ScreenshotOnFailureRule.kt",
+   "kind": "androidTest",
+   "tests": 0
+  },
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/VideoOcrIntegrationTest.kt",
+   "kind": "androidTest",
+   "tests": 9
+  },
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/VpnIntegrationTest.kt",
+   "kind": "androidTest",
+   "tests": 8
+  },
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/fixture/Bus.java",
+   "kind": "androidTest",
+   "tests": 0
+  },
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/fixture/DnsProbeReceiver.java",
+   "kind": "androidTest",
+   "tests": 0
+  },
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/fixture/FixtureActivity.java",
+   "kind": "androidTest",
+   "tests": 0
+  },
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/fixture/HomeFixtureActivity.java",
+   "kind": "androidTest",
+   "tests": 0
+  },
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/fixture/OcrFixtureActivity.java",
+   "kind": "androidTest",
+   "tests": 0
+  },
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/fixture/SecureOcrFixtureActivity.java",
+   "kind": "androidTest",
+   "tests": 0
+  },
+  {
+   "path": "Magen/app/src/androidTest/java/app/magen/lock/fixture/VideoFixtureActivity.java",
+   "kind": "androidTest",
+   "tests": 0
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/BatteryExemptionTest.kt",
+   "kind": "unit",
+   "tests": 2
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/CatalogDataTest.kt",
+   "kind": "unit",
+   "tests": 11
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/CatalogNormTest.kt",
+   "kind": "unit",
+   "tests": 10
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/RuleStoreTest.kt",
+   "kind": "unit",
+   "tests": 9
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/ScreenRuleStoreTest.kt",
+   "kind": "unit",
+   "tests": 7
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/SelfProtectStoreTest.kt",
+   "kind": "unit",
+   "tests": 7
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/StoreTest.kt",
+   "kind": "unit",
+   "tests": 29
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/AppEnforcerTest.kt",
+   "kind": "unit",
+   "tests": 32
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/AppPolicyEngineTest.kt",
+   "kind": "unit",
+   "tests": 11
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/AuditFindingsTest.kt",
+   "kind": "unit",
+   "tests": 11
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/BackupFormatTest.kt",
+   "kind": "unit",
+   "tests": 13
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/BlockEngineTest.kt",
+   "kind": "unit",
+   "tests": 13
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/BlockScheduleTest.kt",
+   "kind": "unit",
+   "tests": 13
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/CivilDateTest.kt",
+   "kind": "unit",
+   "tests": 3
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/CredentialTest.kt",
+   "kind": "unit",
+   "tests": 10
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/CustomKeywordTest.kt",
+   "kind": "unit",
+   "tests": 9
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/DeadlineTest.kt",
+   "kind": "unit",
+   "tests": 29
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/ExtraPolicyTest.kt",
+   "kind": "unit",
+   "tests": 17
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/ExtrasTest.kt",
+   "kind": "unit",
+   "tests": 8
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/HebrewCalendarTest.kt",
+   "kind": "unit",
+   "tests": 5
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/InstallerScreenTest.kt",
+   "kind": "unit",
+   "tests": 48
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/JewishTimesTest.kt",
+   "kind": "unit",
+   "tests": 16
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/KeywordMatchTest.kt",
+   "kind": "unit",
+   "tests": 24
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/NetFilterTest.kt",
+   "kind": "unit",
+   "tests": 28
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/NetWiringTest.kt",
+   "kind": "unit",
+   "tests": 11
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/NodeReleaseTest.kt",
+   "kind": "unit",
+   "tests": 4
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/OcrWiringTest.kt",
+   "kind": "unit",
+   "tests": 12
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/PackageNamesTest.kt",
+   "kind": "unit",
+   "tests": 5
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/QuotaTest.kt",
+   "kind": "unit",
+   "tests": 18
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/ReleaseFlowTest.kt",
+   "kind": "unit",
+   "tests": 9
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/ReleaseWiringTest.kt",
+   "kind": "unit",
+   "tests": 6
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/RuleCodecTest.kt",
+   "kind": "unit",
+   "tests": 10
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/RuleRunnerTest.kt",
+   "kind": "unit",
+   "tests": 20
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/SafetyDiagnosticsTest.kt",
+   "kind": "unit",
+   "tests": 22
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/SafetyGateTest.kt",
+   "kind": "unit",
+   "tests": 22
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/ScreenRuleCodecTest.kt",
+   "kind": "unit",
+   "tests": 5
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/ScreenRuleEngineTest.kt",
+   "kind": "unit",
+   "tests": 35
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/ScreenRuleTestKit.kt",
+   "kind": "unit",
+   "tests": 0
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/ScreenRulesTest.kt",
+   "kind": "unit",
+   "tests": 19
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/ScreenWiringTest.kt",
+   "kind": "unit",
+   "tests": 4
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/SecurityLogTest.kt",
+   "kind": "unit",
+   "tests": 17
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/SelfGuardTest.kt",
+   "kind": "unit",
+   "tests": 13
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/SignatureBuilderTest.kt",
+   "kind": "unit",
+   "tests": 7
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/Stage93Test.kt",
+   "kind": "unit",
+   "tests": 8
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/Stage94Test.kt",
+   "kind": "unit",
+   "tests": 1
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/StateCodecTest.kt",
+   "kind": "unit",
+   "tests": 5
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/TrustedClockTest.kt",
+   "kind": "unit",
+   "tests": 11
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/UpdateCheckTest.kt",
+   "kind": "unit",
+   "tests": 5
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/VideoSequenceTest.kt",
+   "kind": "unit",
+   "tests": 20
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/VideoStopTest.kt",
+   "kind": "unit",
+   "tests": 4
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/VisualEnforcementTest.kt",
+   "kind": "unit",
+   "tests": 14
+  },
+  {
+   "path": "Magen/app/src/test/java/app/magen/lock/core/VisualTextTest.kt",
+   "kind": "unit",
+   "tests": 42
+  }
+ ],
+ "unit_tests": 714,
+ "android_tests": 69,
+ "note": "ספירת @Test בקוד המקור (לא תוצאות ריצה). תוצאות ריצה: tests.json + generated/github.json."
+}

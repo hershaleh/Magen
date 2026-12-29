@@ -1,0 +1,35 @@
+name: PM site checks
+# Checks the project-management data and site only. Does not publish anything and needs no secrets.
+on:
+  push:
+    paths: ['project-data/**','project-management/**','.github/workflows/pm-site.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Validate data (ids, links, enums, honesty rules)
+        run: python3 project-management/scripts/validate.py
+      - name: Validator negative tests
+        run: python3 project-management/tests/validate_test.py
+      - name: Bundle is up to date with project-data
+        run: |
+          cp project-management/site/data/bundle.json /tmp/committed.json
+          python3 project-management/scripts/build.py
+          python3 - <<'PY'
+          import json
+          a=json.load(open('/tmp/committed.json')); b=json.load(open('project-management/site/data/bundle.json'))
+          for d in (a,b): d.pop('meta',None)
+          assert a==b, 'bundle.json is stale: run python3 project-management/scripts/build.py and commit'
+          print('bundle up to date')
+          PY
+      - name: Site end-to-end test (Chromium)
+        run: |
+          pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 project-management/tests/site_test.py

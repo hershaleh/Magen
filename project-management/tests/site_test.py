@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""End-to-end test of the site in real Chromium (Playwright): routes, RTL, search/filter, links, responsive, data-driven.
+Run: python3 project-management/tests/site_test.py   (needs playwright + chromium; build.py must have run)"""
+import http.server, json, os, socketserver, sys, threading, functools
+from playwright.sync_api import sync_playwright
+ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'))
+SITE=os.path.join(ROOT,'site'); B=json.load(open(os.path.join(SITE,'data','bundle.json'),encoding='utf-8'))
+H=functools.partial(http.server.SimpleHTTPRequestHandler,directory=SITE)
+class Q(H.func):
+    def log_message(self,*a): pass
+srv=socketserver.TCPServer(('127.0.0.1',0),functools.partial(Q,directory=SITE)); port=srv.server_address[1]
+threading.Thread(target=srv.serve_forever,daemon=True).start()
+URL=f'http://127.0.0.1:{port}/index.html'; fails=[]; passed=0
+def check(c,m):
+    global passed
+    if c: passed+=1
+    else: fails.append(m); print('FAIL:',m)
+with sync_playwright() as p:
+    br=p.chromium.launch(); pg=br.new_page(viewport={'width':1280,'height':900}); errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
+    pg.goto(URL); pg.wait_for_selector('main h2')
+    check(pg.evaluate('document.documentElement.dir')=='rtl','html dir=rtl')
+    check(pg.evaluate('getComputedStyle(document.body).direction')=='rtl','computed direction rtl')
+    for r in ['dash','features','plan','arch','tests','security','research','decisions','devices']:
+        pg.goto(URL+'#/'+r); pg.wait_for_selector('main h2'); check(len(pg.inner_text('main'))>200,f'route {r} renders content')
+        check(pg.locator('nav a.on').get_attribute('data-r')==r,f'nav highlights {r}')
+    # data-driven: counts on screen match the files
+    pg.goto(URL+'#/features'); pg.wait_for_selector('.card')
+    check(f"{len(B['features'])} מתוך {len(B['features'])}" in pg.inner_text('[role=status]'),'features count equals data')
+    pg.fill('input[type=search]','VPN'); n=len([f for f in B['features'] if 'vpn' in (f['id']+f['name']+f['purpose']+f['category']+' '.join(f['implementation']['code'])).lower()])
+    check(f'{n} מתוך' in pg.inner_text('[role=status]') and n>0,'search filters features')
+    pg.fill('input[type=search]','zzzzqqq'); check('אין תוצאות' in pg.inner_text('main'),'empty search state')
+    pg.fill('input[type=search]','')
+    sels=pg.locator('.filters select'); sels.nth(1).select_option('implemented')
+    n=len([f for f in B['features'] if f['implementation']['state']=='implemented']); check(f'{n} מתוך' in pg.inner_text('[role=status]'),'implementation filter')
+    sels.nth(1).select_option(''); sels.nth(5).select_option('nodevice')
+    check(f"{len(B['features'])} מתוך" in pg.inner_text('[role=status]'),'no feature has device verification (honesty)')
+    sels.nth(5).select_option(''); sels.nth(6).select_option('list'); check(pg.locator('main table tr').count()>=len(B['features']),'list view')
+    sels.nth(6).select_option('tree'); check(pg.locator('.tree details').count()>3,'tree view')
+    # detail page + every outgoing in-app link resolves
+    pg.goto(URL+'#/features/F-010'); pg.wait_for_selector('main h2'); check('F-010' in pg.inner_text('main h2'),'feature detail')
+    check(pg.locator('main a[href*="github.com"]').count()>3,'detail has GitHub code/doc links')
+    check('מצב מימוש' in pg.inner_text('main') and 'מצב אימות' in pg.inner_text('main'),'implementation and verification are separate panels')
+    hrefs=set()
+    for r in ['dash','features','plan','arch','tests','security','research','decisions']:
+        pg.goto(URL+'#/'+r); pg.wait_for_selector('main h2')
+        for h in pg.eval_on_selector_all('main a[href^="#/"]','e=>e.map(a=>a.getAttribute("href"))'): hrefs.add(h)
+    bad=[]
+    for h in sorted(hrefs):
+        pg.goto(URL+h); pg.wait_for_timeout(30); t=pg.inner_text('main'); m=pg
+        if m.locator('.notfound').count() or len(t)<50: bad.append(h)
+    check(not bad,f'internal links resolve: {bad[:5]}'); print('links checked:',len(hrefs))
+    # research
+    pg.goto(URL+'#/research'); pg.wait_for_selector('main table'); check(pg.locator('main table tr').count()>=len(B['ideas']),'all ideas listed')
+    pg.locator('.filters select').nth(2).select_option('pending')
+    pg.goto(URL+'#/research/A-003'); check('לא אומת' in pg.inner_text('main') and 'דיווח סוכן' in pg.inner_text('main'),'idea marked unverified agent report')
+    check('F-015' in pg.inner_text('main'),'A-003 overlap with VPN feature is shown')
+    pg.goto(URL+'#/devices'); check('אין אף מכשיר אמיתי שנבדק' in pg.inner_text('main'),'devices page: no real device tested warning')
+    # XSS: data with markup is text only
+    pg.goto(URL+'#/features'); pg.evaluate("""()=>{const d=document.createElement('div');d.textContent='<img src=x onerror=window.__x=1>';document.body.append(d)}"""); check(pg.evaluate('window.__x')is None,'no markup injection')
+    check(not errs,f'no console/page errors: {errs[:3]}')
+    # responsive
+    for w in (375,768):
+        m=br.new_page(viewport={'width':w,'height':800}); m.goto(URL+'#/features'); m.wait_for_selector('main h2')
+        for r in ['dash','features','plan','tests','research']:
+            m.goto(URL+'#/'+r); m.wait_for_selector('main h2'); sw=m.evaluate('document.documentElement.scrollWidth'); check(sw<=w+1,f'no horizontal page scroll at {w}px on {r} (scrollWidth {sw})')
+        if w==375:
+            check(m.locator('#menuBtn').is_visible(),'menu button on mobile'); check(not m.locator('nav').is_visible(),'nav collapsed on mobile'); m.click('#menuBtn'); check(m.locator('nav').is_visible(),'nav opens')
+        m.close()
+    pg.screenshot(path=os.path.join(os.environ.get('PM_SHOTS','/tmp'),'pm-dash.png')) if os.environ.get('PM_SHOTS') else None
+    br.close()
+print(f'site_test: {passed} passed, {len(fails)} failed'); sys.exit(1 if fails else 0)

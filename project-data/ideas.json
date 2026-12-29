@@ -1,0 +1,3755 @@
+[
+  {
+    "id": "A-001",
+    "title": "Direct Boot: אכיפה לפני פתיחת נעילת מסך באתחול",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "directBootAware + DeviceProtectedStorage והאזנה ל-LOCKED_BOOT_COMPLETED, כך שההגנה פועלת לפני הקשת קוד הנעילה.",
+    "problem": "BOOT_COMPLETED רץ רק אחרי פתיחת הנעילה הראשונה: חלון בלי הגנה.",
+    "market": "partial",
+    "feasibility": "documented_api",
+    "requirements": [
+      "directBootAware",
+      "Device-protected storage",
+      "LOCKED_BOOT_COMPLETED"
+    ],
+    "android_limits": "אי אפשר לגשת לאחסון רגיל לפני פתיחה; צריך להפריד נתוני אכיפה ללא סודות.",
+    "risks": [
+      "נתוני אכיפה לא מוצפנים לפי משתמש",
+      "מורכבות מיגרציה של האחסון"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "directBootAware",
+      "LOCKED_BOOT_COMPLETED",
+      "createDeviceProtectedStorageContext"
+    ],
+    "magen_overlap": [
+      "F-023"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "סוגר חלון אמיתי (R-010), API תיעודי. נדרשת החלטה על אילו נתונים יוצאים מהאחסון המוצפן.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-002",
+    "title": "PowerMenuGuard: חסימת תפריט כיבוי כשהמסך נעול",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "LockTask שקט בפעילות נפרדת בלי LOCK_TASK_FEATURE_GLOBAL_ACTIONS בזמן שהמסך נעול בלבד.",
+    "problem": "כיבוי/אתחול ל-Safe Mode כדי לשבש חסימות.",
+    "market": "partial",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "Device Owner",
+      "LockTask"
+    ],
+    "android_limits": "מוגבל בשבב/יצרן; עלול להפריע ל-Quick Settings אם משוחרר לא בזמן.",
+    "risks": [
+      "נעילה שלא משתחררת",
+      "התנגשות עם ממשק היצרן"
+    ],
+    "depends_on": [
+      "A-027"
+    ],
+    "code_probes": [
+      "setLockTaskPackages",
+      "isKeyguardLocked"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "מנגנון עדין שעלול לפגוע בשימוש; להעריך מול DISALLOW_SAFE_BOOT הקיים (Policy.kt).",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-003",
+    "title": "חומת אש לפי אפליקציה על VpnService",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §1 (רשת, DNS ודפדפנים)"
+    },
+    "description": "TUN מקומי וחסימה לפי חבילה (addDisallowed/AllowedApplication) או ניתוח מנות (NetGuard, rethink-app ועוד).",
+    "problem": "סינון ברמת הרשת לכל אפליקציה.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "VpnService"
+    ],
+    "android_limits": "VPN אחד במכשיר; סוללה; ניתוח IP מורכב.",
+    "risks": [
+      "התנגשות עם VPN אחר",
+      "צריכת סוללה"
+    ],
+    "depends_on": [
+      "F-015"
+    ],
+    "code_probes": [
+      "addDisallowedApplication",
+      "addAllowedApplication"
+    ],
+    "magen_overlap": [
+      "F-015"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "advanced",
+      "reason": "Magen כבר מפעילה מנהרת DNS-בלבד (F-015). הרחבה לפי UID אינה מוכחת ומחייבת בדיקות סוללה.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false,
+    "note": "הטענה במחקר 'חסר לגמרי במגן' אינה נכונה: F-015 קיים (docs/vpn.md)."
+  },
+  {
+    "id": "A-004",
+    "title": "רשימות host לפי אפליקציה (חסימת מדיה ב-WhatsApp בלי לסגור אותה)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §1 (רשת, DNS ודפדפנים)"
+    },
+    "description": "דומיינים מותרים/חסומים בתוך אפליקציה (KDroidDatabase, שני שבילין, סוויצ').",
+    "problem": "צמצום יכולות אפליקציה בלי חסימה מלאה.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "VPN לפי אפליקציה (A-003)"
+    ],
+    "android_limits": "דומיינים משתנים עם גרסאות; אין זיהוי UID במנוע הנוכחי (docs/vpn.md).",
+    "risks": [
+      "שבירת אפליקציה בעדכון"
+    ],
+    "depends_on": [
+      "A-003"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-015"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "תלוי ב-A-003; שברירי לעדכוני אפליקציה.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-005",
+    "title": "חוקי רשת מותנים (Wi-Fi/סלולר, נדידה, מסך כבוי)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §1 (רשת, DNS ודפדפנים)"
+    },
+    "description": "NetGuard/rethink: הפרדה לפי metered, roaming ומסך כבוי.",
+    "problem": "שליטה לפי הקשר.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "VpnService/ConnectivityManager"
+    ],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [
+      "A-003"
+    ],
+    "code_probes": [],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "deferred",
+      "reason": "אין צורך מוצרי שהוגדר.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-006",
+    "title": "זיהוי TLS SNI, DoH/DoT, DGA ומנהור DNS",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §1 (רשת, DNS ודפדפנים)"
+    },
+    "description": "חילוץ SNI מ-ClientHello וזיהוי דומיינים אלגוריתמיים.",
+    "problem": "מצמצם עקיפת DNS (R-004).",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "ניתוח תעבורה כללית (לא רק DNS)"
+    ],
+    "android_limits": "מתנגש בהגדרה 'DNS בלבד'; שערוך IP.",
+    "risks": [
+      "פרטיות",
+      "עומס"
+    ],
+    "depends_on": [
+      "A-003"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-015"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "high_risk",
+      "reason": "מרחיב את היקף הניטור מעבר לעקרון הפרטיות הנוכחי (אין לוגים/TLS ב-docs/vpn.md).",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-007",
+    "title": "כפיית Private DNS כ'רצפת סינון' (Device Owner)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §1 (רשת, DNS ודפדפנים)"
+    },
+    "description": "setGlobalPrivateDnsModeSpecifiedHost עם ספק מסנן, נעילה ב-DISALLOW_CONFIG_PRIVATE_DNS ואימות readback.",
+    "problem": "DoH/Private DNS של המשתמש עוקף את הסינון (R-004).",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner",
+      "API 29+"
+    ],
+    "android_limits": "תלוי בספק DNS חיצוני (ענן): בניגוד ל'ללא ענן'.",
+    "risks": [
+      "תלות בספק",
+      "נפילת DNS = אין אינטרנט"
+    ],
+    "depends_on": [
+      "F-017"
+    ],
+    "code_probes": [
+      "setGlobalPrivateDnsModeSpecifiedHost",
+      "DISALLOW_CONFIG_PRIVATE_DNS"
+    ],
+    "magen_overlap": [
+      "F-007",
+      "F-015"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "API תיעודי וצר; מגן כבר חוסמת את דף ההגדרה (Catalog) אך לא כופה ספק. נדרשת החלטה בנושא ספק חיצוני.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-008",
+    "title": "Always-On VPN נעול ו'רשת מסוננת בלבד'",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §1 (רשת, DNS ודפדפנים)"
+    },
+    "description": "setAlwaysOnVpnPackage עם lockdown והפעלת חסימה כשהרשת אינה מסוננת (Netfree).",
+    "problem": "מניעת גלישה ברשת לא מסוננת.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "Device Owner",
+      "VPN מסנן"
+    ],
+    "android_limits": "Blackhole VPN חונק כל תעבורה.",
+    "risks": [
+      "נעילת רשת מוחלטת (BF88)"
+    ],
+    "depends_on": [
+      "A-007"
+    ],
+    "code_probes": [
+      "setAlwaysOnVpnPackage"
+    ],
+    "magen_overlap": [
+      "F-015"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "high_risk",
+      "reason": "מנגנון אכיפה אגרסיבי עם סיכון ניתוק מוחלט; לא בלי נתיב שחרור מאומת.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-009",
+    "title": "MitM מקומי עם תעודת CA (installCaCert)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §1 (רשת, DNS ודפדפנים)"
+    },
+    "description": "פרוקסי TLS מקומי להתקנת CA ללא התראה לצורך סינון HTTPS.",
+    "problem": "סינון נתיבי HTTPS.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "סותר את עקרון הפרטיות (אין TLS).",
+    "risks": [
+      "פרטיות קשה",
+      "פגיעה באבטחת תקשורת המשתמש"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "installCaCert"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "out_of_scope",
+      "reason": "סותר עיקרון מתועד (docs/vpn.md: ללא ניתוח TLS); סיכון פרטיות חמור.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-010",
+    "title": "חסימת רשת לפי חבילה: Metered / BPF דרך Shizuku",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §1 (רשת, DNS ודפדפנים)"
+    },
+    "description": "setMeteredDataDisabledPackages או cmd connectivity chains.",
+    "problem": "חסימת אינטרנט לפי אפליקציה בלי VPN.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "Device Owner או Shizuku"
+    ],
+    "android_limits": "מתייחס לרשת סלולרית/מדודה בלבד, או דורש Shizuku.",
+    "risks": [
+      "שינוי מצב המכשיר"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "setMeteredDataDisabledPackages"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "יעילות חלקית; תלות ב-Shizuku.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-011",
+    "title": "Managed Configurations לדפדפנים (URLBlocklist, SafeSearch, Incognito)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §1 (רשת, DNS ודפדפנים)"
+    },
+    "description": "setApplicationRestrictions לדחיפת מדיניות Chrome ואחרים.",
+    "problem": "חסימת אתרים ואכיפת SafeSearch ברמת הדפדפן.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "רק דפדפנים שתומכים ב-managed config.",
+    "risks": [
+      "דפדפן לא נתמך עוקף"
+    ],
+    "depends_on": [
+      "A-012"
+    ],
+    "code_probes": [
+      "setApplicationRestrictions"
+    ],
+    "magen_overlap": [
+      "F-029"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "advanced",
+      "reason": "מוסיף שכבה ברמת דפדפן ל-WebFilter הקיים (F-029), לא תלוי נגישות.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-012",
+    "title": "זיהוי אוטומטי של כל הדפדפנים ולקוחות טורנט",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §1 (רשת, DNS ודפדפנים)"
+    },
+    "description": "CATEGORY_APP_BROWSER ובדיקת ACTION_VIEW; magnet:/bittorrent.",
+    "problem": "התקנת דפדפן חלופי עוקפת.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "QUERY_ALL_PACKAGES (כבר מוצהר)"
+    ],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [
+      "CATEGORY_APP_BROWSER",
+      "magnet:"
+    ],
+    "magen_overlap": [
+      "F-029"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "זול ומועיל לאבחון; בסיס ל-A-071.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-013",
+    "title": "זיהוי גלישה בסתר",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §1 (רשת, DNS ודפדפנים)"
+    },
+    "description": "סריקת 22% העליונים וזיהוי תגי מצב פרטי ב-25+ דפדפנים.",
+    "problem": "עקיפת סינון בגלישה פרטית.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "נגישות"
+    ],
+    "android_limits": "תלוי במזהי View של כל דפדפן.",
+    "risks": [
+      "שבירות עם עדכונים"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "incognito"
+    ],
+    "magen_overlap": [
+      "F-029"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "שברירי: נדרשת תחזוקה לכל דפדפן.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-014",
+    "title": "אכיפת SafeSearch ב-URL",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §1 (רשת, DNS ודפדפנים)"
+    },
+    "description": "ניתוח פרמטרי חיפוש ב-7 מנועים וחסימת דפי SafeSearch.",
+    "problem": "עקיפת סינון תוצאות.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "נגישות (קריאת כתובת)"
+    ],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [
+      "A-011"
+    ],
+    "code_probes": [
+      "safe=off",
+      "SafeSearch"
+    ],
+    "magen_overlap": [
+      "F-029"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "חופף ל-A-011; יש להעדיף דרך managed config אם קיים.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-015",
+    "title": "זיהוי WebView/Custom Tabs פנימיים",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §1 (רשת, DNS ודפדפנים)"
+    },
+    "description": "EmbeddedBrowserDetector.",
+    "problem": "פתיחת תוכן אינטרנט בתוך אפליקציות 'מותרות'.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "נגישות"
+    ],
+    "android_limits": "קשה להבחין בין WebView לגיטימי.",
+    "risks": [
+      "חסימת-שווא"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "WebView",
+      "CustomTabs"
+    ],
+    "magen_overlap": [
+      "F-029"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "advanced",
+      "reason": "מכוון לפרצה ידועה; דורש מדיניות חריגים.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-016",
+    "title": "setApplicationHidden עם הגנת WebView/Settings",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §2 (אכיפה מערכתית ורכיבים פנימיים)"
+    },
+    "description": "העלמת אפליקציה מהמשגר; אזהרה: לא להסתיר settings או Chrome כשהוא ספק WebView.",
+    "problem": "הסרה מוחלטת מהמסך בלי מחיקה.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "הסתרה שגויה מפילה אפליקציות או נועלת תיקון Wi-Fi.",
+    "risks": [
+      "מכשיר בלתי שמיש (R-001)"
+    ],
+    "depends_on": [
+      "F-016"
+    ],
+    "code_probes": [
+      "setApplicationHidden"
+    ],
+    "magen_overlap": [
+      "F-014"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "high_risk",
+      "reason": "הסיכון מתועד בקוד של המחקר עצמו; Magen בחרה השעיה (F-014) ולא הסתרה.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-017",
+    "title": "מניעת Force Stop ו-Clear Data (setUserControlDisabledPackages)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §2 (אכיפה מערכתית ורכיבים פנימיים)"
+    },
+    "description": "הגנה על מגן ועל אפליקציות תלויות.",
+    "problem": "עצירת מגן בהגדרות.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner",
+      "API 30+"
+    ],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [
+      "setUserControlDisabledPackages"
+    ],
+    "magen_overlap": [
+      "F-017"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "כבר בקוד (Policy.kt).",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false,
+    "note": "מומש חלקית: probe מוצא את הקריאה ב-Policy.kt."
+  },
+  {
+    "id": "A-018",
+    "title": "שעון אמין משולב SNTP עם High-Water Mark",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "שילוב elapsedRealtime עם זמן רשת וסימן מים עליון (fail-closed) כך שכיבוי/אתחול לא יקצרו חסימה.",
+    "problem": "שעון קיר משתנה אחרי אתחול ללא Device Owner (R-009).",
+    "market": "partial",
+    "feasibility": "documented_api",
+    "requirements": [
+      "INTERNET (כבר מוצהר)",
+      "SNTP"
+    ],
+    "android_limits": "בלי אינטרנט אין סנכרון; השעון המונוטוני מתאפס באתחול.",
+    "risks": [
+      "תלות ברשת",
+      "פרטיות: פנייה לשרת זמן"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "SntpClient",
+      "elapsedRealtime"
+    ],
+    "magen_overlap": [
+      "F-005"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "מטפל בסיכון R-009; להחליט אם נקודת רשת מקובלת בעקרון 'מקומי'.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-019",
+    "title": "שמירת APK של אפליקציה שהוסרה (setKeepUninstalledPackages)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §2 (אכיפה מערכתית ורכיבים פנימיים)"
+    },
+    "description": "שחזור מיידי בלי אינטרנט.",
+    "problem": "הסרה בטעות/במכשיר סגור.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [
+      "setKeepUninstalledPackages",
+      "installExistingPackage"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "deferred",
+      "reason": "לא נדרש לפי מטרות מוגדרות.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-020",
+    "title": "בידוד והקפאה בפרופיל עבודה בכיבוי מסך (Shelter)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §2 (אכיפה מערכתית ורכיבים פנימיים)"
+    },
+    "description": "הקפאה אוטומטית של אפליקציות מבודדות בכיבוי מסך.",
+    "problem": "צמצום ריצה ברקע.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "Work profile"
+    ],
+    "android_limits": "נוגד חסימת פרופילים (A-055).",
+    "risks": [
+      "מורכבות"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "setApplicationHidden",
+      "ACTION_SCREEN_OFF"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "deferred",
+      "reason": "פרופיל עבודה אינו חלק מהמודל.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-021",
+    "title": "מנוע חוקי UI (UiHider / DetectionRule) לחסימת כפתורים בתוך אפליקציה",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §2 (אכיפה מערכתית ורכיבים פנימיים)"
+    },
+    "description": "סקריפט שמזהה צומת וכיסוי מדויק; פעולות KILL_APP/BLOCK_INTERNET.",
+    "problem": "חסימת Reels/Shorts/כפתורים בלי חסימת האפליקציה.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "נגישות"
+    ],
+    "android_limits": "מזהים משתנים בעדכון.",
+    "risks": [
+      "שבירות"
+    ],
+    "depends_on": [
+      "F-010"
+    ],
+    "code_probes": [
+      "UiHider",
+      "DetectionRule"
+    ],
+    "magen_overlap": [
+      "F-010"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "F-010 כבר מממשת כיסוי רכיבים ומסך; מה שחסר: ספריית כללים מוכנה.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-022",
+    "title": "חסימת מילות מפתח במסך + זיהוי NSFW ML מקומי עם השעיה אוטומטית",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §2 (אכיפה מערכתית ורכיבים פנימיים)"
+    },
+    "description": "KeywordBlocker ו-NsfwContentDetector.",
+    "problem": "תוכן לא הולם בזמן אמת.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "צילום מסך/ML"
+    ],
+    "android_limits": "דיוק מודל, סוללה, פרטיות צילום.",
+    "risks": [
+      "חסימת-שווא, פרטיות"
+    ],
+    "depends_on": [
+      "F-011"
+    ],
+    "code_probes": [
+      "takeScreenshot"
+    ],
+    "magen_overlap": [
+      "F-011"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "OCR קיים; מודל תמונה לא ממומש ופרטיותו דורשת החלטה (ראו A-065).",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-023",
+    "title": "עצירת מדיה ברקע והשתקת התראות של אפליקציה חסומה",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §2 (אכיפה מערכתית ורכיבים פנימיים)"
+    },
+    "description": "MediaSessionManager.pause() ו-NotificationListenerService.",
+    "problem": "אודיו נשאר מנגן אחרי חסימה.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "הרשאת Notification Listener"
+    ],
+    "android_limits": "הרשאה רגישה (קריאת כל ההתראות).",
+    "risks": [
+      "פרטיות"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "MediaSessionManager",
+      "NotificationListenerService"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "מוסיף הרשאה רגישה; לבחון מול השעיה (F-014) שחוסמת גם התראות.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-024",
+    "title": "פילטרי תצוגה: שחור-לבן, Night Light, Extra Dim",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §2 (אכיפה מערכתית ורכיבים פנימיים)"
+    },
+    "description": "Settings.Secure עם WRITE_SECURE_SETTINGS ושחזור הערך.",
+    "problem": "הפחתת גירוי.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "WRITE_SECURE_SETTINGS"
+    ],
+    "android_limits": "דורש הרשאה מיוחדת.",
+    "risks": [
+      "שחזור כושל"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "accessibility_display_daltonizer"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "שימושי לשבת (A-056); תלוי בהרשאה.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-025",
+    "title": "מגבלת כמות פתיחות יומית ומינימום צינון בין פתיחות",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §2 (אכיפה מערכתית ורכיבים פנימיים)"
+    },
+    "description": "ספירת סגירות אמיתיות רק אחרי מסך הבית; מניעת פתיחה לפני תום צינון.",
+    "problem": "פתיחות אינסופיות קצרות שלא נצברות במכסת דקות.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "נגישות"
+    ],
+    "android_limits": "הגדרת 'סגירה אמיתית'.",
+    "risks": [],
+    "depends_on": [
+      "F-002"
+    ],
+    "code_probes": [
+      "launchCount"
+    ],
+    "magen_overlap": [
+      "F-002"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "חסר במנוע המכסות (Quota.kt מבוסס דקות); הוספה טבעית.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-026",
+    "title": "כלים התנהגותיים: מונה גלילות, הטיה לאפליקציה חיובית, DND אוטומטי, אתגר קוגניטיבי",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §2 (אכיפה מערכתית ורכיבים פנימיים)"
+    },
+    "description": "nudge, curbox, AddictionBuster, Detoxwall.",
+    "problem": "בקרה עצמית.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [
+      "AutoDnd",
+      "ChallengeActivity"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "רק אם הוחלט להרחיב את המוצר לבקרה עצמית.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-027",
+    "title": "מצב Kiosk/Launcher נעול (LockTask)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §3 (קיוסק, משגר ועדכוני אפליקציות)"
+    },
+    "description": "addPersistentPreferredActivity, setLockTaskPackages ללא כפילויות, setLockTaskFeatures בלי התראות/Overview.",
+    "problem": "מכשיר מוגבל לשבת/נסיעה/נגן.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "חבילות עזר חובה (gms, vending וכו').",
+    "risks": [
+      "נעילת משתמש"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "setLockTaskPackages",
+      "addPersistentPreferredActivity"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "advanced",
+      "reason": "יכולת גדולה בלי יסוד באפיון; נדרשת החלטת מוצר לפני מימוש.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-028",
+    "title": "התקנה/עדכון מבוקרים כש-Play והתקנות חסומים (PackageInstaller.Session)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §3 (קיוסק, משגר ועדכוני אפליקציות)"
+    },
+    "description": "התקנה שקטה, אימות חתימה מול קטלוג חתום, עדכון בלבד (Aurora Updater).",
+    "problem": "אי אפשר לעדכן אפליקציות במכשיר סגור (BF88).",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "Device Owner",
+      "PackageInstaller"
+    ],
+    "android_limits": "הרחבת אחריות אבטחה.",
+    "risks": [
+      "התקנת חבילה זדונית אם האימות חלש"
+    ],
+    "depends_on": [
+      "F-019"
+    ],
+    "code_probes": [
+      "PackageInstaller.Session"
+    ],
+    "magen_overlap": [
+      "F-024"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "advanced",
+      "reason": "מגן כבר מעדכנת את עצמה בלבד עם אימות (F-024); הרחבה לאפליקציות אחרות היא החלטת מוצר.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-029",
+    "title": "מצב 'נגן' חכם (BF88): זיהוי Chrome כספק WebView",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §3 (קיוסק, משגר ועדכוני אפליקציות)"
+    },
+    "description": "חסימת הגלישה במקום הסתרת החבילה, חבילת הגבלות טלפוניה/Bluetooth.",
+    "problem": "מכשירי נגן ללא טלפוניה.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "ספציפי לנגנים.",
+    "risks": [],
+    "depends_on": [
+      "A-016"
+    ],
+    "code_probes": [
+      "WebView"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "יעד מרכזי (BF88) לפי הפרויקט; בלי ראיה לבדיקה על BF88.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-030",
+    "title": "האזנת ContentObserver להגדרות גלובליות (ADB, זמן אוטומטי)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "רישום ContentObserver על ADB_ENABLED, adb_wifi_enabled, AUTO_TIME, AUTO_TIME_ZONE ושחזור/סגירה מיידיים.",
+    "problem": "שינוי הגדרות מ-Quick Settings בלי לפתוח את אפליקציית ההגדרות.",
+    "market": "partial",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "WRITE_SECURE_SETTINGS (Device Owner/Shizuku)"
+    ],
+    "android_limits": "דורש הרשאת מערכת מיוחדת לכתיבה.",
+    "risks": [
+      "נעילה עצמית אם משחזרים הגדרה שהמשתמש צריך"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "registerContentObserver",
+      "WRITE_SECURE_SETTINGS"
+    ],
+    "magen_overlap": [
+      "F-017"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "advanced",
+      "reason": "מכסה פרצה בין סריקת נגישות להגדרות; נדרשת הגדרת מדיניות שחזור בטוחה.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-031",
+    "title": "Enterprise FRP: נעילת איפוס יצרן מה-Recovery",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "FactoryResetProtectionPolicy (API 30+) או הגדרת gms לפני API 30.",
+    "problem": "איפוס מכפתורים עוקף חסימת איפוס מההגדרות.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner",
+      "שירותי Google Play"
+    ],
+    "android_limits": "אינו פועל בנגן בלי GMS.",
+    "risks": [
+      "נעילת בעלים אם מזהי חשבון שגויים — סיכון bricking"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "FactoryResetProtectionPolicy",
+      "DISALLOW_FACTORY_RESET"
+    ],
+    "magen_overlap": [
+      "F-017"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "high_risk",
+      "reason": "סיכון לנעילת מכשיר אם מוגדר לא נכון; BF88 ללא GMS אולי; דורש ביקורת בטיחות נפרדת (R-001).",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-032",
+    "title": "יומני אבטחה ורשת של מערכת ההפעלה (SecurityLogging/NetworkLogging)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "הפעלת dpm.setSecurityLoggingEnabled/NetworkLoggingEnabled וקבלת אירועים ב-DeviceAdminReceiver.",
+    "problem": "ראות לניסיונות עקיפה ו-DNS בלי VPN.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "נתוני רשת רגישים לפרטיות; ממשק אחסון ומשך שמירה.",
+    "risks": [
+      "פגיעה בעקרון פרטיות 'ללא רשת/לוגים' של docs/vpn.md"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "setSecurityLoggingEnabled",
+      "setNetworkLoggingEnabled"
+    ],
+    "magen_overlap": [
+      "F-021"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "סותר עקרון הפרטיות שהוגדר ב-VPN (אין שמות בלוגים): נדרשת החלטת מוצר.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-033",
+    "title": "רשימת מקלדות מורשות (setPermittedInputMethods)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "הגבלת מקלדות לאלה שאושרו (חוסם מקלדות עם חיפוש/GIF).",
+    "problem": "פרצה: מקלדת עם דפדפן מובנה.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "יצרנים עלולים לדרוש מקלדת מערכת; סכנה להשאיר בלי מקלדת.",
+    "risks": [
+      "נעילת קלט"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "setPermittedInputMethods"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "advanced",
+      "reason": "API תיעודי וחזק; סיכון לנעילת קלט (BF88) דורש rollback.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-034",
+    "title": "רשימת שירותי נגישות מורשים (setPermittedAccessibilityServices)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "רק מגן מורשית כשירות נגישות; חוסם שירותים מתחרים.",
+    "problem": "אפליקציות אחרות מקבלות נגישות ועוקפות כיסויים.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "עלול לחסום שירותי נגישות לגיטימיים (TalkBack): חובה לאשר אותו.",
+    "risks": [
+      "חסימת נגישות של המשתמש"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "setPermittedAccessibilityServices"
+    ],
+    "magen_overlap": [
+      "F-010"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "סוגר עקיפה ידועה של כיסוי נגישות (R-002), אך מחייב החרגה ל-TalkBack.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-035",
+    "title": "הגבלת רשתות Wi-Fi (wifiSsidPolicy / lockdown)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "הגבלה לרשתות ספציפיות (בית/ישיבה/עבודה).",
+    "problem": "חיבור לרשת פתוחה לא מסוננת.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner (API 33+/Android 13 ל-wifiSsidPolicy)"
+    ],
+    "android_limits": "נתמך בגרסאות מאוחרות; BF88 Android 12 לא.",
+    "risks": [
+      "אין רשת = אין אינטרנט"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "setWifiSsidPolicy",
+      "setConfiguredNetworksLockdownState"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "deferred",
+      "reason": "אינו נתמך ב-API 31 (יעד BF88) לפי המחקר עצמו; לדחות.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-036",
+    "title": "השבתת USB data (setUsbDataSignalingEnabled)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "מניעת העברת נתונים ב-USB (טעינה ממשיכה); נתמך מ-API 31.",
+    "problem": "חיבור למחשב/ADB.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner",
+      "API 31+"
+    ],
+    "android_limits": "דורש חומרה שתומכת; יצרנים עלולים להתעלם.",
+    "risks": [
+      "אין ADB לשחזור (R-001)"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "setUsbDataSignalingEnabled"
+    ],
+    "magen_overlap": [
+      "F-017"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "תואם API 31 של BF88, אך מבטל דרך שחזור; לא להפעיל בלי נתיב שחרור מאומת.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-037",
+    "title": "דחיית עדכוני מערכת (setSystemUpdatePolicy)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "דחיה/תזמון של עדכוני מערכת (למשל לא לפני שבת).",
+    "problem": "אתחול עדכון באמצע שבת/חג.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "מוגבל במשך הדחייה על ידי אנדרואיד (עד 30 יום).",
+    "risks": [
+      "מכשיר ללא עדכוני אבטחה"
+    ],
+    "depends_on": [
+      "F-004"
+    ],
+    "code_probes": [
+      "setSystemUpdatePolicy"
+    ],
+    "magen_overlap": [
+      "F-004"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "advanced",
+      "reason": "רלוונטי לשבת; מעדיף חלון בלבד, לא חסימה מתמשכת.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-038",
+    "title": "בקרות DPM נוספות (מצלמה, צילום מסך, שורת סטטוס, keyguard, עוצמת קול)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "setCameraDisabled, setScreenCaptureDisabled, setStatusBarDisabled, setKeyguardDisabled, setMasterVolumeMuted, setContentProtectionPolicy.",
+    "problem": "שליטה מפורטת במכשיר ייעודי (נגן).",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "חלק מהקריאות פוגעות בשימושיות.",
+    "risks": [
+      "נעילת וילון/נגישות חירום"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "setCameraDisabled",
+      "setScreenCaptureDisabled",
+      "setStatusBarDisabled",
+      "setKeyguardDisabled"
+    ],
+    "magen_overlap": [
+      "F-017"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "deferred",
+      "reason": "מחוץ לליבת מגן (מניעת עקיפה); רק אם יידרש פרופיל מכשיר ייעודי.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-039",
+    "title": "PolicyUpdateReceiver (API 34+): סטטוס החלה אמיתי של מדיניות",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "קולבק רשמי שמדווח אם המדיניות הוחלה או נדחתה.",
+    "problem": "אימות שהמדיניות נאכפת.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "API 34+"
+    ],
+    "android_limits": "אינו קיים ב-Android 12.",
+    "risks": [],
+    "depends_on": [
+      "A-040"
+    ],
+    "code_probes": [
+      "PolicyUpdateReceiver"
+    ],
+    "magen_overlap": [
+      "F-017"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "מועיל רק ב-API 34+; Magen כבר עושה readback.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-040",
+    "title": "מטריצת אימות 'האם ההגבלה באמת פועלת מול היצרן?'",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 2: רעיונות מקוריים (א-ד)"
+    },
+    "description": "בדיקת קריאה-חוזרת ובדיקת יכולת (resolveActivity/getUserRestrictions) וציון אמינות לכל חסימה על המכשיר הספציפי.",
+    "problem": "יצרנים (MTK) מתעלמים מדגלים בלי חריגה (R-005).",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [
+      "אין"
+    ],
+    "android_limits": "אינה מוכיחה אכיפה בכל מסלול.",
+    "risks": [
+      "חיווי מוטעה"
+    ],
+    "depends_on": [
+      "F-017"
+    ],
+    "code_probes": [
+      "getUserRestrictions",
+      "resolveActivity"
+    ],
+    "magen_overlap": [
+      "F-017",
+      "F-007"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "מתמודד ישירות עם R-005; מתחבר לאבחון הקיים. רעיון מקורי לא נבדק.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-041",
+    "title": "הסתרת אייקון, הסוואה וקוד חיוג סודי",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "כיבוי activity-alias, אייקון לוח שנה, SECRET_CODE בחייגן.",
+    "problem": "מניעת איתור/הסרה על ידי הילד.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "Component enabled setting"
+    ],
+    "android_limits": "אפליקציה נסתרת מקשה על שחזור (R-001); אשליית אבטחה.",
+    "risks": [
+      "נעילת בעלים שלא מוצא את האפליקציה"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "setComponentEnabledSetting",
+      "SECRET_CODE"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "high_risk",
+      "reason": "מעלה סיכון בטיחות ושקיפות כלפי המשתמש; ההגנה היחידה לא אמורה להסתמך על הסתרה.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-042",
+    "title": "קוד כפייה (Duress PIN), Deadman Switch וזיהוי החלפת SIM",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "מתוך norypt-protect.",
+    "problem": "פעולה תחת לחץ/גניבה.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "אחסון בטוח",
+      "קליטת SIM (READ_PHONE_STATE)"
+    ],
+    "android_limits": "מחוץ להגדרות מוצר חינוכי/ביתי.",
+    "risks": [
+      "פגיעה בפרטיות וחשש שימוש שגוי"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "Duress",
+      "SimSnapshot"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "out_of_scope",
+      "reason": "מכוון לאבטחת מכשיר אישי; אינו חלק ממטרות מגן שפורטו.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-043",
+    "title": "פקודות חתומות Ed25519 ללא ענן (ביטול חירום/עדכון מדיניות)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "קובץ/הודעה חתומה מתירה ביטול חירום מרחוק בלי שרת.",
+    "problem": "שחרור חירום בלי אינטרנט.",
+    "market": "partial",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "מפתחות ציבוריים בצימוד"
+    ],
+    "android_limits": "ניהול מפתחות ואישור בטוח.",
+    "risks": [
+      "זליגת מפתח פרטי = שחרור מלא"
+    ],
+    "depends_on": [
+      "F-020"
+    ],
+    "code_probes": [
+      "Ed25519",
+      "ECDSA"
+    ],
+    "magen_overlap": [
+      "F-020"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "מגן כבר משתמשת ב-ECDSA P-256 בצימוד (Pairing.kt): ההרחבה לפקודות חתומות טבעית אך דורשת מודל איום.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-044",
+    "title": "נעילת מחויבות מוגבלת בזמן ושחרור חירום מושהה",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §4 (אבטחה, אנטי-עקיפה, Device Owner)"
+    },
+    "description": "Time-Locked Commitment (XSystem32) ו-EmergencyOverride (Wakt).",
+    "problem": "הסרת חסימה ברגע חולשה.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [
+      "F-030"
+    ],
+    "code_probes": [
+      "Commitment",
+      "EmergencyOverride"
+    ],
+    "magen_overlap": [
+      "F-030"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "קיים חלקית: Commitment.kt (עד 90 יום, לא מתקצר). שחרור חירום מושהה לא ממומש (ראו A-050).",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-045",
+    "title": "האצלת סמכויות (setDelegatedScopes) במקום העברת בעלות מלאה",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §5 (הרשאות ביניים והעברת בעלות)"
+    },
+    "description": "delegate scopes ל-Keeper (BLOCK_UNINSTALL, PACKAGE_ACCESS) בלי לאבד Device Owner.",
+    "problem": "העברת בעלות אינה הפיכה וקשה לשחרור.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "היקף ההאצלה מוגבל.",
+    "risks": [
+      "שינוי ארכיטקטורת Keeper"
+    ],
+    "depends_on": [
+      "F-019",
+      "F-018"
+    ],
+    "code_probes": [
+      "setDelegatedScopes",
+      "transferOwnership"
+    ],
+    "magen_overlap": [
+      "F-019"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "advanced",
+      "reason": "מפחית סיכון R-001, אך משנה את מודל Keeper הקיים: החלטה ארכיטקטונית.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-046",
+    "title": "מצב ביניים: Shizuku / Dhizuku / Wireless ADB מובנה",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §5 (הרשאות ביניים והעברת בעלות)"
+    },
+    "description": "גשר בין מצב רגיל למצב חזק (הענקת WRITE_SECURE_SETTINGS בלי איפוס).",
+    "problem": "מעבר למצב חזק בלי מחשב.",
+    "market": "exists",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "Shizuku/Dhizuku",
+      "Wireless ADB"
+    ],
+    "android_limits": "מבוסס פרויקטים חיצוניים; פגיעות אבטחה.",
+    "risks": [
+      "תלות חיצונית",
+      "שטח תקיפה"
+    ],
+    "depends_on": [],
+    "code_probes": [
+      "Shizuku",
+      "Dhizuku"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "מרחיב פרוסת התמיכה, אך מוסיף תלות ושטח תקיפה.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-047",
+    "title": "תאימות ל-AMAPI/DPC Migration ול-SupervisionManager (Android 16/17)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §5 (הרשאות ביניים והעברת בעלות)"
+    },
+    "description": "אינטגרציה/הגירה לפי הנחיות Google.",
+    "problem": "שינויי פלטפורמה עתידיים בהפרדת פיקוח הורים.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Android 16+"
+    ],
+    "android_limits": "עדיין לא קיים ב-API 31.",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [
+      "SupervisionManager"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "deferred",
+      "reason": "רלוונטי לאנדרואיד חדש; לבחון כשמגוון המכשירים ידרוש.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-048",
+    "title": "זיהוי Root/Magisk ואזהרה במצב חזק (ללא אימוץ שיטות Root)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "חלק 2 §6 (Root/System-RW)"
+    },
+    "description": "בדיקת su/Magisk והצגת אזהרה ש-Device Owner אינו הרמטי במכשיר מושרש.",
+    "problem": "כל חסימה ניתנת לעקיפה בקבצי המערכת.",
+    "market": "partial",
+    "feasibility": "proven_in_code",
+    "requirements": [
+      "בדיקת קבצים"
+    ],
+    "android_limits": "זיהוי root ניתן להסתרה.",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [
+      "Magisk",
+      "isRooted"
+    ],
+    "magen_overlap": [
+      "F-023"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "חושף הנחת יסוד לא מוצהרת; מתיישב עם אזהרת סעיף 15 באפיון. לא להפעיל שיטות Root.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-049",
+    "title": "אישור חיים או גלגול לאחור (Auto-Rollback Deadman Timer)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 2: רעיונות מקוריים (א-ד)"
+    },
+    "description": "שמירת snapshot וטיימר 45-60 שניות; בלי אישור המשתמש משחרר את השינוי המסוכן האחרון.",
+    "problem": "נעילת BF88 בטעות.",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [
+      "Snapshot",
+      "טיימר"
+    ],
+    "android_limits": "אינו מועיל אם המסך כבר לא נראה (נעילת מסך).",
+    "risks": [
+      "שחרור בטעות כשהמשתמש לא רואה"
+    ],
+    "depends_on": [
+      "F-018"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-016",
+      "F-018"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "essential",
+      "reason": "מטפל ישירות בסיכון R-001; הרעיון המקורי החשוב ביותר מבחינת בטיחות. לא נבדק.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-050",
+    "title": "שחרור מושהה (Cooling-Off Delay)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 2: רעיונות מקוריים (א-ד)"
+    },
+    "description": "הסרת חסימה נכנסת לתוקף אחרי 15 דקות/שעתיים/למחרת, עם ביטול בלחיצה.",
+    "problem": "הסרת חסימה ברגע חולשה.",
+    "market": "partial",
+    "feasibility": "none",
+    "requirements": [
+      "טיימר",
+      "Deadline"
+    ],
+    "android_limits": "חייב להישאר עמיד לשינוי שעון.",
+    "risks": [
+      "תסכול"
+    ],
+    "depends_on": [
+      "F-005",
+      "F-030"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-030"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "משלים את מצב ההתחייבות (Commitment) הקיים.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-051",
+    "title": "שותף אחריות אופליין: אתגר-תגובה 6 ספרות",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 2: רעיונות מקוריים (א-ד)"
+    },
+    "description": "קוד אתגר מוצג, השותף מזין ומקבל קוד תשובה ל-15/30 דקות.",
+    "problem": "פתיחה זמנית בלי אינטרנט.",
+    "market": "exists",
+    "feasibility": "verified_here",
+    "requirements": [],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [
+      "F-020"
+    ],
+    "code_probes": [
+      "HMAC"
+    ],
+    "magen_overlap": [
+      "F-020"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "essential",
+      "reason": "ממומש כבר (Accountability.kt, F-020) ובבדיקות; לא רעיון חדש.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false,
+    "note": "המחקר מציג זאת כרעיון; בקוד קיים מנגנון HMAC דומה."
+  },
+  {
+    "id": "A-052",
+    "title": "דפדפן מאובטח פנימי (Hardened WebView)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 2: רעיונות מקוריים (א-ד)"
+    },
+    "description": "shouldInterceptRequest, רשימות, חסימת MIME וידאו, מניעת חלונות/הורדות.",
+    "problem": "גלישה מבוקרת בלי לחסום את האינטרנט.",
+    "market": "partial",
+    "feasibility": "none",
+    "requirements": [
+      "WebView"
+    ],
+    "android_limits": "שטח תקיפה גדול; תחזוקה.",
+    "risks": [
+      "תיקוני אבטחה ל-WebView"
+    ],
+    "depends_on": [],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-029"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "רעיון גדול שמצריך מוצר שלם; לא ברור שמתאים.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-053",
+    "title": "ווילון שמע בלבד ב-VideoStop",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 2: רעיונות מקוריים (א-ד)"
+    },
+    "description": "שכבה שחורה מעל אזור הווידאו עם פקדי עצור/נגן.",
+    "problem": "האזנה לשיעור בלי חשיפה לווידאו.",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [
+      "Overlay נגישות",
+      "זיהוי אזור נגן"
+    ],
+    "android_limits": "זיהוי נגן אמין לא מובטח (F-013).",
+    "risks": [
+      "כיסוי שגוי"
+    ],
+    "depends_on": [
+      "F-013"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-013"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "תלוי באמינות זיהוי נגנים; ללא הוכחת היתכנות.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-054",
+    "title": "Split-Screen, חלונות צפים ו-Share Sheet backdoor",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 2: רעיונות מקוריים (א-ד)"
+    },
+    "description": "זיהוי יותר מחלון אפליקציה אחד וחסימת פתיחת אפליקציות מ-Share/Intent.",
+    "problem": "חסימות נופלות בחלון צף או בפתיחה מאפליקציה מותרת.",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [
+      "נגישות (windows)"
+    ],
+    "android_limits": "docs/screen-component-blocking.md מציין: מסך מפוצל/PiP לא נבדקו.",
+    "risks": [
+      "חסימת-שווא"
+    ],
+    "depends_on": [
+      "F-010"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-010"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "פער מוצהר ב-F-010; לבחון בבדיקות לפני מימוש.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-055",
+    "title": "זיהוי פרופילים כפולים / Dual Apps / Private Space",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 2: רעיונות מקוריים (א-ד)"
+    },
+    "description": "uid/100000 וחסימת יצירת משתמש/פרופיל (DISALLOW_ADD_MANAGED_PROFILE/PRIVATE_PROFILE).",
+    "problem": "הרצת עותק שני של אפליקציה מחוץ לחסימה.",
+    "market": "partial",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "DISALLOW_ADD_PRIVATE_PROFILE חדש (Android 15).",
+    "risks": [],
+    "depends_on": [
+      "F-017"
+    ],
+    "code_probes": [
+      "DISALLOW_ADD_MANAGED_PROFILE",
+      "DISALLOW_ADD_PRIVATE_PROFILE",
+      "DISALLOW_ADD_USER"
+    ],
+    "magen_overlap": [
+      "F-007"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "DISALLOW_ADD_USER כבר בקטלוג; המשך טבעי.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-056",
+    "title": "'נחיתה רכה' לפני שבת: שחור-לבן ושורת טיימר",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 2: רעיונות מקוריים (א-ד)"
+    },
+    "description": "5 דקות אחרונות: מעבר הדרגתי ל-Grayscale וסרגל שקט.",
+    "problem": "מניעת איבוד טיוטה בכניסת שבת.",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [
+      "WRITE_SECURE_SETTINGS"
+    ],
+    "android_limits": "דורש הרשאה (A-024).",
+    "risks": [],
+    "depends_on": [
+      "A-024",
+      "F-004"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-004"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "נוחות; תלוי בהרשאה.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-057",
+    "title": "מצב כיס / קיוסק חירום בשבת",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 2: רעיונות מקוריים (א-ד)"
+    },
+    "description": "מסך נקי עם זמן סיום וחיוג חירום בלבד.",
+    "problem": "הודעות 'חסום' חוזרות.",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [
+      "Overlay"
+    ],
+    "android_limits": "חיוג חירום חייב להישאר.",
+    "risks": [
+      "חסימת חירום"
+    ],
+    "depends_on": [
+      "A-027"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-004"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "חופף A-027 ויכול לפגוע בבטיחות אם מסך חירום לא עובד.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-058",
+    "title": "בנק דקות ומכסה מדורגת (Tapering & Rollover)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 2: רעיונות מקוריים (א-ד)"
+    },
+    "description": "גמילה הדרגתית ובונוס מזמן שלא נוצל.",
+    "problem": "תסכול מחסימה נוקשה.",
+    "market": "partial",
+    "feasibility": "none",
+    "requirements": [
+      "מכסות"
+    ],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [
+      "F-002"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-002"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "מורכבות מוצר; לא חיוני.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-059",
+    "title": "מגבלת כמות פתיחות + צינון (כפילות)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 2: רעיונות מקוריים (א-ד)"
+    },
+    "description": "זהה ל-A-025.",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "none",
+    "requirements": [],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-002"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "כפילות של A-025.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false,
+    "duplicate_of": "A-025"
+  },
+  {
+    "id": "A-060",
+    "title": "טריגרים סביבתיים (רכב/Bluetooth, סוללה קריטית, פתיחות רצופות)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 2: רעיונות מקוריים (א-ד)"
+    },
+    "description": "מעבר זמני לכללי נסיעה, צמצום בסוללה נמוכה, צינון על Doom-Unlocking.",
+    "problem": "התאמה להקשר בלי ענן.",
+    "market": "partial",
+    "feasibility": "none",
+    "requirements": [
+      "Bluetooth",
+      "סוללה"
+    ],
+    "android_limits": "הרשאות חדשות.",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-030"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "ערך לא ברור מול מורכבות.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-061",
+    "title": "חיישני עקיפה ביומן (Safe Mode, USB data, החלפת WebView/מקלדת, Root)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 2: רעיונות מקוריים (א-ד)"
+    },
+    "description": "isSafeMode, חיבור USB נתונים, החלפת ספק WebView ופתיחת בורר מקלדות.",
+    "problem": "זיהוי עקיפה בשטח.",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [
+      "בדיקות מערכת"
+    ],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [
+      "F-021",
+      "A-048"
+    ],
+    "code_probes": [
+      "isSafeMode"
+    ],
+    "magen_overlap": [
+      "F-021"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "מעשיר את היומן הקיים בלי שינוי אכיפה; ערך גבוה, סיכון נמוך.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-062",
+    "title": "חותמת אמינות קריפטוגרפית (Proof-of-Continuity Ledger)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק ב (10 רעיונות פורצי דרך)"
+    },
+    "description": "Hash Chain חתום ב-Keystore, 'רציפות הגנה X ימים' ו-QR לאימות.",
+    "problem": "אי אפשר לדעת אם ההגנה כובתה לשעה.",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [
+      "Android Keystore"
+    ],
+    "android_limits": "שרשרת מקומית אינה מוכיחה מול תוקף עם root.",
+    "risks": [
+      "תחושת ביטחון שווא"
+    ],
+    "depends_on": [
+      "F-021"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-021"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "מעניין לשותף אחריות; לא נבדק.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-063",
+    "title": "הקפאה שקטה (Zero-Nag Ambient Lockdown)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק ב (10 רעיונות פורצי דרך)"
+    },
+    "description": "כניסה לשבת/מכסה גמורה → setPackagesSuspended מראש.",
+    "problem": "מאבקי חזית ומסך אדום.",
+    "market": "partial",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "השעיה חלה רק על אפליקציות עם כלל (app-blocking.md).",
+    "risks": [],
+    "depends_on": [
+      "F-014"
+    ],
+    "code_probes": [
+      "setPackagesSuspended"
+    ],
+    "magen_overlap": [
+      "F-014"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "ממומש חלקית (F-014); מה שחסר: הרחבה לשבת/מכסה לכל האפליקציות.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-064",
+    "title": "הרשאה הקשרית לפי משימה (Intent-Aware Micro-Passes)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק ב (10 רעיונות פורצי דרך)"
+    },
+    "description": "קישור עמוק מאפליקציה מורשית פותח 'פס מעבר' ל-2-5 דקות.",
+    "problem": "שימוש חיוני באפליקציה חסומה.",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [
+      "נגישות",
+      "Intent"
+    ],
+    "android_limits": "קשה לזהות כוונה בלי הקשר.",
+    "risks": [
+      "ניצול לרעה"
+    ],
+    "depends_on": [],
+    "code_probes": [],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "רעיון מקורי; מורכב ולא נבדק.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-065",
+    "title": "טשטוש סלקטיבי מקומי (TinyML Smart Veil)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק ב (10 רעיונות פורצי דרך)"
+    },
+    "description": "takeScreenshot + מודל TFLite אופליין, ריבוע טשטוש.",
+    "problem": "חסימה גסה על תמונה בודדת.",
+    "market": "partial",
+    "feasibility": "documented_api",
+    "requirements": [
+      "API 30 (takeScreenshot)",
+      "מודל ML"
+    ],
+    "android_limits": "דיוק ומודל; חלונות מוגנים; סוללה.",
+    "risks": [
+      "חסימת-שווא, פרטיות צילום"
+    ],
+    "depends_on": [
+      "F-011"
+    ],
+    "code_probes": [
+      "takeScreenshot"
+    ],
+    "magen_overlap": [
+      "F-011"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "תשתית צילום קיימת (VisualReader) אך מודל תמונה אינו ממומש; סיכון פרטיות.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-066",
+    "title": "ווילון שמע בלבד (כפילות)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק ב (10 רעיונות פורצי דרך)"
+    },
+    "description": "זהה ל-A-053.",
+    "problem": "",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-013"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "כפילות.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false,
+    "duplicate_of": "A-053"
+  },
+  {
+    "id": "A-067",
+    "title": "קנרית תקינות והסמלת מסכי פיתיון (Behavioral Tamper & Canary Guard)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק ב (10 רעיונות פורצי דרך)"
+    },
+    "description": "בדיקות אקטיביות: דפדפן חסום? WebView הוחלף? Settings.Global שונה? ADB מקומי? isSafeMode?",
+    "problem": "יצרנים משנים כותרות ומפספסים חורים.",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [
+      "בדיקות מתוזמנות"
+    ],
+    "android_limits": "בדיקה אקטיבית עלולה לפתוח מסכים.",
+    "risks": [
+      "חסימת-שווא"
+    ],
+    "depends_on": [
+      "A-040",
+      "A-061"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-021"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "משלים את A-040 ו-A-061; שומר על הפרדה בין אכיפה לאימות.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-068",
+    "title": "חבילות מדיניות חתומות (.magenpolicy) עם Preview Diff",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק ב (10 רעיונות פורצי דרך)"
+    },
+    "description": "Ed25519 ופרופילים מוכנים ('נגן BF88 כשר').",
+    "problem": "הגדרת עשרות הגדרות בלי שגיאות.",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [
+      "חתימה",
+      "פורמט"
+    ],
+    "android_limits": "ניהול מפתחות וקהילה.",
+    "risks": [
+      "פרופיל זדוני"
+    ],
+    "depends_on": [
+      "A-043"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-022"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "advanced",
+      "reason": "שימושי להפצה; מתבסס על פורמט הגיבוי (F-022). דורש מודל אמון.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-069",
+    "title": "כלכלת זמן אקטיבית (Earned Screen Time)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק ב (10 רעיונות פורצי דרך)"
+    },
+    "description": "דקות נצברות מצעדים או לימוד.",
+    "problem": "",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [
+      "TYPE_STEP_COUNTER",
+      "הרשאת פעילות"
+    ],
+    "android_limits": "",
+    "risks": [
+      "תמריץ מעוות"
+    ],
+    "depends_on": [
+      "F-002"
+    ],
+    "code_probes": [
+      "TYPE_STEP_COUNTER"
+    ],
+    "magen_overlap": [
+      "F-002"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "מחוץ לליבת העקיפה; ערך לא ודאי.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-070",
+    "title": "שער עדכונים חכם ב-Keeper (Signed OTA, הקפאה לפני שבת)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק ב (10 רעיונות פורצי דרך)"
+    },
+    "description": "Keeper מתקין חתום בלבד ומסרב לעדכן בשעה לפני שבת, ובדיקת חזרה אחרי MY_PACKAGE_REPLACED.",
+    "problem": "עדכון באמצע כניסת שבת או חבילה זדונית.",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [
+      "Device Owner/Delegation"
+    ],
+    "android_limits": "",
+    "risks": [
+      "חבילה זדונית"
+    ],
+    "depends_on": [
+      "A-028",
+      "A-045"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-019",
+      "F-024"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "משלב את F-024 וקשר לשבת; תלוי ב-A-028.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-071",
+    "title": "סימולטור פרצות לפני נעילה ('סרוק פרצות במכשיר שלי')",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק ב (10 רעיונות פורצי דרך)"
+    },
+    "description": "דוח: אילו אפליקציות עונות ל-http/https, אילו מקלדות, דפדפנים פנימיים, פרופילים, Root.",
+    "problem": "משתמש נועל ומגלה דלת אחורית.",
+    "market": "original",
+    "feasibility": "none",
+    "requirements": [
+      "QUERY_ALL_PACKAGES (כבר מוצהר)"
+    ],
+    "android_limits": "דוח אינו מוכיח אכיפה.",
+    "risks": [
+      "חשיפת מידע בציבור (R-012)"
+    ],
+    "depends_on": [
+      "A-012",
+      "A-040",
+      "A-048"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-023"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "ערך גבוה, סיכון נמוך; מחייב פלט שאינו מכוון לתוקף.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-072",
+    "title": "תג NFC פיזי לשחרור (Brick/Unpluq)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק א (סקירת שוק סגור)"
+    },
+    "description": "הצמדת הטלפון לתג כדי לשחרר מצב.",
+    "problem": "שחרור פיזי שדורש קימה.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "NFC (כבר מוצהר)"
+    ],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [
+      "NFC"
+    ],
+    "magen_overlap": [
+      "F-030"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "מגן מצהירה על NFC; בקוד לא הוכח שימוש בכך (ראו F-030).",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-073",
+    "title": "שאלת כוונה / השהיית נשימה לפני פתיחה (One Sec)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק א (סקירת שוק סגור)"
+    },
+    "description": "מיקרו-התערבות לפני פתיחת אפליקציה.",
+    "problem": "פתיחה אוטומטית.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Overlay"
+    ],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "תחום בקרה עצמית.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-074",
+    "title": "'טקס שחרור': הקלדת משפט/סריקת QR בחדר אחר (Unpluq)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק א (סקירת שוק סגור)"
+    },
+    "description": "חיכוך לפני מעקף.",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [
+      "A-050"
+    ],
+    "code_probes": [],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "קרוב ל-A-050.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-075",
+    "title": "טריגרי מיקום, Wi-Fi וספירת Unlocks (Lock Me Out)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק א (סקירת שוק סגור)"
+    },
+    "description": "כללים לפי GPS/רשת/פתיחות.",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "מיקום"
+    ],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [
+      "Place",
+      "SmartKey"
+    ],
+    "magen_overlap": [
+      "F-030"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "חלקית קיים: SmartKey/Place (F-030).",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-076",
+    "title": "מכסה → נעילה עד X (Opal 'Then Block Until')",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק א (סקירת שוק סגור)"
+    },
+    "description": "חריגת מכסה נועלת עד חצות.",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [
+      "F-002"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-002"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "deferred",
+      "reason": "שינוי התנהגות מכסה; לא נדרש.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-077",
+    "title": "משגר מינימליסטי חד-צבעי",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק א (סקירת שוק סגור)"
+    },
+    "description": "החלפת מסך הבית בממשק טקסטואלי.",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [
+      "A-027"
+    ],
+    "code_probes": [],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "deferred",
+      "reason": "נגזרת של A-027.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-078",
+    "title": "חסימת אפליקציה חדשה עד אישור הורה (MMGuardian)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק א (סקירת שוק סגור)"
+    },
+    "description": "כל אפליקציה חדשה נחסמת עד אישור.",
+    "problem": "התקנה שאינה מבוקרת.",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "Device Owner/נגישות"
+    ],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [
+      "InstallerScreen"
+    ],
+    "magen_overlap": [
+      "F-009"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "קרוב לדרישת 'אפליקציה חדשה ללא כללים' בנקודות לא הוכרעו (spec-progress-report §20): דורש החלטה.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-079",
+    "title": "מצבי School Time ו-Bedtime (Family Link)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק א (סקירת שוק סגור)"
+    },
+    "description": "מסך בית מוגבל לשעות לימודים ושחור-לבן + DND בלילה.",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [
+      "F-003",
+      "A-024"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-003"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "deferred",
+      "reason": "נגזרת של לוחות זמנים (F-003).",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-080",
+    "title": "מיקום, SOS, דוחות נהיגה (Qustodio/FamiSafe)",
+    "source": {
+      "ref": [
+        "S-001"
+      ],
+      "section": "סבב 3 חלק א (סקירת שוק סגור)"
+    },
+    "description": "",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "documented_api",
+    "requirements": [
+      "מיקום רציף"
+    ],
+    "android_limits": "",
+    "risks": [
+      "פרטיות קשה"
+    ],
+    "depends_on": [],
+    "code_probes": [],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "out_of_scope",
+      "reason": "מנוגד לעיקרון 'פרטיות מקומית'.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-083",
+    "title": "חומת אש לפי אפליקציה עם לשונית 'יעדים אחרונים' וחסימה מהירה",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "לכידת דומיינים/IP אחרונים לכל אפליקציה בזמן אמת עם חיפוש וחסימה.",
+    "problem": "קושי לדעת מה לחסום.",
+    "market": "exists",
+    "feasibility": "none",
+    "requirements": [
+      "VPN לפי אפליקציה"
+    ],
+    "android_limits": "רק מצפייה בווידאו; לא נבדק.",
+    "risks": [
+      "פרטיות: לוג יעדים"
+    ],
+    "depends_on": [
+      "A-003"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-015"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "deferred",
+      "reason": "חופף ל-A-003; מתנגש בעקרון 'אין שמות בלוגים'.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-084",
+    "title": "קטגוריות אתרים מובנות (6 רשימות) + Whitelist מכשיר",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "תכנים אסורים, הימורים, רשתות חברתיות ווידאו, עקיפת סינון, אתרים מתחזים, פרסומות; רשימות אישיות.",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "none",
+    "requirements": [
+      "רשימות דומיינים"
+    ],
+    "android_limits": "תחזוקת הרשימות.",
+    "risks": [],
+    "depends_on": [
+      "F-015"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-015"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "advanced",
+      "reason": "מגן תומכת בקטגוריות DNS (docs/vpn.md); הרשימות הן החלק החסר. מקור הרשימות לא ידוע.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-085",
+    "title": "מתקין תעודות CA של נטפרי (10 תעודות) עם Device Owner",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "התקנה/הסרה במכה אחת.",
+    "problem": "מעבר לרשת סינון ספציפית.",
+    "market": "exists",
+    "feasibility": "none",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "תלוי בספק חיצוני.",
+    "risks": [
+      "אמון בגורם חיצוני"
+    ],
+    "depends_on": [
+      "A-009"
+    ],
+    "code_probes": [
+      "installCaCert"
+    ],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "out_of_scope",
+      "reason": "ספציפי לספק סינון מסחרי; מגדיל שטח אמון. מחוץ לתחום מוצר פרטי.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-086",
+    "title": "ספק סינון DNS עם נעילת שינוי",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "כתובת DNS מסננת + מתג נעילה.",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "none",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [
+      "A-007"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-007"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "זהה בעקרון ל-A-007.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false,
+    "duplicate_of": "A-007"
+  },
+  {
+    "id": "A-087",
+    "title": "שליטה פרטנית ב-WhatsApp (מדיה/סטטוסים/ערוצים) + התראה כשהנגישות כבויה",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "מתגי חסימה ופעולת 'כלב שמירה'.",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "none",
+    "requirements": [
+      "נגישות/רשת"
+    ],
+    "android_limits": "נשען על מזהי האפליקציה.",
+    "risks": [
+      "שבירות"
+    ],
+    "depends_on": [
+      "F-010"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-010"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "F-010 מספקת את הבסיס; חבילת כללים מוכנה היא תוספת. ההתראה בוואטסאפ מעלה שאלת פרטיות/חיבור.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-088",
+    "title": "מסלולים מוכנים (Presets / App Bundles) עם עריכה",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "ניווט וחניה, תחבורה ציבורית, דואר.",
+    "problem": "הגדרה ראשונית קשה.",
+    "market": "exists",
+    "feasibility": "none",
+    "requirements": [],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-028"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "המחקר עצמו מדגיש: בלי מערכת פרופילים מתנגשים; בסיס: BlockGroups (F-028).",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-089",
+    "title": "מרכז אפליקציות: חסימה/השבתה/הסרה, חטיפת קישורי Play, APK/APKS/XAPK/APKM, חסימת אפליקציות שנוספו בעדכון מערכת",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "",
+    "problem": "ניהול אפליקציות במכשיר סגור.",
+    "market": "exists",
+    "feasibility": "none",
+    "requirements": [
+      "Device Owner",
+      "PackageInstaller"
+    ],
+    "android_limits": "",
+    "risks": [
+      "התקנת חבילות לא מאומתות"
+    ],
+    "depends_on": [
+      "A-028"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-014"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "advanced",
+      "reason": "חלקים: חסימת אפליקציות חדשות (A-078) ו-A-028; לא כל הפריטים תואמים את מגן.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-090",
+    "title": "מצב קיוסק עשיר (אתר בודד/מרובה, טפט, כפתורי פעולה מותרים, קוד קיוסק)",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "none",
+    "requirements": [
+      "Device Owner"
+    ],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [
+      "A-027"
+    ],
+    "code_probes": [],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "deferred",
+      "reason": "חלק מ-A-027.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-091",
+    "title": "סימן מים מותאם על המסך",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "טקסט, צורה, שקיפות.",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "none",
+    "requirements": [
+      "Overlay"
+    ],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "deferred",
+      "reason": "ערך לא ברור לפרויקט.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-092",
+    "title": "הגדרות בסיסמה או QR; ייצוא סיסמה כ-QR",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "פתיחת הגדרות בסריקת QR.",
+    "problem": "כניסה מהירה להורה.",
+    "market": "exists",
+    "feasibility": "none",
+    "requirements": [],
+    "android_limits": "סיסמה כ-QR מגדילה חשיפה.",
+    "risks": [
+      "חשיפת סיסמה"
+    ],
+    "depends_on": [],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-020"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "קשור לצימוד (F-020); לבחון מול מודל האיום.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-093",
+    "title": "מסך 'תקינות המכשיר' (DO, הרשאות, VPN, הגנות פעילות)",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "",
+    "problem": "אבחון.",
+    "market": "exists",
+    "feasibility": "verified_here",
+    "requirements": [],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [
+      "SafetyDiagnostics"
+    ],
+    "magen_overlap": [
+      "F-016",
+      "F-023"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "important",
+      "reason": "קיים חלקית: SafetyDiagnostics, Health, NetDiagnostics.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-094",
+    "title": "בחירת ערוץ עדכון (יציב / Prebuild)",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "none",
+    "requirements": [],
+    "android_limits": "",
+    "risks": [
+      "עדכון לא יציב"
+    ],
+    "depends_on": [
+      "F-024"
+    ],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-024"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "deferred",
+      "reason": "מגן מעדכנת מ-releases בלבד (נעול).",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-095",
+    "title": "ניהול מרחוק היררכי (מנהל ראשי / מנהל מסוים)",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "none",
+    "requirements": [
+      "שרת/ענן"
+    ],
+    "android_limits": "סותר 'ללא ענן'.",
+    "risks": [
+      "אבטחה, פרטיות"
+    ],
+    "depends_on": [
+      "A-043"
+    ],
+    "code_probes": [],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "deferred",
+      "reason": "המחקר עצמו ממליץ רק כאופציה; מחייב שרת.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-096",
+    "title": "מועדפים בקטלוג ההגדרות ומד הגנה אמיתי ('X מתוך 60')",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "חיבור למד האבחון האמיתי ולא לספירת דגלים.",
+    "problem": "",
+    "market": "partial",
+    "feasibility": "none",
+    "requirements": [],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [],
+    "code_probes": [],
+    "magen_overlap": [
+      "F-007",
+      "F-023"
+    ],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "מחבר ל-F-023; לא חיוני.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  },
+  {
+    "id": "A-097",
+    "title": "כניסה מהירה ב-QR וקוד חיוג + פרופילים מוכנים",
+    "source": {
+      "ref": [
+        "S-023"
+      ],
+      "section": "סבב 4 (ניתוח וידאו של 'סוויצ'' + רשימת שיפורים)"
+    },
+    "description": "",
+    "problem": "",
+    "market": "exists",
+    "feasibility": "none",
+    "requirements": [],
+    "android_limits": "",
+    "risks": [],
+    "depends_on": [
+      "A-088"
+    ],
+    "code_probes": [],
+    "magen_overlap": [],
+    "stage": "agent_proposal",
+    "recommendation": {
+      "class": "experimental",
+      "reason": "נגזרת של A-088 / A-092.",
+      "by": "Claude (המלצה, לא החלטה)"
+    },
+    "decision": {
+      "status": "pending",
+      "approved_by": null,
+      "date": null
+    },
+    "independently_verified": false
+  }
+]

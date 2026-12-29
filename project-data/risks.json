@@ -1,0 +1,339 @@
+[
+  {
+    "id": "R-001",
+    "title": "נעילת משתמש מחוץ למכשיר / מצב בלתי הפיך (Device Owner)",
+    "description": "אם מגן נחסמת/מושעית או Device Owner משתחרר בלי ניקוי הגבלות, אפשר להישאר עם מכשיר נעול ללא דרך חזרה.",
+    "severity": "critical",
+    "likelihood": "medium",
+    "user_impact": "המכשיר (BF88) עלול להפוך לבלתי שמיש; שחזור דורש איפוס.",
+    "failure_scenario": "הגבלת הסרה/השעיה נשארת אחרי שחרור Device Owner; בטעות הסתרת אפליקציית מערכת.",
+    "mitigation": "SelfGuard, ReleaseGate, ProtectionGate, rollback; כל נתיבי היציאה עוברים זרם אחד (נבדק במקור). בדיקות מכשיר לא בוצעו.",
+    "status": "mitigated",
+    "features": [
+      "F-014",
+      "F-016",
+      "F-017",
+      "F-018",
+      "F-019"
+    ],
+    "evidence": [
+      {
+        "type": "doc",
+        "ref": "docs/self-protection.md",
+        "note": "'דורש בדיקה במכשיר אמיתי'"
+      },
+      {
+        "type": "doc",
+        "ref": "docs/app-blocking.md",
+        "note": "10 בדיקות ממתינות ל-Device Owner"
+      }
+    ],
+    "sources": [
+      "S-007",
+      "S-006"
+    ]
+  },
+  {
+    "id": "R-002",
+    "title": "חסימה מבוססת נגישות היא 'מאמץ מיטבי' ואינה הוכחה",
+    "description": "המסך נראה לרגע לפני חזרה; כיסוי רכיב חוסם נגיעה בלבד. קיצורי דרך, התראות ושירותי נגישות אחרים עוקפים.",
+    "severity": "high",
+    "likelihood": "high",
+    "user_impact": "חסימה שנראית פעילה עלולה לא לעצור שימוש.",
+    "failure_scenario": "פתיחת הרכיב דרך התראה/קיצור דרך.",
+    "mitigation": "המצב 'נאכף' מופרד מ'מאומת' בממשק ובמנוע; הוצהר במסמכים. אין מניעה מלאה (אין API ציבורי).",
+    "status": "accepted",
+    "features": [
+      "F-010",
+      "F-007"
+    ],
+    "evidence": [
+      {
+        "type": "doc",
+        "ref": "docs/screen-component-blocking.md",
+        "note": "סעיף 'מגבלות'"
+      }
+    ],
+    "sources": [
+      "S-008"
+    ]
+  },
+  {
+    "id": "R-003",
+    "title": "בדיקת אמולטור לא-יציבה: וילון התראות מסיר כיסוי",
+    "description": "aSystemWindowOverTheAppDoesNotRemoveOrMoveTheCover נכשל 3/25 בריצה אחת (הכיסוי נעלם כשהווילון פתוח), לא חזר ב-~80 ריצות מאז. ללא trace ולכן סיבה לא ידועה.",
+    "severity": "medium",
+    "likelihood": "unknown",
+    "user_impact": "אם זהו באג מוצר: כיסוי נעלם כשחלון מערכת פתוח.",
+    "failure_scenario": "פתיחת וילון ההתראות מעל אפליקציה עם כיסוי; הכיסוי נעלם.",
+    "mitigation": "במעקב: ה-trace מופעל; אם יחזור מנתחים לפני שינוי קוד (החלטה D-004). ראיות נשמרו ב-docs/stress-evidence.",
+    "status": "monitoring",
+    "features": [
+      "F-010"
+    ],
+    "evidence": [
+      {
+        "type": "stress",
+        "ref": "docs/stress-evidence/stress-c693ccb.txt",
+        "note": "3 כשלים, ללא trace"
+      },
+      {
+        "type": "ci",
+        "ref": "52223281232",
+        "note": "30/30 ללא כשל אחרי התיקונים"
+      }
+    ],
+    "sources": [
+      "S-016"
+    ]
+  },
+  {
+    "id": "R-004",
+    "title": "סינון רשת ניתן לעקיפה (DoH/DoT/QUIC/IP ישיר, אפליקציות עם resolver משלהן)",
+    "description": "הסינון הוא DNS על UDP/53 בלבד; דפדפנים ואפליקציות יכולים לעקוף.",
+    "severity": "high",
+    "likelihood": "high",
+    "user_impact": "תוכן חסום עשוי להיות נגיש.",
+    "failure_scenario": "דפדפן עם DoH מובנה.",
+    "mitigation": "מוצהר במסמך; חסימת שרתי DoH ידועים ו-canary של Firefox. אין אכיפת Private DNS ברמת מערכת (A-007: לא ממומש).",
+    "status": "accepted",
+    "features": [
+      "F-015",
+      "F-029"
+    ],
+    "evidence": [
+      {
+        "type": "doc",
+        "ref": "docs/vpn.md",
+        "note": "'לא עוברים במנוע ולא נחסמים'"
+      }
+    ],
+    "sources": [
+      "S-010"
+    ]
+  },
+  {
+    "id": "R-005",
+    "title": "תמיכת יצרן בהגבלות Device Owner משתנה (MTK/BF88)",
+    "description": "יצרנים מתעלמים לעיתים מדגל UserManager בלי לזרוק חריגה.",
+    "severity": "high",
+    "likelihood": "medium",
+    "user_impact": "הגבלה שמוצגת כפעילה אינה נאכפת.",
+    "failure_scenario": "הגבלה מדווחת בהצלחה אך לא פועלת.",
+    "mitigation": "קריאה חוזרת (readback) ב-Policy; רעיון A-040 (מטריצת אימות יצרן) לא ממומש.",
+    "status": "open",
+    "features": [
+      "F-017",
+      "F-007"
+    ],
+    "evidence": [
+      {
+        "type": "doc",
+        "ref": "docs/spec-progress-report.md",
+        "note": "'תמיכת יצרן בהגבלות Device Owner משתנה'"
+      },
+      {
+        "type": "source",
+        "ref": "S-001",
+        "note": "רעיון 14 במחקר Antigravity (לא אומת)"
+      }
+    ],
+    "sources": [
+      "S-005",
+      "S-001"
+    ]
+  },
+  {
+    "id": "R-006",
+    "title": "כותרות מסכי הגדרות משתנות לפי יצרן, גרסה ושפה",
+    "description": "חסימת הגדרות לפי טקסט תלויה בניסוח המערכת; Android 16 בעברית לא אומת (Issue #8).",
+    "severity": "high",
+    "likelihood": "high",
+    "user_impact": "הגדרה שהמשתמש ביקש לחסום נשארת נגישה.",
+    "failure_scenario": "הכותרת בפועל שונה מהמילות בקטלוג.",
+    "mitigation": "התאמת 'מכיל' + נרמול (D-001); ממתין לאימות בפועל (K-003).",
+    "status": "open",
+    "features": [
+      "F-007",
+      "F-008"
+    ],
+    "evidence": [
+      {
+        "type": "issue",
+        "ref": "8",
+        "note": "נפתח על ידי המשתמש"
+      }
+    ],
+    "sources": [
+      "S-018"
+    ]
+  },
+  {
+    "id": "R-007",
+    "title": "OCR: עומס, סוללה ואמינות על מכשירים אמיתיים",
+    "description": "נבדק רק באמולטור וטקסט גדול; מכשירים איטיים/ישנים/טקסט קטן לא נבדקו.",
+    "severity": "medium",
+    "likelihood": "unknown",
+    "user_impact": "פגיעה בביצועים או חסימת-שווא/החמצה.",
+    "failure_scenario": "מכשיר איטי ו-OCR רציף.",
+    "mitigation": "תקציב דגימה, אין עיבוד בלי כלל רלוונטי; כללי 'לא חוסם בספק'.",
+    "status": "open",
+    "features": [
+      "F-011",
+      "F-012"
+    ],
+    "evidence": [
+      {
+        "type": "doc",
+        "ref": "docs/ocr.md",
+        "note": "'לא נבדק על מכשיר אמיתי כלל'"
+      }
+    ],
+    "sources": [
+      "S-009"
+    ]
+  },
+  {
+    "id": "R-008",
+    "title": "סוד צימוד מוצג באפליקציה (partnerSecret)",
+    "description": "מי שרואה את קוד הצימוד יכול לחשב קוד אישור.",
+    "severity": "medium",
+    "likelihood": "low",
+    "user_impact": "עקיפת אישור שותף על ידי מי שיש לו גישה פיזית לקוד.",
+    "failure_scenario": "צילום מסך של קוד הצימוד.",
+    "mitigation": "הקוד מוצג רק אחרי יצירה; צימוד ECDSA עם SAS (9.2/9.3). הצפנה ב-Keystore נבחנה ונדחתה (לא משנה מודל איום).",
+    "status": "mitigated",
+    "features": [
+      "F-020"
+    ],
+    "evidence": [
+      {
+        "type": "doc",
+        "ref": "docs/audit-stage9.md",
+        "note": "ממצא 9"
+      }
+    ],
+    "sources": [
+      "S-017"
+    ]
+  },
+  {
+    "id": "R-009",
+    "title": "הקדמת שעון אחרי אתחול ללא Device Owner",
+    "description": "TrustedClock מונוטוני, אך אחרי אתחול אפשר לקדם שעון בלי Device Owner (מוצהר).",
+    "severity": "medium",
+    "likelihood": "medium",
+    "user_impact": "קיצור חסימה/התחייבות.",
+    "failure_scenario": "שינוי שעון ואתחול.",
+    "mitigation": "Deadline עם מזהה אתחול; רעיון SNTP (A-018) לא ממומש.",
+    "status": "open",
+    "features": [
+      "F-005"
+    ],
+    "evidence": [
+      {
+        "type": "doc",
+        "ref": "docs/spec-progress-report.md",
+        "note": "סעיף 9: 'מומש חלקית'"
+      }
+    ],
+    "sources": [
+      "S-005"
+    ]
+  },
+  {
+    "id": "R-010",
+    "title": "הגנה מתחילה רק אחרי פתיחת נעילה ראשונה (אין Direct Boot)",
+    "description": "בקוד אין directBootAware/LOCKED_BOOT_COMPLETED (נסרק): חסימה לא פועלת בין אתחול לפתיחת נעילה.",
+    "severity": "medium",
+    "likelihood": "high",
+    "user_impact": "חלון ללא הגנה אחרי אתחול.",
+    "failure_scenario": "אתחול (גם ב-Safe Mode) ושימוש לפני פתיחת הנעילה.",
+    "mitigation": "רעיון A-001 לא הוחלט. ההשפעה בפועל לא נמדדה.",
+    "status": "open",
+    "features": [
+      "F-023"
+    ],
+    "evidence": [
+      {
+        "type": "code_probe",
+        "ref": "directBootAware",
+        "note": "לא נמצא בקוד (sync_code.py)"
+      }
+    ],
+    "sources": [
+      "S-001",
+      "S-020"
+    ]
+  },
+  {
+    "id": "R-011",
+    "title": "מפתח הדיבוג הציבורי במאגר / Release ללא חתימה פרטית",
+    "description": "magen-debug.keystore מופיע במאגר הציבורי; Release חתום מ-Secrets בלבד. עד שייווצרו Secrets אין Release חתום.",
+    "severity": "high",
+    "likelihood": "medium",
+    "user_impact": "מי שמחזיק במפתח הציבורי יכול לחתום גרסה שמתקבלת כעדכון של גרסת דיבוג.",
+    "failure_scenario": "התקנת APK דיבוג מזויף כעדכון.",
+    "mitigation": "build.yml: release מסרב לחתום במפתח הדיבוג; דרוש מהמשתמש: K-001.",
+    "status": "mitigated",
+    "features": [
+      "F-026"
+    ],
+    "evidence": [
+      {
+        "type": "doc",
+        "ref": "docs/signing.md",
+        "note": "עקרונות"
+      }
+    ],
+    "sources": [
+      "S-011"
+    ]
+  },
+  {
+    "id": "R-012",
+    "title": "מאגר ציבורי: חשיפת מודל איומים ותרחישי עקיפה",
+    "description": "מערכת הניהול כוללת תרחישי עקיפה וחולשות. המאגר ציבורי; המידע מגלה למי שרוצה לעקוף את מגן איפה החולשות.",
+    "severity": "high",
+    "likelihood": "medium",
+    "user_impact": "הקלה על עקיפת ההגנה.",
+    "failure_scenario": "תוקף קורא את מסמכי הסיכונים.",
+    "mitigation": "המידע נשמר ברמת מסמכי ההגנה הקיימים (ללא מתכוני ניצול). החלטה נדרשת: להעביר את מערכת הניהול למאגר פרטי (K-012, D-007).",
+    "status": "open",
+    "features": [
+      "F-016"
+    ],
+    "evidence": [
+      {
+        "type": "repo",
+        "ref": "visibility",
+        "note": "המאגר ציבורי (נבדק בעת הבנייה)"
+      }
+    ],
+    "sources": [
+      "S-020"
+    ]
+  },
+  {
+    "id": "R-013",
+    "title": "שכחה/חוסר סנכרון של סטטוס אימות ('CI ירוק = עובד')",
+    "description": "הצגת CI ירוק כאימות במכשיר תטעה את בעל המוצר.",
+    "severity": "high",
+    "likelihood": "medium",
+    "user_impact": "החלטות על בסיס אימות שלא קרה.",
+    "failure_scenario": "סימון יכולת כ'מאומת' בלי ראיה.",
+    "mitigation": "הוולידטור אוסר device_tested בלי מכשיר אמיתי ובלי ראיה; הממשק מציג אימות בנפרד ממימוש.",
+    "status": "mitigated",
+    "features": [],
+    "evidence": [
+      {
+        "type": "tool",
+        "ref": "project-management/scripts/validate.py",
+        "note": "בדיקות כללי אימות"
+      }
+    ],
+    "sources": [
+      "S-020"
+    ]
+  }
+]

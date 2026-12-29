@@ -1,0 +1,408 @@
+{
+ "generated_at": "2026-12-29T06:54:44+00:00",
+ "repo_head": "81d4b3e799faed93da79cc1bcac01dde0d1f97c1",
+ "tool": "sync_code.py",
+ "files": [
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/AdminReceiver.kt",
+   "lines": 65
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/AppSuspender.kt",
+   "lines": 283
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/Backups.kt",
+   "lines": 111
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/BatteryExemption.kt",
+   "lines": 27
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/Bio.kt",
+   "lines": 44
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/BlockActivity.kt",
+   "lines": 54
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/BlockGroups.kt",
+   "lines": 183
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/BootReceiver.kt",
+   "lines": 36
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/Catalog.kt",
+   "lines": 513
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/EventLog.kt",
+   "lines": 344
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ExtraEligibility.kt",
+   "lines": 49
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ExtrasRuntime.kt",
+   "lines": 186
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ExtrasStore.kt",
+   "lines": 390
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/GuardService.kt",
+   "lines": 829
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/Health.kt",
+   "lines": 44
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/Keeper.kt",
+   "lines": 23
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/LockActivity.kt",
+   "lines": 70
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/MagenApp.kt",
+   "lines": 20
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/MagenVpnService.kt",
+   "lines": 286
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/MainActivity.kt",
+   "lines": 164
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/NetSettings.kt",
+   "lines": 52
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/Ocr.kt",
+   "lines": 90
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/OcrSettings.kt",
+   "lines": 39
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ParentKeys.kt",
+   "lines": 70
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/Policy.kt",
+   "lines": 587
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/RuleRuntime.kt",
+   "lines": 189
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/RuleStore.kt",
+   "lines": 129
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ScreenGuard.kt",
+   "lines": 384
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ScreenRuleStore.kt",
+   "lines": 93
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/Store.kt",
+   "lines": 406
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/SyncReceiver.kt",
+   "lines": 14
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/Updater.kt",
+   "lines": 175
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/VisualReader.kt",
+   "lines": 247
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/Accountability.kt",
+   "lines": 58
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/AppEnforcement.kt",
+   "lines": 237
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/BackupFormat.kt",
+   "lines": 155
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/BlockEngine.kt",
+   "lines": 66
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/BlockSchedule.kt",
+   "lines": 97
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/CivilDate.kt",
+   "lines": 48
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/Commitment.kt",
+   "lines": 30
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/Credential.kt",
+   "lines": 23
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/CustomKeyword.kt",
+   "lines": 20
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/Deadline.kt",
+   "lines": 109
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/Dns.kt",
+   "lines": 71
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/DnsFilter.kt",
+   "lines": 104
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/ExtraLedger.kt",
+   "lines": 119
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/Focus.kt",
+   "lines": 63
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/HebrewCalendar.kt",
+   "lines": 80
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/InstallerScreen.kt",
+   "lines": 103
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/IpPackets.kt",
+   "lines": 106
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/JewishTimes.kt",
+   "lines": 94
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/KeywordMatch.kt",
+   "lines": 91
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/NetDiagnostics.kt",
+   "lines": 110
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/NetPolicy.kt",
+   "lines": 61
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/Pairing.kt",
+   "lines": 126
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/Quota.kt",
+   "lines": 134
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/RuleCodec.kt",
+   "lines": 219
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/RuleConfig.kt",
+   "lines": 79
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/RuleRunner.kt",
+   "lines": 183
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/SafetyDiagnostics.kt",
+   "lines": 197
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/SafetyGate.kt",
+   "lines": 187
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/ScreenRuleCodec.kt",
+   "lines": 79
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/ScreenRuleEngine.kt",
+   "lines": 246
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/ScreenRules.kt",
+   "lines": 231
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/SecurityLog.kt",
+   "lines": 186
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/SelfGuard.kt",
+   "lines": 49
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/SignatureBuilder.kt",
+   "lines": 86
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/SmartKey.kt",
+   "lines": 73
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/SolarTimes.kt",
+   "lines": 55
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/StateCodec.kt",
+   "lines": 100
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/TrustedClock.kt",
+   "lines": 78
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/UpdateCheck.kt",
+   "lines": 30
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/VideoStop.kt",
+   "lines": 50
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/VisualText.kt",
+   "lines": 270
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/core/WebFilter.kt",
+   "lines": 66
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/AppsTab.kt",
+   "lines": 475
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/Components.kt",
+   "lines": 451
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/Design.kt",
+   "lines": 457
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/EventLogUi.kt",
+   "lines": 340
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/ExtrasScreens.kt",
+   "lines": 829
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/GoogleKit.kt",
+   "lines": 271
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/GroupsUi.kt",
+   "lines": 586
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/Guide.kt",
+   "lines": 596
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/GuideHub.kt",
+   "lines": 402
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/Modern.kt",
+   "lines": 242
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/RuleForms.kt",
+   "lines": 262
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/RulesScreens.kt",
+   "lines": 517
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/Screens.kt",
+   "lines": 1245
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/SettingsHub.kt",
+   "lines": 557
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/SpecScreens.kt",
+   "lines": 733
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/Status.kt",
+   "lines": 578
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/Theme.kt",
+   "lines": 192
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/TimesTab.kt",
+   "lines": 93
+  },
+  {
+   "path": "Magen/app/src/main/java/app/magen/lock/ui/Tr.kt",
+   "lines": 371
+  },
+  {
+   "path": "Magen/keeper/src/main/java/app/magen/keeper/HandoverActivity.kt",
+   "lines": 70
+  },
+  {
+   "path": "Magen/keeper/src/main/java/app/magen/keeper/KeeperAdminReceiver.kt",
+   "lines": 19
+  },
+  {
+   "path": "Magen/keeper/src/main/java/app/magen/keeper/KeeperStore.kt",
+   "lines": 125
+  },
+  {
+   "path": "Magen/keeper/src/main/java/app/magen/keeper/MainActivity.kt",
+   "lines": 158
+  },
+  {
+   "path": "Magen/keeper/src/main/java/app/magen/keeper/Transfer.kt",
+   "lines": 61
+  },
+  {
+   "path": "Magen/keeper/src/main/java/app/magen/keeper/Ui.kt",
+   "lines": 73
+  }
+ ],
+ "total_lines": 20468
+}
