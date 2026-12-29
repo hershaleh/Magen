@@ -12,8 +12,8 @@ def load(n):
     try: return json.load(open(os.path.join(D, n), encoding='utf-8'))
     except Exception as x: E(f'{n}: cannot load ({x})'); return []
 enums=load('enums.json')
-data={k:load(k+'.json') for k in ['sources','features','tests','devices','risks','decisions','ideas','tasks','roadmap','components']}
-PFX={'sources':'S','features':'F','tests':'TS','devices':'DV','risks':'R','decisions':'D','ideas':'A','tasks':'K','roadmap':'M','components':'C'}
+data={k:load(k+'.json') for k in ['sources','features','tests','devices','risks','decisions','ideas','tasks','roadmap','components','work-order']}
+PFX={'sources':'S','features':'F','tests':'TS','devices':'DV','risks':'R','decisions':'D','ideas':'A','tasks':'K','roadmap':'M','components':'C','work-order':'WO'}
 ids={}
 for k,items in data.items():
     seen=set()
@@ -100,6 +100,35 @@ for t in data['tasks']:
     for x in t['risks']: ref('risks',s,x)
     for x in t['decisions']: ref('decisions',s,x)
     for x in t['depends_on']: ref('tasks',s,x)
+for a in data['ideas']:
+    rv=a.get('review'); s=a['id']
+    if not rv: E(f'{s}: missing review block'); continue
+    enum('idea_category',rv['category'],s); enum('exists_status',rv['exists']['status'],s)
+    for k in('complexity','risk','importance'): enum('level',rv[k],s) if k!='importance' else None
+    if rv['importance'] not in enums['level']: E(f'{s}: bad importance')
+    enum('idea_advice',rv['advice'],s)
+    if rv['advice']=='duplicate' and not a.get('duplicate_of'): E(f'{s}: advice duplicate without duplicate_of')
+    if a.get('duplicate_of') and rv['advice']!='duplicate': E(f'{s}: duplicate_of but advice not duplicate')
+    if rv['advice']=='already_exists' and rv['exists']['status']!='full': E(f'{s}: already_exists requires exists.status full')
+    if rv['exists']['status']!='none' and not rv['exists']['where']: E(f'{s}: exists without location')
+    if rv['advice']=='approve' and rv['risk']=='high': E(f'{s}: high-risk idea cannot be advised approve')
+for d in data['decisions']:
+    if d['status']=='pending':
+        sp=d.get('support'); s=d['id']
+        if not sp: E(f'{s}: pending decision without decision-support block'); continue
+        for k in('what','why','if_deferred'):
+            if not sp.get(k): E(f'{s}: support.{k} missing')
+        if len(sp.get('options',[]))<2: E(f'{s}: support needs >=2 options')
+        if sp['recommendation']['option'] not in [o['id'] for o in sp['options']]: E(f'{s}: recommended option not in options')
+        for x in sp.get('blocks',[]): ref('tasks',s,x)
+for t in data['tasks']:
+    for k in('needs_device','can_defer','needs_decision'):
+        if k not in t: E(f"{t['id']}: missing {k}")
+    for x in t.get('needs_decision',[]): ref('decisions',t['id'],x)
+for o in data['work-order']:
+    for st in o['steps']:
+        for x in st['tasks']: ref('tasks',o['id'],x)
+    if o['status']=='approved' : E('work order cannot be pre-approved')
 for c in data['components']:
     for x in c.get('risks',[]): ref('risks',c['id'],x)
 for d in data['devices']:

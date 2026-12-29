@@ -1,8 +1,18 @@
 {
- "generated_at": "2026-12-29T06:54:44+00:00",
- "repo_head": "81d4b3e799faed93da79cc1bcac01dde0d1f97c1",
+ "generated_at": "2026-12-29T12:06:06+00:00",
+ "repo_head": "4c558cc8a42b8e11c8d5cee9f8520e6207ee362f",
  "tool": "sync_code.py",
  "commits": [
+  {
+   "hash": "4c558cc",
+   "date": "2026-12-29",
+   "subject": "מערכת ניהול: סקירת CI 52468289828, תוצאות בדיקות מדויקות לכל סוויטה, פירוט משרות CI"
+  },
+  {
+   "hash": "4a278c4",
+   "date": "2026-12-29",
+   "subject": "מערכת ניהול הפרויקט: נתונים מובנים, ולידטור, סנכרון ואתר בעברית (v1 לקריאה בלבד)"
+  },
   {
    "hash": "81d4b3e",
    "date": "2026-12-28",
@@ -1992,16 +2002,6 @@
    "hash": "cd8ff47",
    "date": "2026-10-25",
    "subject": "Fix: stop Strong mode from leaving a persistent uninstall block behind"
-  },
-  {
-   "hash": "2d16ab2",
-   "date": "2026-10-24",
-   "subject": "Verify the device-admin record is gone before opening uninstall, and show the system state on failure"
-  },
-  {
-   "hash": "9018695",
-   "date": "2026-10-23",
-   "subject": "Fix duplicate ic_bg resource in the keeper module"
   }
  ]
 }

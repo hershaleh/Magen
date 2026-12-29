@@ -21,7 +21,7 @@ with sync_playwright() as p:
     pg.goto(URL); pg.wait_for_selector('main h2')
     check(pg.evaluate('document.documentElement.dir')=='rtl','html dir=rtl')
     check(pg.evaluate('getComputedStyle(document.body).direction')=='rtl','computed direction rtl')
-    for r in ['dash','features','plan','arch','tests','security','research','decisions','devices']:
+    for r in ['dash','priority','features','plan','arch','tests','security','research','decisions','devices']:
         pg.goto(URL+'#/'+r); pg.wait_for_selector('main h2'); check(len(pg.inner_text('main'))>200,f'route {r} renders content')
         check(pg.locator('nav a.on').get_attribute('data-r')==r,f'nav highlights {r}')
     # data-driven: counts on screen match the files
@@ -42,7 +42,7 @@ with sync_playwright() as p:
     check(pg.locator('main a[href*="github.com"]').count()>3,'detail has GitHub code/doc links')
     check('מצב מימוש' in pg.inner_text('main') and 'מצב אימות' in pg.inner_text('main'),'implementation and verification are separate panels')
     hrefs=set()
-    for r in ['dash','features','plan','arch','tests','security','research','decisions']:
+    for r in ['dash','priority','features','plan','arch','tests','security','research','decisions']:
         pg.goto(URL+'#/'+r); pg.wait_for_selector('main h2')
         for h in pg.eval_on_selector_all('main a[href^="#/"]','e=>e.map(a=>a.getAttribute("href"))'): hrefs.add(h)
     bad=[]
@@ -50,12 +50,43 @@ with sync_playwright() as p:
         pg.goto(URL+h); pg.wait_for_timeout(30); t=pg.inner_text('main'); m=pg
         if m.locator('.notfound').count() or len(t)<50: bad.append(h)
     check(not bad,f'internal links resolve: {bad[:5]}'); print('links checked:',len(hrefs))
-    # research
-    pg.goto(URL+'#/research'); pg.wait_for_selector('main table'); check(pg.locator('main table tr').count()>=len(B['ideas']),'all ideas listed')
-    pg.locator('.filters select').nth(2).select_option('pending')
-    pg.goto(URL+'#/research/A-003'); check('לא אומת' in pg.inner_text('main') and 'דיווח סוכן' in pg.inner_text('main'),'idea marked unverified agent report')
+    # research review UI
+    pg.goto(URL+'#/research'); pg.wait_for_selector('.idea')
+    I=B['ideas']; uniq=[i for i in I if not i.get('duplicate_of')]
+    check(pg.locator('.idea').count()==len(I),'every idea has exactly one card (none dropped, none duplicated)')
+    check(len({pg.locator('.idea').nth(k).get_attribute('id') for k in range(pg.locator('.idea').count())})==len(I),'idea card ids unique')
+    check(f'{len(uniq)} רעיונות מוצגים מתוך {len(uniq)}' in pg.inner_text('[role=status]'),'count excludes duplicates')
+    check(all(i['decision']['status']=='pending' for i in I),'no idea approved/rejected in data')
+    S=pg.locator('.filters select')
+    def stat(): return pg.inner_text('[role=status]')
+    S.nth(0).select_option('net'); n=len([i for i in uniq if i['review']['category']=='net']); check(f'{n} רעיונות' in stat(),'category filter')
+    S.nth(0).select_option(''); S.nth(2).select_option('high'); n=len([i for i in uniq if i['review']['risk']=='high']); check(f'{n} רעיונות' in stat(),'risk filter')
+    S.nth(2).select_option(''); S.nth(4).select_option('full'); n=len([i for i in uniq if i['review']['exists']['status']=='full'])
+    check(f'{n} רעיונות' in stat() and 'כבר קיים' in pg.locator('.idea').first.inner_text(),'existing filter shows items labelled as already existing')
+    S.nth(4).select_option(''); S.nth(1).select_option('high'); n=len([i for i in uniq if i['review']['importance']=='high']); check(f'{n} רעיונות' in stat(),'importance filter')
+    S.nth(1).select_option(''); S.nth(5).select_option('approve'); n=len([i for i in uniq if i['review']['advice']=='approve']); check(f'{n} רעיונות' in stat(),'advice filter')
+    S.nth(5).select_option(''); pg.fill('input[type=search]','Direct Boot'); check('A-001' in pg.inner_text('main'),'idea search')
+    pg.fill('input[type=search]','')
+    for k in ['מה מציע','קיים ב-Magen?','תועלת אפשרית','מורכבות וסיכונים','המלצה']: check(k in pg.locator('.idea').first.inner_text(),f'idea card has section {k}')
+    # local draft mark: persists only in browser, never alters data
+    pg.goto(URL+'#/research/A-049'); pg.wait_for_selector('.idea'); pg.click('.idea button:has-text("נוטה לאשר")')
+    check(pg.evaluate("JSON.parse(localStorage.getItem('pm-idea-marks'))['A-049']")=='approve','draft mark stored locally')
+    check('ממתין להחלטה' in pg.inner_text('.idea'),'idea still pending after a local mark')
+    pg.evaluate("localStorage.clear()")
+    # decisions support
+    pg.goto(URL+'#/decisions'); pg.wait_for_selector('main h2'); dt=pg.inner_text('main')
+    pend=[d for d in B['decisions'] if d['status']=='pending']
+    check(dt.count('מה צריך להחליט')==len(pend) and len(pend)>=5,'every pending decision has a support block, approved ones do not')
+    check(dt.count('אם נדחה')==len(pend) and dt.count('המלצה: אפשרות')==len(pend),'support shows deferral consequence and recommendation')
+    # priority
+    pg.goto(URL+'#/priority'); pg.wait_for_selector('main h2'); pt=pg.inner_text('main')
+    for k in ['חוסם התקדמות','ניתן לביצוע עכשיו','מחייב מכשיר אמיתי','מחייב החלטה שלך','ניתן לדחות','הצעת סוכן, לא אושר']: check(k in pt,f'priority section {k}')
+    check(all(t['id'] in pt for t in B['tasks'] if t['status']!='done'),'every open task appears in the priority view')
+    check(all(s['title'] in pt for s in B['work-order'][0]['steps']),'work order steps shown')
+    pg.goto(URL+'#/research/A-003'); pg.wait_for_selector('.idea'); check('לא אומת' in pg.inner_text('main') and 'דיווח סוכן' in pg.inner_text('main'),'idea marked unverified agent report')
     check('F-015' in pg.inner_text('main'),'A-003 overlap with VPN feature is shown')
     pg.goto(URL+'#/devices'); check('אין אף מכשיר אמיתי שנבדק' in pg.inner_text('main'),'devices page: no real device tested warning')
+    pg.goto(URL+'#/dash'); pg.wait_for_selector('main h2'); check('object ' not in pg.inner_text('#stamp') and 'GitHub' in pg.inner_text('#stamp'),'header stamp renders text')
     # data fidelity: screens show exactly what the source files say
     pg.goto(URL+'#/dash'); pg.wait_for_selector('.card'); dtxt=pg.inner_text('main')
     impl={}; 
@@ -82,7 +113,7 @@ with sync_playwright() as p:
     # responsive
     for w in (375,768):
         m=br.new_page(viewport={'width':w,'height':800}); m.goto(URL+'#/features'); m.wait_for_selector('main h2')
-        for r in ['dash','features','plan','tests','research']:
+        for r in ['dash','priority','features','plan','tests','research','decisions']:
             m.goto(URL+'#/'+r); m.wait_for_selector('main h2'); sw=m.evaluate('document.documentElement.scrollWidth'); check(sw<=w+1,f'no horizontal page scroll at {w}px on {r} (scrollWidth {sw})')
         if w==375:
             check(m.locator('#menuBtn').is_visible(),'menu button on mobile'); check(not m.locator('nav').is_visible(),'nav collapsed on mobile'); m.click('#menuBtn'); check(m.locator('nav').is_visible(),'nav opens')

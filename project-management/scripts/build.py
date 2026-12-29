@@ -8,7 +8,7 @@ if '--sync' in sys.argv:
     for s in ('sync_code.py','sync_github.py'): subprocess.run([sys.executable,os.path.join(S,s)],check=False)
 if subprocess.run([sys.executable,os.path.join(S,'validate.py')]).returncode: sys.exit('build refused: validation failed')
 L=lambda p: json.load(open(os.path.join(D,p),encoding='utf-8'))
-b={k:L(k+'.json') for k in ['enums','sources','features','tests','devices','risks','decisions','ideas','tasks','roadmap','components']}
+b={k:L(k+'.json') for k in ['enums','sources','features','tests','devices','risks','decisions','ideas','tasks','roadmap','components','work-order']}
 b['generated']={}
 for n in ['github','code','tests-inventory','probes','changelog']:
     p=os.path.join(D,'generated',n+'.json')

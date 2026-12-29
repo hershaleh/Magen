@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-29T06:54:44+00:00",
- "repo_head": "81d4b3e799faed93da79cc1bcac01dde0d1f97c1",
+ "generated_at": "2026-12-29T12:06:06+00:00",
+ "repo_head": "4c558cc8a42b8e11c8d5cee9f8520e6207ee362f",
  "tool": "sync_code.py",
  "note": "חיפוש טקסטואלי בקוד: מצביע על חפיפה אפשרית, אינו מוכיח התנהגות. מצא≠עובד.",
  "ideas": {

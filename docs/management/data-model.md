@@ -31,3 +31,11 @@ essential, important, advanced, experimental, high_risk, unsupported, deferred, 
 
 ## מנגנון סנכרון
 GitHub הוא האמת. האתר לא כותב. עדכון = commit לקבצים; `build.py` בונה bundle יחיד; שינויים מקבילים נפתרים בגיט (קבצי JSON מעוצבים לשורה-שורה כדי שמיזוג יהיה קריא), מזהים מונעים כפילויות, ובכל תמונת מצב מופיעים מקור ותאריך סנכרון.
+
+## תמיכה בהחלטות וסקירת רעיונות (נוסף ב-2026-12-29)
+- **`ideas[].review`**: `category` (8 קטגוריות), `benefit`, `complexity`/`risk`/`importance` (low/medium/high), `exists` (`none|partial|full` + איפה + יכולות קשורות + קבצים שנמצאו בחיפוש טקסטואלי), `advice` (`approve|hold|reject|already_exists|duplicate`) + `advice_reason`. `advice` היא המלצת סוכן; `decision.status` נשאר `pending` עד שהמשתמש מכריע.
+- כללי ולידציה: רעיון בסיכון גבוה אינו יכול לקבל `approve`; `already_exists` רק כש-`exists.status=full`; כפילות חייבת `duplicate_of`.
+- **`decisions[].support`** לכל החלטה פתוחה: מה להחליט, למה חשוב, אפשרויות (יתרונות/חסרונות), מה אם נדחה, המלצה מנומקת, ומשימות שהיא חוסמת. החלטות שאושרו לא נוגעים בהן.
+- **`tasks[]`**: `needs_device`, `needs_decision`, `can_defer`, `depends_on` — מזינים את מסך "תעדוף והחלטות".
+- **`work-order.json`**: סדר עבודה מוצע (`agent_proposal`; הוולידטור אוסר סטטוס `approved` בלי החלטה נפרדת).
+- באתר, "טיוטה אישית" בכרטיס רעיון נשמרת רק ב-localStorage של הדפדפן ואינה משנה נתונים; אפשר להעתיק אותה כ-JSON ולהעביר לסוכן עם הוראה מפורשת.

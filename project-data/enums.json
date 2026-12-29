@@ -131,5 +131,32 @@
   "device_kind": {
     "real": "מכשיר אמיתי",
     "emulator": "אמולטור"
-  }
+  },
+  "idea_category": {
+    "net": "רשת וסינון",
+    "enf": "אכיפה וחסימה",
+    "hard": "הקשחת מכשיר (Device Owner)",
+    "inst": "התקנות וקיוסק",
+    "beh": "התנהגות וחוויית שימוש",
+    "trust": "אחריות, שחרור ושחזור",
+    "diag": "אבחון וגילוי עקיפות",
+    "time": "שבת וזמן"
+  },
+  "level": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "idea_advice": {
+    "approve": "כדאי לאשר",
+    "hold": "להשאיר לבדיקה",
+    "reject": "כדאי לדחות",
+    "already_exists": "כבר קיים",
+    "duplicate": "כפילות"
+  },
+  "exists_status": [
+    "none",
+    "partial",
+    "full"
+  ]
 }

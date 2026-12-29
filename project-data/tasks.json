@@ -15,7 +15,13 @@
     ],
     "decisions": [],
     "depends_on": [],
-    "awaiting": "פעולת המשתמש בלבד (סודות אינם נכנסים ל-Git)"
+    "awaiting": "פעולת המשתמש בלבד (סודות אינם נכנסים ל-Git)",
+    "needs_decision": [],
+    "needs_device": false,
+    "can_defer": false,
+    "blocks": [
+      "F-026"
+    ]
   },
   {
     "id": "K-002",
@@ -35,7 +41,10 @@
       "D-002"
     ],
     "depends_on": [],
-    "awaiting": "אימות במכשיר אמיתי"
+    "awaiting": "אימות במכשיר אמיתי",
+    "needs_device": true,
+    "needs_decision": [],
+    "can_defer": false
   },
   {
     "id": "K-003",
@@ -57,7 +66,12 @@
       "D-003"
     ],
     "depends_on": [],
-    "awaiting": "אימות במכשיר אמיתי"
+    "awaiting": "אימות במכשיר אמיתי",
+    "needs_device": true,
+    "needs_decision": [
+      "D-008"
+    ],
+    "can_defer": false
   },
   {
     "id": "K-004",
@@ -76,7 +90,10 @@
     "decisions": [
       "D-004"
     ],
-    "depends_on": []
+    "depends_on": [],
+    "needs_device": false,
+    "needs_decision": [],
+    "can_defer": true
   },
   {
     "id": "K-005",
@@ -96,7 +113,12 @@
       "D-008"
     ],
     "depends_on": [],
-    "awaiting": "החלטת מוצר"
+    "awaiting": "החלטת מוצר",
+    "needs_decision": [
+      "D-008"
+    ],
+    "needs_device": false,
+    "can_defer": false
   },
   {
     "id": "K-006",
@@ -112,7 +134,12 @@
       "D-009"
     ],
     "depends_on": [],
-    "awaiting": "החלטות המשתמש"
+    "awaiting": "החלטות המשתמש",
+    "needs_decision": [
+      "D-013"
+    ],
+    "needs_device": false,
+    "can_defer": false
   },
   {
     "id": "K-007",
@@ -134,7 +161,12 @@
     ],
     "decisions": [],
     "depends_on": [],
-    "awaiting": "תוכנית בדיקה מאושרת"
+    "awaiting": "תוכנית בדיקה מאושרת",
+    "needs_decision": [
+      "D-012"
+    ],
+    "needs_device": true,
+    "can_defer": false
   },
   {
     "id": "K-008",
@@ -148,7 +180,12 @@
     "risks": [],
     "decisions": [],
     "depends_on": [],
-    "awaiting": "החלטת המשתמש"
+    "awaiting": "החלטת המשתמש",
+    "needs_decision": [
+      "D-011"
+    ],
+    "needs_device": false,
+    "can_defer": true
   },
   {
     "id": "K-009",
@@ -162,7 +199,10 @@
     "risks": [],
     "decisions": [],
     "depends_on": [],
-    "awaiting": "קובץ מהמשתמש"
+    "awaiting": "קובץ מהמשתמש",
+    "needs_decision": [],
+    "needs_device": false,
+    "can_defer": false
   },
   {
     "id": "K-010",
@@ -179,8 +219,15 @@
     "decisions": [
       "D-007"
     ],
-    "depends_on": [],
-    "awaiting": "החלטת המשתמש"
+    "depends_on": [
+      "K-012"
+    ],
+    "awaiting": "החלטת המשתמש",
+    "needs_decision": [
+      "D-007"
+    ],
+    "needs_device": false,
+    "can_defer": true
   },
   {
     "id": "K-011",
@@ -193,7 +240,10 @@
     "issues": [],
     "risks": [],
     "decisions": [],
-    "depends_on": []
+    "depends_on": [],
+    "needs_decision": [],
+    "needs_device": false,
+    "can_defer": true
   },
   {
     "id": "K-012",
@@ -211,7 +261,12 @@
       "D-007"
     ],
     "depends_on": [],
-    "awaiting": "החלטת המשתמש"
+    "awaiting": "החלטת המשתמש",
+    "needs_decision": [
+      "D-007"
+    ],
+    "needs_device": false,
+    "can_defer": false
   },
   {
     "id": "K-191",
@@ -226,7 +281,10 @@
     "decisions": [],
     "depends_on": [],
     "commit": "8898d54",
-    "date": "2026-12-24"
+    "date": "2026-12-24",
+    "needs_device": false,
+    "needs_decision": [],
+    "can_defer": true
   },
   {
     "id": "K-192",
@@ -241,7 +299,10 @@
     "decisions": [],
     "depends_on": [],
     "commit": "dd58cb2",
-    "date": "2026-12-25"
+    "date": "2026-12-25",
+    "needs_device": false,
+    "needs_decision": [],
+    "can_defer": true
   },
   {
     "id": "K-193",
@@ -256,7 +317,10 @@
     "decisions": [],
     "depends_on": [],
     "commit": "28bddef",
-    "date": "2026-12-26"
+    "date": "2026-12-26",
+    "needs_device": false,
+    "needs_decision": [],
+    "can_defer": true
   },
   {
     "id": "K-194",
@@ -271,6 +335,9 @@
     "decisions": [],
     "depends_on": [],
     "commit": "81d4b3e",
-    "date": "2026-12-28"
+    "date": "2026-12-28",
+    "needs_device": false,
+    "needs_decision": [],
+    "can_defer": true
   }
 ]

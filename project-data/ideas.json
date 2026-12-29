@@ -42,7 +42,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "hard",
+      "benefit": "ההגנה פעילה כבר מרגע האתחול, לפני שהמשתמש פותח את המסך",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-023"
+        ],
+        "code_matches": []
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: סוגר חלון אמיתי (R-010), API תיעודי. נדרשת החלטה על אילו נתונים יוצאים מהאחסון המוצפן.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-002",
@@ -85,7 +103,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "hard",
+      "benefit": "מונע כיבוי/אתחול ל-Safe Mode מתפריט הכיבוי כשהמסך נעול",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מנגנון עדין שעלול לפגוע בשימוש; להעריך מול DISALLOW_SAFE_BOOT הקיים (Policy.kt). סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-003",
@@ -130,7 +164,27 @@
       "date": null
     },
     "independently_verified": false,
-    "note": "הטענה במחקר 'חסר לגמרי במגן' אינה נכונה: F-015 קיים (docs/vpn.md)."
+    "note": "הטענה במחקר 'חסר לגמרי במגן' אינה נכונה: F-015 קיים (docs/vpn.md).",
+    "review": {
+      "category": "net",
+      "benefit": "סינון לפי אפליקציה במקום לפי שם דומיין בלבד",
+      "complexity": "high",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "partial",
+        "where": "מנהרת DNS בלבד (F-015, MagenVpnService); אין סינון לפי אפליקציה",
+        "features": [
+          "F-015"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/MagenVpnService.kt"
+        ]
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: Magen כבר מפעילה מנהרת DNS-בלבד (F-015). הרחבה לפי UID אינה מוכחת ומחייבת בדיקות סוללה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-004",
@@ -170,7 +224,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "חסימת יכולת בתוך אפליקציה (מדיה בוואטסאפ) בלי לחסום אותה",
+      "complexity": "high",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-015"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: תלוי ב-A-003; שברירי לעדכוני אפליקציה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-005",
@@ -206,7 +278,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "כללי רשת לפי הקשר (נדידה, מסך כבוי)",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: אין צורך מוצרי שהוגדר.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-006",
@@ -217,7 +305,7 @@
       ],
       "section": "חלק 2 §1 (רשת, DNS ודפדפנים)"
     },
-    "description": "חילוץ SNI מ-ClientHello וזיהוי דומיינים אלגוריתמיים.",
+    "description": "חילוץ SNI מ-ClientHello וזיהוי דומיינים אלגוריתמיים. (הערה: חסימת שמות DoH ידועים ו-canary קיימת כבר ב-NetPolicy; מה שלא קיים הוא ניתוח SNI וזיהוי DGA.) (הערה: חסימת שמות DoH ידועים ו-canary קיימת כבר ב-NetPolicy; מה שלא קיים הוא ניתוח SNI וזיהוי DGA.)",
     "problem": "מצמצם עקיפת DNS (R-004).",
     "market": "exists",
     "feasibility": "proven_in_code",
@@ -247,7 +335,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "סוגר חלק מעקיפות ה-DNS (DoH, DGA) ברמת הרשת",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "medium",
+      "exists": {
+        "status": "partial",
+        "where": "חוסמת שמות DoH ידועים ו-canary (NetPolicy); אין SNI/DGA",
+        "features": [
+          "F-015"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מרחיב את היקף הניטור מעבר לעקרון הפרטיות הנוכחי (אין לוגים/TLS ב-docs/vpn.md). סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-007",
@@ -293,7 +399,28 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "מונע עקיפת הסינון דרך Private DNS של המשתמש",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "high",
+      "exists": {
+        "status": "partial",
+        "where": "חוסמת את דף Private DNS בהגדרות (Catalog) אך לא כופה ספק",
+        "features": [
+          "F-007",
+          "F-015"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/Catalog.kt"
+        ]
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: API תיעודי וצר; מגן כבר חוסמת את דף ההגדרה (Catalog) אך לא כופה ספק. נדרשת החלטה בנושא ספק חיצוני.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-008",
@@ -336,7 +463,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "מבטיח שאין גלישה ברשת לא מסוננת",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-015"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מנגנון אכיפה אגרסיבי עם סיכון ניתוק מוחלט; לא בלי נתיב שחרור מאומת. סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-009",
@@ -375,7 +520,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "סינון HTTPS מלא בתעודת CA מקומית",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "reject",
+      "advice_reason": "כדאי לדחות: סותר עיקרון מתועד (docs/vpn.md: ללא ניתוח TLS); סיכון פרטיות חמור.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-010",
@@ -413,7 +574,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "חסימת אינטרנט לפי חבילה בלי VPN",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: יעילות חלקית; תלות ב-Shizuku.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-011",
@@ -455,7 +632,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "אכיפת SafeSearch/רשימות ברמת הדפדפן, ללא תלות בנגישות",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-029"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מוסיף שכבה ברמת דפדפן ל-WebFilter הקיים (F-029), לא תלוי נגישות.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-012",
@@ -494,7 +689,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "diag",
+      "benefit": "מזהה כל דפדפן/לקוח טורנט מותקן, בסיס לאבחון ולכללים",
+      "complexity": "low",
+      "risk": "low",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-029"
+        ],
+        "code_matches": []
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: זול ומועיל לאבחון; בסיס ל-A-071.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-013",
@@ -534,7 +747,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "סוגר עקיפה בגלישה בסתר",
+      "complexity": "high",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-029"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: שברירי: נדרשת תחזוקה לכל דפדפן.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-014",
@@ -575,7 +806,27 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "מונע כיבוי SafeSearch דרך כתובת",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-029"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/ui/GroupsUi.kt"
+        ]
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: חופף ל-A-011; יש להעדיף דרך managed config אם קיים.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-015",
@@ -616,7 +867,28 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "סוגר פתיחת אינטרנט בתוך אפליקציות מותרות",
+      "complexity": "high",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-029"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/ui/GroupsUi.kt",
+          "Magen/app/src/main/java/app/magen/lock/ui/SpecScreens.kt"
+        ]
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מכוון לפרצה ידועה; דורש מדיניות חריגים.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-016",
@@ -658,7 +930,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "enf",
+      "benefit": "העלמת אפליקציה מהמשגר ללא מחיקה",
+      "complexity": "medium",
+      "risk": "high",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-014"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: הסיכון מתועד בקוד של המחקר עצמו; Magen בחרה השעיה (F-014) ולא הסתרה. סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-017",
@@ -698,7 +988,27 @@
       "date": null
     },
     "independently_verified": false,
-    "note": "מומש חלקית: probe מוצא את הקריאה ב-Policy.kt."
+    "note": "מומש חלקית: probe מוצא את הקריאה ב-Policy.kt.",
+    "review": {
+      "category": "hard",
+      "benefit": "מונע עצירה כפויה ומחיקת נתונים של מגן",
+      "complexity": "low",
+      "risk": "low",
+      "importance": "high",
+      "exists": {
+        "status": "full",
+        "where": "setUserControlDisabledPackages ב-Policy.kt",
+        "features": [
+          "F-017"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/Policy.kt"
+        ]
+      },
+      "advice": "already_exists",
+      "advice_reason": "כבר קיים: כבר בקוד (Policy.kt).",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-018",
@@ -741,7 +1051,30 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "time",
+      "benefit": "מונע קיצור חסימה/שבת בשינוי שעון או אתחול",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "high",
+      "exists": {
+        "status": "partial",
+        "where": "TrustedClock/Deadline (elapsedRealtime); בלי SNTP וסימן מים",
+        "features": [
+          "F-005"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/AppSuspender.kt",
+          "Magen/app/src/main/java/app/magen/lock/ExtrasRuntime.kt",
+          "Magen/app/src/main/java/app/magen/lock/GuardService.kt",
+          "Magen/app/src/main/java/app/magen/lock/MainActivity.kt"
+        ]
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: מטפל בסיכון R-009; להחליט אם נקודת רשת מקובלת בעקרון 'מקומי'.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-019",
@@ -778,7 +1111,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "inst",
+      "benefit": "שחזור אפליקציה מוסרת בלי אינטרנט",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: לא נדרש לפי מטרות מוגדרות.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-020",
@@ -817,7 +1166,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "enf",
+      "benefit": "הקפאת אפליקציות מבודדות בכיבוי מסך",
+      "complexity": "high",
+      "risk": "medium",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/GuardService.kt"
+        ]
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: פרופיל עבודה אינו חלק מהמודל.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-021",
@@ -860,7 +1227,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "enf",
+      "benefit": "ספריית כללים מוכנה לחסימת מסכים/כפתורים (Reels, Shorts)",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "high",
+      "exists": {
+        "status": "partial",
+        "where": "כללי מסך/רכיב דרך ScreenGuard (F-010); ללא ספריית כללים מוכנה",
+        "features": [
+          "F-010"
+        ],
+        "code_matches": []
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: F-010 כבר מממשת כיסוי רכיבים ומסך; מה שחסר: ספריית כללים מוכנה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-022",
@@ -902,7 +1287,27 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "enf",
+      "benefit": "זיהוי תוכן לא הולם בתמונה בלי חסימת האפליקציה",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "medium",
+      "exists": {
+        "status": "partial",
+        "where": "OCR ומילות מפתח במסך (F-011); ללא מודל תמונה",
+        "features": [
+          "F-011"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/VisualReader.kt"
+        ]
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: OCR קיים; מודל תמונה לא ממומש ופרטיותו דורשת החלטה (ראו A-065). סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-023",
@@ -941,7 +1346,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "enf",
+      "benefit": "עוצר אודיו/התראות אחרי חסימה",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מוסיף הרשאה רגישה; לבחון מול השעיה (F-014) שחוסמת גם התראות.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-024",
@@ -979,7 +1400,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "פילטרי תצוגה (שחור-לבן) כחלק מכללים",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: שימושי לשבת (A-056); תלוי בהרשאה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-025",
@@ -1019,7 +1456,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "מגביל פתיחות קצרות חוזרות שלא נצברות במכסת דקות",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-002"
+        ],
+        "code_matches": []
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: חסר במנוע המכסות (Quota.kt מבוסס דקות); הוספה טבעית.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-026",
@@ -1054,7 +1509,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "כלי בקרה עצמית נוספים",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "medium",
+      "exists": {
+        "status": "partial",
+        "where": "פומודורו ומצב מיקוד (F-030)",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: רק אם הוחלט להרחיב את המוצר לבקרה עצמית.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-027",
@@ -1093,7 +1564,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "inst",
+      "benefit": "מכשיר נעול בקיוסק (שבת, נסיעה, נגן)",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: יכולת גדולה בלי יסוד באפיון; נדרשת החלטת מוצר לפני מימוש. סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-028",
@@ -1136,7 +1623,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "inst",
+      "benefit": "עדכון אפליקציות במכשיר סגור בלי Play",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-024"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מגן כבר מעדכנת את עצמה בלבד עם אימות (F-024); הרחבה לאפליקציות אחרות היא החלטת מוצר. סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-029",
@@ -1174,7 +1679,26 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "inst",
+      "benefit": "פרופיל מכשיר \"נגן\" ייעודי ל-BF88",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/ui/GroupsUi.kt",
+          "Magen/app/src/main/java/app/magen/lock/ui/SpecScreens.kt"
+        ]
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: יעד מרכזי (BF88) לפי הפרויקט; בלי ראיה לבדיקה על BF88. סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-030",
@@ -1215,7 +1739,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "hard",
+      "benefit": "סוגר פרצה בין סריקת נגישות להגדרות מהירות (ADB, זמן)",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-017"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מכסה פרצה בין סריקת נגישות להגדרות; נדרשת הגדרת מדיניות שחזור בטוחה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-031",
@@ -1257,7 +1799,27 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "hard",
+      "benefit": "מונע איפוס יצרן מה-Recovery",
+      "complexity": "medium",
+      "risk": "high",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-017"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/Catalog.kt"
+        ]
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: סיכון לנעילת מכשיר אם מוגדר לא נכון; BF88 ללא GMS אולי; דורש ביקורת בטיחות נפרדת (R-001). סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-032",
@@ -1298,7 +1860,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "diag",
+      "benefit": "ראות לאירועי עקיפה ורשת ברמת מערכת ההפעלה",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-021"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: סותר עקרון הפרטיות שהוגדר ב-VPN (אין שמות בלוגים): נדרשת החלטת מוצר.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-033",
@@ -1336,7 +1916,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "hard",
+      "benefit": "סוגר עקיפה דרך מקלדת עם דפדפן/GIF",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: API תיעודי וחזק; סיכון לנעילת קלט (BF88) דורש rollback.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-034",
@@ -1376,7 +1972,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "hard",
+      "benefit": "מונע שירותי נגישות מתחרים או עוקפים",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-010"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: סוגר עקיפה ידועה של כיסוי נגישות (R-002), אך מחייב החרגה ל-TalkBack. סיכון חסימת TalkBack: להחליט קודם על החרגת שירותי נגישות של המשתמש.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-035",
@@ -1415,7 +2029,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "hard",
+      "benefit": "הגבלה לרשתות Wi-Fi מאושרות",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: אינו נתמך ב-API 31 (יעד BF88) לפי המחקר עצמו; לדחות.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-036",
@@ -1456,7 +2086,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "hard",
+      "benefit": "חוסם חיבור נתונים ב-USB (ADB/העברת קבצים)",
+      "complexity": "medium",
+      "risk": "high",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-017"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: תואם API 31 של BF88, אך מבטל דרך שחזור; לא להפעיל בלי נתיב שחרור מאומת. סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-037",
@@ -1498,7 +2146,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "time",
+      "benefit": "מונע עדכון מערכת/אתחול בשבת",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-004"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: רלוונטי לשבת; מעדיף חלון בלבד, לא חסימה מתמשכת.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-038",
@@ -1541,7 +2207,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "hard",
+      "benefit": "שליטה מפורטת במצלמה/צילום מסך/שורת סטטוס (מכשיר ייעודי)",
+      "complexity": "low",
+      "risk": "medium",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-017"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מחוץ לליבת מגן (מניעת עקיפה); רק אם יידרש פרופיל מכשיר ייעודי.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-039",
@@ -1581,7 +2265,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "diag",
+      "benefit": "אישור רשמי שהמדיניות הוחלה (API 34+)",
+      "complexity": "low",
+      "risk": "low",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-017"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מועיל רק ב-API 34+; Magen כבר עושה readback.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-040",
@@ -1625,7 +2327,30 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "diag",
+      "benefit": "מודד אם כל הגבלה באמת פועלת על המכשיר הזה (יצרן)",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-017",
+          "F-007"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/AppSuspender.kt",
+          "Magen/app/src/main/java/app/magen/lock/GuardService.kt",
+          "Magen/app/src/main/java/app/magen/lock/Policy.kt"
+        ]
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: מתמודד ישירות עם R-005; מתחבר לאבחון הקיים. רעיון מקורי לא נבדק.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-041",
@@ -1664,7 +2389,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "hard",
+      "benefit": "הסתרת האפליקציה מהילד",
+      "complexity": "medium",
+      "risk": "high",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מעלה סיכון בטיחות ושקיפות כלפי המשתמש; ההגנה היחידה לא אמורה להסתמך על הסתרה. סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-042",
@@ -1704,7 +2445,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "trust",
+      "benefit": "קוד כפייה ו-Deadman: אבטחת מכשיר אישי",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "reject",
+      "advice_reason": "כדאי לדחות: מכוון לאבטחת מכשיר אישי; אינו חלק ממטרות מגן שפורטו.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-043",
@@ -1747,7 +2504,27 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "trust",
+      "benefit": "שחרור/עדכון חתום ללא אינטרנט ובלי שרת",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "high",
+      "exists": {
+        "status": "partial",
+        "where": "צימוד ECDSA P-256 (Pairing.kt); אין פקודות חתומות",
+        "features": [
+          "F-020"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/core/Pairing.kt"
+        ]
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מגן כבר משתמשת ב-ECDSA P-256 בצימוד (Pairing.kt): ההרחבה לפקודות חתומות טבעית אך דורשת מודל איום. סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-044",
@@ -1786,7 +2563,30 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "trust",
+      "benefit": "מחויבות שלא ניתנת לקיצור + שחרור חירום מושהה",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "high",
+      "exists": {
+        "status": "partial",
+        "where": "Commitment.kt (עד 90 יום, לא מתקצר); אין שחרור חירום מושהה",
+        "features": [
+          "F-030"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/ExtrasStore.kt",
+          "Magen/app/src/main/java/app/magen/lock/core/Commitment.kt",
+          "Magen/app/src/main/java/app/magen/lock/ui/ExtrasScreens.kt",
+          "Magen/app/src/main/java/app/magen/lock/ui/GuideHub.kt"
+        ]
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: קיים חלקית: Commitment.kt (עד 90 יום, לא מתקצר). שחרור חירום מושהה לא ממומש (ראו A-050).",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-045",
@@ -1830,7 +2630,29 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "hard",
+      "benefit": "Keeper עם הרשאות מצומצמות במקום העברת בעלות מלאה",
+      "complexity": "high",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-019"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/Keeper.kt",
+          "Magen/app/src/main/java/app/magen/lock/Policy.kt",
+          "Magen/keeper/src/main/java/app/magen/keeper/Transfer.kt"
+        ]
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מפחית סיכון R-001, אך משנה את מודל Keeper הקיים: החלטה ארכיטקטונית.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-046",
@@ -1871,7 +2693,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "hard",
+      "benefit": "מעבר למצב חזק בלי מחשב",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/ui/GroupsUi.kt"
+        ]
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מרחיב פרוסת התמיכה, אך מוסיף תלות ושטח תקיפה. סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-047",
@@ -1907,7 +2747,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "hard",
+      "benefit": "תאימות ל-Android 16/17",
+      "complexity": "high",
+      "risk": "medium",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: רלוונטי לאנדרואיד חדש; לבחון כשמגוון המכשירים ידרוש.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-048",
@@ -1946,7 +2802,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "diag",
+      "benefit": "אזהרה שההגנה אינה הרמטית במכשיר מושרש",
+      "complexity": "low",
+      "risk": "low",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-023"
+        ],
+        "code_matches": []
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: חושף הנחת יסוד לא מוצהרת; מתיישב עם אזהרת סעיף 15 באפיון. לא להפעיל שיטות Root.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-049",
@@ -1988,7 +2862,26 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "trust",
+      "benefit": "מניעת נעילה עצמית: שינוי מסוכן מתבטל אם לא אושר",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-016",
+          "F-018"
+        ],
+        "code_matches": []
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: מטפל ישירות בסיכון R-001; הרעיון המקורי החשוב ביותר מבחינת בטיחות. לא נבדק.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-050",
@@ -2030,7 +2923,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "trust",
+      "benefit": "מונע שחרור בהתקף חולשה: החלטה נכנסת לתוקף אחרי עיכוב",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-030"
+        ],
+        "code_matches": []
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: משלים את מצב ההתחייבות (Commitment) הקיים.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-051",
@@ -2069,7 +2980,25 @@
       "date": null
     },
     "independently_verified": false,
-    "note": "המחקר מציג זאת כרעיון; בקוד קיים מנגנון HMAC דומה."
+    "note": "המחקר מציג זאת כרעיון; בקוד קיים מנגנון HMAC דומה.",
+    "review": {
+      "category": "trust",
+      "benefit": "שחרור זמני בעזרת שותף אחריות, בלי אינטרנט",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "high",
+      "exists": {
+        "status": "full",
+        "where": "Accountability.kt: HMAC-SHA256 אתגר-תגובה אופליין (F-020); 8 ספרות ולא 6",
+        "features": [
+          "F-020"
+        ],
+        "code_matches": []
+      },
+      "advice": "already_exists",
+      "advice_reason": "כבר קיים: ממומש כבר (Accountability.kt, F-020) ובבדיקות; לא רעיון חדש.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-052",
@@ -2107,7 +3036,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "גלישה מבוקרת בתוך דפדפן של מגן",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-029"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: רעיון גדול שמצריך מוצר שלם; לא ברור שמתאים. סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-053",
@@ -2148,7 +3095,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "enf",
+      "benefit": "האזנה לשיעורי וידאו בלי לראות תמונה",
+      "complexity": "high",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-013"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: תלוי באמינות זיהוי נגנים; ללא הוכחת היתכנות.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-054",
@@ -2188,7 +3153,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "enf",
+      "benefit": "סוגר עקיפות במסך מפוצל, חלונות צפים ו-Share",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-010"
+        ],
+        "code_matches": []
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: פער מוצהר ב-F-010; לבחון בבדיקות לפני מימוש.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-055",
@@ -2230,7 +3213,27 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "hard",
+      "benefit": "חסימת פרופילים/עותקים כפולים של אפליקציה",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "high",
+      "exists": {
+        "status": "partial",
+        "where": "DISALLOW_ADD_USER בקטלוג; אין זיהוי פרופילים כפולים",
+        "features": [
+          "F-007"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/Catalog.kt"
+        ]
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: DISALLOW_ADD_USER כבר בקטלוג; המשך טבעי.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-056",
@@ -2269,7 +3272,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "time",
+      "benefit": "כניסה רכה לשבת: שחור-לבן ושעון",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-004"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: נוחות; תלוי בהרשאה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-057",
@@ -2309,7 +3330,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "time",
+      "benefit": "מסך שבת נקי עם חיוג חירום",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-004"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: חופף A-027 ויכול לפגוע בבטיחות אם מסך חירום לא עובד.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-058",
@@ -2347,7 +3386,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "גמילה הדרגתית ובונוס זמן שלא נוצל",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-002"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מורכבות מוצר; לא חיוני.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-059",
@@ -2382,7 +3439,25 @@
       "date": null
     },
     "independently_verified": false,
-    "duplicate_of": "A-025"
+    "duplicate_of": "A-025",
+    "review": {
+      "category": "beh",
+      "benefit": "כפילות של A-025",
+      "complexity": "low",
+      "risk": "low",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-002"
+        ],
+        "code_matches": []
+      },
+      "advice": "duplicate",
+      "advice_reason": "כפילות: כפילות של A-025.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-060",
@@ -2419,7 +3494,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "כללים לפי נסיעה, סוללה, פתיחות רצופות",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-030"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: ערך לא ברור מול מורכבות.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-061",
@@ -2460,7 +3553,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "diag",
+      "benefit": "אירועי עקיפה ביומן (Safe Mode, USB, Root)",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-021"
+        ],
+        "code_matches": []
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: מעשיר את היומן הקיים בלי שינוי אכיפה; ערך גבוה, סיכון נמוך.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-062",
@@ -2500,7 +3611,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "trust",
+      "benefit": "הוכחת רציפות הגנה לשותף אחריות",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-021"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מעניין לשותף אחריות; לא נבדק.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-063",
@@ -2540,7 +3669,27 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "enf",
+      "benefit": "חסימה שקטה מראש: השעיית אפליקציות לפני שבת/אחרי מכסה",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "high",
+      "exists": {
+        "status": "partial",
+        "where": "AppSuspender (F-014); רק לאפליקציות עם כלל",
+        "features": [
+          "F-014"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/AppSuspender.kt"
+        ]
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: ממומש חלקית (F-014); מה שחסר: הרחבה לשבת/מכסה לכל האפליקציות.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-064",
@@ -2577,7 +3726,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "מעבר קצר לאפליקציה חסומה לשימוש חיוני",
+      "complexity": "high",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: רעיון מקורי; מורכב ולא נבדק.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-065",
@@ -2620,7 +3785,27 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "enf",
+      "benefit": "טשטוש סלקטיבי במקום חסימת מסך",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "medium",
+      "exists": {
+        "status": "partial",
+        "where": "תשתית צילום מסך ב-VisualReader; אין מודל",
+        "features": [
+          "F-011"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/VisualReader.kt"
+        ]
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: תשתית צילום קיימת (VisualReader) אך מודל תמונה אינו ממומש; סיכון פרטיות. סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-066",
@@ -2655,7 +3840,25 @@
       "date": null
     },
     "independently_verified": false,
-    "duplicate_of": "A-053"
+    "duplicate_of": "A-053",
+    "review": {
+      "category": "enf",
+      "benefit": "כפילות של A-053",
+      "complexity": "low",
+      "risk": "low",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-013"
+        ],
+        "code_matches": []
+      },
+      "advice": "duplicate",
+      "advice_reason": "כפילות: כפילות.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-067",
@@ -2696,7 +3899,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "diag",
+      "benefit": "בדיקות אקטיביות לזיהוי עקיפות שהיצרן יצר",
+      "complexity": "high",
+      "risk": "medium",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-021"
+        ],
+        "code_matches": []
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: משלים את A-040 ו-A-061; שומר על הפרדה בין אכיפה לאימות.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-068",
@@ -2737,7 +3958,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "trust",
+      "benefit": "פרופילי מדיניות מוכנים וחתומים (כמו \"נגן BF88\")",
+      "complexity": "high",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-022"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: שימושי להפצה; מתבסס על פורמט הגיבוי (F-022). דורש מודל אמון.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-069",
@@ -2780,7 +4019,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "דקות שמרוויחים מפעילות/לימוד",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-002"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מחוץ לליבת העקיפה; ערך לא ודאי.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-070",
@@ -2822,7 +4079,26 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "inst",
+      "benefit": "עדכון בטוח של Keeper שלא מפריע לשבת",
+      "complexity": "high",
+      "risk": "medium",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-019",
+          "F-024"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: משלב את F-024 וקשר לשבת; תלוי ב-A-028. תלוי ב-A-028 (התקנות מנוהלות) שטרם הוכרע.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-071",
@@ -2864,7 +4140,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "diag",
+      "benefit": "דוח \"נקודות חולשה במכשיר שלי\" לפני הנעילה",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-023"
+        ],
+        "code_matches": []
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: ערך גבוה, סיכון נמוך; מחייב פלט שאינו מכוון לתוקף.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-072",
@@ -2894,7 +4188,7 @@
     "stage": "agent_proposal",
     "recommendation": {
       "class": "experimental",
-      "reason": "מגן מצהירה על NFC; בקוד לא הוכח שימוש בכך (ראו F-030).",
+      "reason": "מגן כבר כוללת \"מפתח NFC\" כתחליף לקוד (ExtrasScreens). מה שחסר: שימוש בתג כמפתח שחרור של מצב חסימה ספציפי; ערך נוסף קטן.",
       "by": "Claude (המלצה, לא החלטה)"
     },
     "decision": {
@@ -2902,7 +4196,30 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "trust",
+      "benefit": "תג NFC פיזי לשחרור (מגן כבר מציעה מפתח NFC במקום קוד)",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "medium",
+      "exists": {
+        "status": "partial",
+        "where": "\"מפתח NFC\" (ExtrasScreens) כתחליף לקוד; לא קושר מצב חסימה לתג",
+        "features": [
+          "F-030"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/Catalog.kt",
+          "Magen/app/src/main/java/app/magen/lock/ExtrasStore.kt",
+          "Magen/app/src/main/java/app/magen/lock/core/SmartKey.kt",
+          "Magen/app/src/main/java/app/magen/lock/ui/ExtrasScreens.kt"
+        ]
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מגן כבר כוללת \"מפתח NFC\" כתחליף לקוד (ExtrasScreens). מה שחסר: שימוש בתג כמפתח שחרור של מצב חסימה ספציפי; ערך נוסף קטן.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-073",
@@ -2936,7 +4253,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "השהיה לפני פתיחת אפליקציה",
+      "complexity": "low",
+      "risk": "low",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: תחום בקרה עצמית.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-074",
@@ -2970,7 +4303,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "trust",
+      "benefit": "חיכוך פיזי לפני עקיפה (QR בחדר אחר)",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: קרוב ל-A-050.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-075",
@@ -3009,7 +4358,30 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "כללים לפי מיקום/Wi-Fi/מספר פתיחות",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "partial",
+        "where": "כללי מקום במצב מיקוד (F-030)",
+        "features": [
+          "F-030"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/ExtrasRuntime.kt",
+          "Magen/app/src/main/java/app/magen/lock/ExtrasStore.kt",
+          "Magen/app/src/main/java/app/magen/lock/RuleRuntime.kt",
+          "Magen/app/src/main/java/app/magen/lock/core/RuleConfig.kt"
+        ]
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: חלקית קיים: SmartKey/Place (F-030).",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-076",
@@ -3045,7 +4417,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "נעילה עד חצות אחרי חריגת מכסה",
+      "complexity": "low",
+      "risk": "low",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-002"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: שינוי התנהגות מכסה; לא נדרש.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-077",
@@ -3079,7 +4469,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "inst",
+      "benefit": "משגר מינימליסטי",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: נגזרת של A-027.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-078",
@@ -3117,7 +4523,28 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "inst",
+      "benefit": "אפליקציה חדשה נחסמת עד אישור הורה",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-009"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/GuardService.kt",
+          "Magen/app/src/main/java/app/magen/lock/core/InstallerScreen.kt"
+        ]
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: קרוב לדרישת 'אפליקציה חדשה ללא כללים' בנקודות לא הוכרעו (spec-progress-report §20): דורש החלטה. זו שאלת מוצר פתוחה באפיון (אפליקציה חדשה ללא כללים).",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-079",
@@ -3154,7 +4581,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "מצבי שעות לימוד ולילה",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-003"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: נגזרת של לוחות זמנים (F-003).",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-080",
@@ -3190,7 +4635,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "מיקום, SOS, נהיגה",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "reject",
+      "advice_reason": "כדאי לדחות: מנוגד לעיקרון 'פרטיות מקומית'.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-083",
@@ -3230,7 +4691,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "חומת אש עם רשימת יעדים אחרונים וחסימה מהירה",
+      "complexity": "high",
+      "risk": "medium",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-015"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: חופף ל-A-003; מתנגש בעקרון 'אין שמות בלוגים'.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-084",
@@ -3260,7 +4739,7 @@
     "stage": "agent_proposal",
     "recommendation": {
       "class": "advanced",
-      "reason": "מגן תומכת בקטגוריות DNS (docs/vpn.md); הרשימות הן החלק החסר. מקור הרשימות לא ידוע.",
+      "reason": "מגן כבר תומכת בקטגוריות (WebFilter.Category) ובחסימת DoH ידוע. החלק החסר: רשימות מוכנות והחרגת מכשיר; מקור הרשימות ואיכותן לא ידועים.",
       "by": "Claude (המלצה, לא החלטה)"
     },
     "decision": {
@@ -3268,7 +4747,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "קטגוריות אתרים מוכנות והחרגות מכשיר",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "partial",
+        "where": "WebFilter.Category ב-NetPolicy; רשימות/קטגוריות קיימות, החרגת מכשיר לא נבדקה",
+        "features": [
+          "F-015"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מגן כבר תומכת בקטגוריות (WebFilter.Category) ובחסימת DoH ידוע. החלק החסר: רשימות מוכנות והחרגת מכשיר; מקור הרשימות ואיכותן לא ידועים.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-085",
@@ -3308,7 +4805,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "net",
+      "benefit": "התקנת תעודות סינון של ספק מסחרי",
+      "complexity": "medium",
+      "risk": "high",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "reject",
+      "advice_reason": "כדאי לדחות: ספציפי לספק סינון מסחרי; מגדיל שטח אמון. מחוץ לתחום מוצר פרטי.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-086",
@@ -3347,7 +4860,25 @@
       "date": null
     },
     "independently_verified": false,
-    "duplicate_of": "A-007"
+    "duplicate_of": "A-007",
+    "review": {
+      "category": "net",
+      "benefit": "כתובת DNS מסננת עם נעילה",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "high",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-007"
+        ],
+        "code_matches": []
+      },
+      "advice": "duplicate",
+      "advice_reason": "כפילות: זהה בעקרון ל-A-007.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-087",
@@ -3387,7 +4918,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "enf",
+      "benefit": "שליטה פרטנית בוואטסאפ (מדיה/סטטוס/ערוצים)",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-010"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: F-010 מספקת את הבסיס; חבילת כללים מוכנה היא תוספת. ההתראה בוואטסאפ מעלה שאלת פרטיות/חיבור.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-088",
@@ -3421,7 +4970,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "מסלולים ותבניות מוכנות להגדרה מהירה",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "high",
+      "exists": {
+        "status": "partial",
+        "where": "BlockGroups (F-028); ללא תבניות מוכנות",
+        "features": [
+          "F-028"
+        ],
+        "code_matches": []
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: המחקר עצמו מדגיש: בלי מערכת פרופילים מתנגשים; בסיס: BlockGroups (F-028).",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-089",
@@ -3462,7 +5029,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "inst",
+      "benefit": "מרכז ניהול אפליקציות מלא",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-014"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: חלקים: חסימת אפליקציות חדשות (A-078) ו-A-028; לא כל הפריטים תואמים את מגן. סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-090",
@@ -3498,7 +5083,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "inst",
+      "benefit": "קיוסק עשיר",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: חלק מ-A-027. סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-091",
@@ -3532,7 +5133,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "סימן מים על המסך",
+      "complexity": "low",
+      "risk": "low",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: ערך לא ברור לפרויקט.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-092",
@@ -3568,7 +5185,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "trust",
+      "benefit": "כניסה להגדרות בסריקת QR",
+      "complexity": "medium",
+      "risk": "medium",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-020"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: קשור לצימוד (F-020); לבחון מול מודל האיום.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-093",
@@ -3605,7 +5240,29 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "diag",
+      "benefit": "מסך תקינות המכשיר בהצגת מצב ההגנות",
+      "complexity": "low",
+      "risk": "low",
+      "importance": "high",
+      "exists": {
+        "status": "partial",
+        "where": "SafetyDiagnostics/Health (F-023)",
+        "features": [
+          "F-016",
+          "F-023"
+        ],
+        "code_matches": [
+          "Magen/app/src/main/java/app/magen/lock/core/SafetyDiagnostics.kt",
+          "Magen/app/src/main/java/app/magen/lock/ui/SpecScreens.kt"
+        ]
+      },
+      "advice": "approve",
+      "advice_reason": "כדאי לאשר: קיים חלקית: SafetyDiagnostics, Health, NetDiagnostics.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-094",
@@ -3643,7 +5300,25 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "inst",
+      "benefit": "ערוץ עדכון יציב/ניסיוני",
+      "complexity": "low",
+      "risk": "medium",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-024"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מגן מעדכנת מ-releases בלבד (נעול).",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-095",
@@ -3681,7 +5356,23 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "trust",
+      "benefit": "ניהול מרחוק היררכי",
+      "complexity": "high",
+      "risk": "high",
+      "importance": "low",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: המחקר עצמו ממליץ רק כאופציה; מחייב שרת. סיכון גבוה: נדרשת בדיקת בטיחות ונתיב שחרור מאומת לפני החלטה.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-096",
@@ -3716,7 +5407,26 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "diag",
+      "benefit": "מד הגנה אמיתי שמחובר לאבחון",
+      "complexity": "low",
+      "risk": "low",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [
+          "F-007",
+          "F-023"
+        ],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: מחבר ל-F-023; לא חיוני.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   },
   {
     "id": "A-097",
@@ -3750,6 +5460,22 @@
       "approved_by": null,
       "date": null
     },
-    "independently_verified": false
+    "independently_verified": false,
+    "review": {
+      "category": "beh",
+      "benefit": "כניסה מהירה בפרופילים מוכנים",
+      "complexity": "medium",
+      "risk": "low",
+      "importance": "medium",
+      "exists": {
+        "status": "none",
+        "where": "",
+        "features": [],
+        "code_matches": []
+      },
+      "advice": "hold",
+      "advice_reason": "כדאי להשאיר לבדיקה: נגזרת של A-088 / A-092.",
+      "advice_by": "Claude (המלצה בלבד, לא החלטה)"
+    }
   }
 ]

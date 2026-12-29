@@ -56,3 +56,4 @@ code,.ltr{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Cons
  .stamp{display:none}
 }
 .cols>*,.grid>*{min-width:0;overflow-wrap:anywhere}
+.card,details,summary{min-width:0;max-width:100%;overflow-wrap:anywhere}.card .ltr{display:inline-block;max-width:100%}

@@ -12,6 +12,7 @@ const HE={
  rstat:{open:'פתוח',mitigated:'מופחת',closed:'סגור',accepted:'מקובל',monitoring:'במעקב'},
  market:{exists:'קיים בשוק',partial:'קיים חלקית',original:'מקורי',unknown:'לא ידוע'},
  feas:{proven_in_code:'הוכח בקוד של אחרים',documented_api:'API מתועד',none:'לא הוכחה היתכנות',verified_here:'אומת אצלנו'},
+ adv:{approve:'כדאי לאשר',hold:'להשאיר לבדיקה',reject:'כדאי לדחות',already_exists:'כבר קיים',duplicate:'כפילות'},
  rel:{verified_repo:'מאומת מהמאגר',first_party_doc:'מסמך פנימי',agent_report:'דיווח סוכן',external_claim:'טענה חיצונית'}
 };
 const T=(m,k)=>(HE[m]&&HE[m][k])||k;
@@ -50,7 +51,7 @@ function proposeBox(kind,id,title){const txt=`הצעת שינוי ל-${id} (${ti
  h('button',{class:'btn',onclick:async e=>{try{await navigator.clipboard.writeText(txt);e.target.textContent='הועתק ✓'}catch{e.target.textContent='העתקה נכשלה'}}},'העתקת נוסח'));}
 
 /* ---------- screens ---------- */
-const SCREENS=[['dash','לוח בקרה'],['features','מפת יכולות'],['plan','תכנית עבודה'],['arch','ארכיטקטורה'],['tests','בדיקות ואיכות'],['security','אבטחה ועמידות לעקיפה'],['research','מחקר ורעיונות'],['decisions','החלטות ומסמכים'],['devices','מכשירים וסביבות']];
+const SCREENS=[['dash','לוח בקרה'],['priority','תעדוף והחלטות'],['features','מפת יכולות'],['plan','תכנית עבודה'],['arch','ארכיטקטורה'],['tests','בדיקות ואיכות'],['security','אבטחה ועמידות לעקיפה'],['research','מחקר ורעיונות'],['decisions','החלטות ומסמכים'],['devices','מכשירים וסביבות']];
 
 function dash(){const F=B.features,I=B.ideas,K=B.tasks;const g=B.generated.github;
  const impl=count(F,f=>f.implementation.state),maxv=count(F,f=>B.enums.verification[verRank(f)]);
@@ -195,40 +196,80 @@ function security(){const Rr=[...B.risks].sort((a,b)=>Object.keys(HE.sev).indexO
   h('h3',{},'רעיוני מחקר שסווגו בהמלצה כסיכון גבוה (לא אושרו)'),h('ul',{class:'clean'},hi.map(i=>h('li',{},h('a',{href:'#/research/'+i.id},i.id+' '+i.title),' — ',i.recommendation.reason))),
   h('h3',{},'יכולות הגנה ועמידות'),h('ul',{class:'clean'},B.features.filter(f=>/הגנה|שחרור|עקיפ|אבטח|VPN|נגישות/.test(f.category+f.name)).map(f=>h('li',{},h('a',{href:'#/features/'+f.id},f.id+' '+f.name),' ',implBadge(f),verBadges(f)))));}
 
+const ADV_C={approve:'ok',hold:'warn',reject:'bad',already_exists:'info',duplicate:'grey'};
+const LV={low:'נמוכה',medium:'בינונית',high:'גבוהה'};const LVC={low:'ok',medium:'warn',high:'bad'};
+const EXT={none:'לא קיים',partial:'קיים חלקית',full:'כבר קיים'};
+function marks(){try{return JSON.parse(localStorage.getItem('pm-idea-marks')||'{}')}catch{return{}}}
+function setMark(id,v){try{const m=marks();if(v)m[id]=v;else delete m[id];localStorage.setItem('pm-idea-marks',JSON.stringify(m))}catch{}}
+const MK={approve:'נוטה לאשר',hold:'לבדיקה',reject:'נוטה לדחות'};
+function ideaCard(a){const rv=a.review,mk=marks()[a.id];
+ const card=h('div',{class:'card idea',id:'idea-'+a.id,style:'margin-bottom:10px'},
+  h('h4',{},h('a',{href:'#/research/'+a.id},a.id+' · '+a.title)),
+  h('div',{},badge(T('adv',rv.advice),ADV_C[rv.advice]),badge('קיום: '+EXT[rv.exists.status],rv.exists.status==='none'?'grey':'info'),badge('סיכון '+LV[rv.risk],LVC[rv.risk]),badge('מורכבות '+LV[rv.complexity],LVC[rv.complexity]),badge('חשיבות '+LV[rv.importance].replace('נמוכה','נמוכה'),'grey'),badge(T('dec',a.decision.status),COLOR.dec[a.decision.status])),
+  h('p',{},h('strong',{},'מה מציע: '),a.description||a.title),
+  a.problem?h('p',{},h('strong',{},'בעיה שנפתרת: '),a.problem):null,
+  h('p',{},h('strong',{},'קיים ב-Magen? '),rv.exists.status==='none'?'לא נמצא. '+(rv.exists.features.length?'קשור ל-':'')+rv.exists.features.join(', '):[rv.exists.where,' ',rv.exists.features.map(f=>h('a',{class:'badge b-info',href:'#/features/'+f},f)),rv.exists.code_matches.length?h('div',{},rv.exists.code_matches.map(p=>[pathLink(p),' '])):null]),
+  h('p',{},h('strong',{},'תועלת אפשרית: '),rv.benefit),
+  h('p',{},h('strong',{},'מורכבות וסיכונים: '),`מורכבות ${LV[rv.complexity]}, סיכון ${LV[rv.risk]}. `,a.risks.join('; ')||'', a.android_limits?' מגבלות: '+a.android_limits:''),
+  h('p',{},h('strong',{},'המלצה: '),h('span',{},rv.advice_reason),' ',h('span',{class:'mute'},'(עמדת הסוכן בלבד — לא החלטה)')),
+  a.duplicate_of?h('p',{class:'mute'},'כפילות של '+a.duplicate_of+' — לא נספרת כרעיון נפרד.'):null,
+  h('div',{class:'filters'},h('span',{class:'mute'},'טיוטה אישית (נשמרת רק בדפדפן, לא משנה כלום):'),
+    ...['approve','hold','reject'].map(k=>h('button',{class:'btn'+(mk===k?' pri':''),'aria-pressed':String(mk===k),onclick:()=>{setMark(a.id,mk===k?null:k);const n=ideaCard(a);card.replaceWith(n);}},MK[k]))));
+ return card;}
 function research(arg){
- if(arg)return ideaDetail(arg);
- const I=B.ideas,P=B.generated.probes;const st={q:'',cls:'',mk:'',dec:'',ov:'',src:''};const out=h('div');
- const f=()=>{const L=I.filter(a=>{const s=(a.id+a.title+a.description+a.problem).toLowerCase();return(!st.q||s.includes(st.q.toLowerCase()))&&(!st.cls||a.recommendation.class===st.cls)&&(!st.mk||a.market===st.mk)&&(!st.dec||a.decision.status===st.dec)&&(!st.src||a.source.ref.includes(st.src))&&(!st.ov||(st.ov==='dup'?!!a.duplicate_of:st.ov==='code'?!!(P&&P.ideas[a.id]&&P.ideas[a.id].any_found):!(P&&P.ideas[a.id]&&P.ideas[a.id].any_found)&&!a.duplicate_of))});
-  out.replaceChildren(h('p',{class:'mute',role:'status'},`${L.length} מתוך ${I.length}`),h('div',{class:'tw'},h('table',{},h('tr',{},['','רעיון','מקור','שוק','היתכנות','המלצה (לא החלטה)','חפיפה בקוד','החלטה'].map(x=>h('th',{},x))),
-   L.map(a=>{const ov=P&&P.ideas[a.id];return h('tr',{},h('td',{},h('a',{href:'#/research/'+a.id},a.id)),h('td',{},a.title,a.duplicate_of?h('div',{class:'mute'},'כפילות של '+a.duplicate_of):null),h('td',{class:'mute'},a.source.section),h('td',{},T('market',a.market)),h('td',{},T('feas',a.feasibility)),
-    h('td',{},badge(T('cls',a.recommendation.class),COLOR.cls[a.recommendation.class])),h('td',{},a.magen_overlap.length?a.magen_overlap.join(', '):'—',ov&&ov.any_found?h('div',{class:'mute'},'נמצא בקוד (טקסט)'):null),h('td',{},badge(T('dec',a.decision.status),COLOR.dec[a.decision.status])))}))));};
- const root=h('div',{},h('h2',{},'מחקר ורעיונות'),
-  note('warn','כל הרעיונות מקורם בדיווח סוכן (Antigravity) ולא נבדקו אצלנו. "המלצה" היא עמדת הסוכן בלבד; רק החלטת המשתמש מכניסה רעיון לתכנית.'),
-  h('div',{class:'grid'},h('div',{class:'card'},h('h4',{},'סה"כ רעיונות'),h('div',{class:'big'},I.length)),h('div',{class:'card'},h('h4',{},'ממתינים להחלטה'),h('div',{class:'big'},I.filter(a=>a.decision.status==='pending').length)),
-   h('div',{class:'card'},h('h4',{},'כבר קיימים חלקית/מלא בקוד'),h('div',{class:'big'},I.filter(a=>a.magen_overlap.length).length)),h('div',{class:'card'},h('h4',{},'כפילויות'),h('div',{class:'big'},I.filter(a=>a.duplicate_of).length))),
-  h('div',{class:'filters'},h('input',{type:'search','aria-label':'חיפוש',placeholder:'חיפוש רעיון…',oninput:e=>{st.q=e.target.value;f()}}),
-   sel(Object.entries(HE.cls),e=>{st.cls=e.target.value;f()},'כל ההמלצות'),sel(Object.entries(HE.market),e=>{st.mk=e.target.value;f()},'כל מצבי השוק'),sel(Object.entries(HE.dec),e=>{st.dec=e.target.value;f()},'כל ההחלטות'),
-   sel([['S-001','אנגרויטי (מקורי)'],['S-023','ניתוח "סוויצ\'"']],e=>{st.src=e.target.value;f()},'כל המקורות'),sel([['code','נמצא בקוד'],['none','לא נמצא בקוד'],['dup','כפילויות']],e=>{st.ov=e.target.value;f()},'חפיפה')),out,
+ const I=B.ideas,st={q:'',cat:'',imp:'',risk:'',cx:'',ex:'',adv:'',dec:'',src:''};const out=h('div');
+ const keys=['cat','imp','risk','cx','ex','adv','src'];
+ const ok=a=>{const rv=a.review,s=(a.id+a.title+(a.description||'')+(a.problem||'')+rv.benefit).toLowerCase();
+  return(!st.q||s.includes(st.q.toLowerCase()))&&(!st.cat||rv.category===st.cat)&&(!st.imp||rv.importance===st.imp)&&(!st.risk||rv.risk===st.risk)&&(!st.cx||rv.complexity===st.cx)&&(!st.ex||rv.exists.status===st.ex)&&(!st.adv||rv.advice===st.adv)&&(!st.src||a.source.ref.includes(st.src));};
+ const f=()=>{const L=I.filter(ok),dups=L.filter(a=>a.duplicate_of),main=L.filter(a=>!a.duplicate_of);
+  out.replaceChildren(h('p',{class:'mute',role:'status'},`${main.length} רעיונות מוצגים מתוך ${I.filter(a=>!a.duplicate_of).length} (ללא כפילויות)`));
+  if(!L.length){out.append(h('p',{},'אין תוצאות.'));return;}
+  for(const[k,t]of Object.entries(B.enums.idea_category)){const g=main.filter(a=>a.review.category===k);if(!g.length)continue;
+   out.append(h('details',{open:true,class:'catgrp'},h('summary',{},h('strong',{},t+' ('+g.length+')'),' ',h('span',{class:'mute'},`חדשים: ${g.filter(a=>a.review.exists.status==='none').length} · קיימים חלקית: ${g.filter(a=>a.review.exists.status==='partial').length} · כבר קיימים: ${g.filter(a=>a.review.exists.status==='full').length}`)),g.map(ideaCard)));}
+  if(dups.length)out.append(h('details',{},h('summary',{},'כפילויות ('+dups.length+') — מצביעות על הרעיון המקורי'),dups.map(ideaCard)));};
+ const cnt=(fn)=>I.filter(a=>!a.duplicate_of&&fn(a)).length;
+ const root=h('div',{},h('h2',{},'מחקר ורעיונות — ממשק סקירה'),
+  note('warn','כל הרעיונות מדיווח סוכן (Antigravity) ולא נבדקו עצמאית. ההמלצות הן עמדת הסוכן. המערכת לא אישרה ולא דחתה אף רעיון; ההחלטה שלך. "כבר קיים" מוצג כקיים ולא כיכולת חדשה.'),
+  h('div',{class:'grid'},
+   h('div',{class:'card'},h('h4',{},'רעיונות ייחודיים'),h('div',{class:'big'},I.filter(a=>!a.duplicate_of).length),h('div',{class:'mute'},I.filter(a=>a.duplicate_of).length+' כפילויות מוסתרות מהספירה')),
+   h('div',{class:'card'},h('h4',{},'ממתינים להחלטה'),h('div',{class:'big'},I.filter(a=>a.decision.status==='pending'&&!a.duplicate_of).length)),
+   h('div',{class:'card'},h('h4',{},'המלצות'),h('div',{},Object.entries(HE.adv).filter(([k])=>k!=='duplicate').map(([k,t])=>h('div',{},badge(t,ADV_C[k]),' '+cnt(a=>a.review.advice===k))))),
+   h('div',{class:'card'},h('h4',{},'קיום ב-Magen'),h('div',{},['none','partial','full'].map(k=>h('div',{},EXT[k]+': '+cnt(a=>a.review.exists.status===k)))))),
+  h('div',{class:'filters'},h('input',{type:'search','aria-label':'חיפוש',placeholder:'חיפוש רעיון (שם, תיאור, תועלת)…',oninput:e=>{st.q=e.target.value;f()}}),
+   sel(Object.entries(B.enums.idea_category),e=>{st.cat=e.target.value;f()},'כל הקטגוריות'),
+   sel([['high','גבוהה'],['medium','בינונית'],['low','נמוכה']],e=>{st.imp=e.target.value;f()},'כל רמות החשיבות'),
+   sel([['low','סיכון נמוך'],['medium','סיכון בינוני'],['high','סיכון גבוה']],e=>{st.risk=e.target.value;f()},'כל רמות הסיכון'),
+   sel([['low','מורכבות נמוכה'],['medium','מורכבות בינונית'],['high','מורכבות גבוהה']],e=>{st.cx=e.target.value;f()},'כל המורכבויות'),
+   sel(Object.entries(EXT),e=>{st.ex=e.target.value;f()},'כל מצבי הקיום'),
+   sel(Object.entries(HE.adv),e=>{st.adv=e.target.value;f()},'כל ההמלצות'),
+   sel([['S-001','אנגרויטי (מקורי)'],['S-023','ניתוח "סוויצ\'"']],e=>{st.src=e.target.value;f()},'כל המקורות')),
+  h('div',{class:'filters'},h('button',{class:'btn',onclick:async e=>{const m=marks();const o=Object.fromEntries(Object.entries(m).map(([k,v])=>[k,MK[v]]));try{await navigator.clipboard.writeText(JSON.stringify({note:'טיוטת סימונים אישית — אינה החלטה. סוכן רשאי לעדכן ideas.json רק לפי הוראה מפורשת שלך.',marks:o},null,1));e.target.textContent='הועתק ✓ ('+Object.keys(o).length+')'}catch{e.target.textContent='העתקה נכשלה'}}},'העתקת הטיוטות שסימנתי (JSON)'),
+   h('button',{class:'btn',onclick:()=>{try{localStorage.removeItem('pm-idea-marks')}catch{}f()}},'ניקוי טיוטות')),
+  out,
   h('h3',{},'מקורות המחקר'),h('ul',{class:'clean'},B.sources.filter(s=>s.kind==='research').map(s=>h('li',{},s.id+' · '+s.title+' ',badge(T('rel',s.reliability),'warn'),h('div',{class:'mute'},s.note)))),
-  h('p',{class:'mute'},'סקירת השוק (Qustodio, Bark, Canopy, Covenant Eyes, AppBlock, Opal, One Sec, Brick, Unpluq, Lock Me Out, Hexnode, 42Gears, Family Link, Knox, נטפרי ועוד) מופיעה כמקור-דיווח בלבד; לא נבדקה.'));
+  h('p',{class:'mute'},'סקירת השוק (Qustodio, Bark, Canopy, Covenant Eyes, AppBlock, Opal, One Sec, Brick, Unpluq, Lock Me Out, Hexnode, 42Gears, Family Link, Knox, נטפרי ועוד) היא דיווח בלבד ולא נבדקה.'));
  f();return root;}
 function ideaDetail(id){const a=B.ideas.find(x=>x.id===id);if(!a)return h('p',{class:'notfound'},'רעיון לא נמצא');const P=B.generated.probes&&B.generated.probes.ideas[id];const row=(k,v)=>h('tr',{},h('th',{},k),h('td',{},v));
  return h('div',{},h('p',{},h('a',{href:'#/research'},'← מחקר')),h('h2',{},a.id+' · '+a.title),
-  note('warn','מקור: דיווח סוכן. לא אומת בעצמאות. '+(a.note||'')),
-  h('div',{class:'tw'},h('table',{},row('מקור',a.source.ref.join(', ')+' — '+a.source.section),row('תיאור',a.description||'—'),row('בעיה שנפתרת',a.problem||'—'),row('קיים בשוק?',T('market',a.market)),row('הוכחת היתכנות',T('feas',a.feasibility)),
-   row('דרישות / הרשאות',a.requirements.join(', ')||'—'),row('מגבלות Android/יצרנים',a.android_limits||'—'),row('סיכונים',a.risks.join(', ')||'—'),row('תלויות',a.depends_on.map(d=>h('a',{href:d.startsWith('A-')?'#/research/'+d:'#/features/'+d},d+' ')) ),
-   row('חפיפה למגן',a.magen_overlap.length?a.magen_overlap.map(x=>h('a',{href:'#/features/'+x},x+' ')):'אין חפיפה מתועדת'),
+  note('warn','מקור: דיווח סוכן. לא אומת בעצמאות. '+(a.note||'')),ideaCard(a),
+  h('div',{class:'tw'},h('table',{},row('מקור',a.source.ref.join(', ')+' — '+a.source.section),row('דרישות / הרשאות',a.requirements.join(', ')||'—'),row('הוכחת היתכנות',T('feas',a.feasibility)),row('שוק',T('market',a.market)),
+   row('תלויות',a.depends_on.length?a.depends_on.map(d=>h('a',{href:d.startsWith('A-')?'#/research/'+d:'#/features/'+d},d+' ')):'—'),
    row('בדיקת קוד אוטומטית',P?P.probes.map(p=>h('div',{},h('code',{},p.probe),' → ',p.found_in.length?p.found_in.map(pathLink):'לא נמצא')):'אין probes'),
-   row('המלצת סוכן (לא החלטה)',[badge(T('cls',a.recommendation.class),COLOR.cls[a.recommendation.class]),' '+a.recommendation.reason]),
-   row('החלטת פרויקט',badge(T('dec',a.decision.status),COLOR.dec[a.decision.status])),a.duplicate_of?row('כפילות של',h('a',{href:'#/research/'+a.duplicate_of},a.duplicate_of)):null)),
+   a.duplicate_of?row('כפילות של',h('a',{href:'#/research/'+a.duplicate_of},a.duplicate_of)):null)),
   proposeBox('רעיון',a.id,a.title));}
 
+function decSupport(d){const sp=d.support;return h('div',{class:'warnbox'},
+ h('p',{},h('strong',{},'מה צריך להחליט: '),sp.what),h('p',{},h('strong',{},'למה זה חשוב: '),sp.why),
+ h('div',{class:'tw'},h('table',{},h('tr',{},['אפשרות','יתרונות','חסרונות'].map(x=>h('th',{},x))),sp.options.map(o=>h('tr',{},h('td',{},h('strong',{},o.id+'. '),o.label,sp.recommendation.option===o.id?badge('המלצה','info'):null),h('td',{},o.pros),h('td',{},o.cons))))),
+ h('p',{},h('strong',{},'אם נדחה: '),sp.if_deferred),
+ h('p',{},h('strong',{},'המלצה: '),'אפשרות '+sp.recommendation.option+' — '+sp.recommendation.reason,' ',h('span',{class:'mute'},'(עמדת הסוכן; ההחלטה שלך)')),
+ sp.blocks&&sp.blocks.length?h('p',{class:'mute'},'חוסם/משפיע על: ',sp.blocks.map(t=>h('a',{href:'#/task/'+t},t+' '))):null);}
 function decisions(){const D=B.decisions;const order=['pending','agent_proposal','recommendation','approved','rejected','superseded'];
  const docs=B.sources.filter(s=>s.repo_path);
  return h('div',{},h('h2',{},'החלטות ומסמכים'),
   note('warn','הפרדה: הצעת סוכן / המלצה / ממתין להחלטה / החלטה שאושרה בפועל על ידי המשתמש. רק האחרונה מחייבת.'),
   order.map(s=>D.some(d=>d.status===s)?h('div',{},h('h3',{},T('dec',s)),D.filter(d=>d.status===s).map(d=>h('div',{class:'card',id:'dec-'+d.id,style:'margin-bottom:8px'},h('h4',{},d.id+' · '+d.question),h('p',{},d.decision),h('p',{class:'mute'},'נימוק: '+d.rationale),
-    h('p',{class:'mute'},(d.approved_by?'אושר ע"י: '+d.approved_by+' · ':'')+(d.date||'')+' · מקור: '+d.source_kind),h('div',{},(d.impacts||[]).map(x=>h('a',{class:'badge b-info',href:'#/features/'+x},x)))))):null),
+    h('p',{class:'mute'},(d.approved_by?'אושר ע"י: '+d.approved_by+' · ':'')+(d.date||'')+' · מקור: '+d.source_kind),h('div',{},(d.impacts||[]).map(x=>h('a',{class:'badge b-info',href:'#/features/'+x},x))),d.support?decSupport(d):null))):null),
   h('h3',{},'מסמכים במאגר'),h('ul',{class:'clean'},docs.map(s=>h('li',{},pathLink(s.repo_path),' — ',s.title,' ',badge(T('rel',s.reliability),'grey')))),
   h('h3',{},'מקורות חסרים'),h('ul',{class:'clean'},B.sources.filter(s=>/חסר|MISSING/.test(s.location+s.note)).map(s=>h('li',{},s.id+' · '+s.title+' — ',h('span',{class:'mute'},s.note)))),
   h('h3',{},'היסטוריית שינויים (git)'),h('ul',{class:'clean'},(B.generated.changelog?B.generated.changelog.commits.slice(0,25):[]).map(c=>h('li',{},h('code',{},c.hash),' ',c.date,' ',c.subject))));}
@@ -244,7 +285,24 @@ function devices(){const D=B.devices;const kinds=['real','emulator'];
 function simple(kind,id){ // deep links for risk/task/dec/test
  const m={risk:['security','risk-'],task:['plan','task-'],dec:['decisions','dec-'],tests:['tests','ts-']}[kind];return m;}
 
-const ROUTES={dash,features,plan,arch,tests,security,research:(a)=>a?ideaDetail(a):research(),decisions,devices};
+function priority(){const K=B.tasks,Kk=idx(K),Dd=idx(B.decisions);const open=t=>!['done','cancelled'].includes(t.status);const O=K.filter(open);
+ const depsOpen=t=>t.depends_on.filter(x=>Kk[x]&&open(Kk[x]));
+ const pend=t=>(t.needs_decision||[]).filter(d=>Dd[d]&&Dd[d].status==='pending');
+ const lanes=[
+  ['חוסם התקדמות',O.filter(t=>t.status==='blocked'||depsOpen(t).length),t=>depsOpen(t).length?'ממתין ל: '+depsOpen(t).join(', '):'חסום'],
+  ['ניתן לביצוע עכשיו (Claude, ללא החלטה/מכשיר)',O.filter(t=>t.owner==='claude'&&!depsOpen(t).length&&!pend(t).length&&!t.needs_device&&!t.can_defer&&t.status!=='blocked'),()=>''],
+  ['מחייב מכשיר אמיתי',O.filter(t=>t.needs_device),t=>'דורש מכשיר Android אמיתי'],
+  ['מחייב החלטה שלך',O.filter(t=>pend(t).length||t.status==='awaiting_user'),t=>pend(t).length?'החלטות: '+pend(t).join(', '):(t.awaiting||'')],
+  ['ניתן לדחות',O.filter(t=>t.can_defer),()=>'לא חוסם דבר']];
+ const lane=([title,L,why])=>h('div',{class:'col'},h('h4',{},title+' ('+L.length+')'),L.length?L.map(t=>h('div',{class:'card'},h('div',{},badge(t.id,'grey'),badge(t.priority,t.priority==='P0'?'bad':'grey'),pend(t).map(d=>h('a',{class:'badge b-warn',href:'#/decisions'},d)),t.needs_device?badge('מכשיר אמיתי','info'):null),h('strong',{},t.title),why(t)?h('div',{class:'mute'},why(t)):null)):h('p',{class:'mute'},'אין'));
+ const wo=B['work-order'][0];
+ return h('div',{},h('h2',{},'תעדוף המשך הפיתוח'),
+  note('warn','החלוקה נגזרת אוטומטית משדות המשימות ומהתלויות. סדר העבודה למטה הוא הצעת Claude ולא אושר על ידך.'),
+  h('div',{class:'cols'},lanes.map(lane)),
+  h('h3',{},'סדר עבודה מוצע (הצעת סוכן, לא אושר)'),
+  h('ol',{},wo.steps.map(st=>h('li',{style:'margin-bottom:10px'},h('strong',{},st.title),h('div',{},st.tasks.map(t=>{const k=Kk[t];return h('a',{class:'badge b-'+(k&&k.status==='done'?'ok':'info'),href:'#/task/'+t,title:k&&k.title},t+' · '+(k?T('task',k.status):''));})),h('div',{class:'mute'},st.reason)))),
+  h('h3',{},'החלטות פתוחות'),h('ul',{class:'clean'},B.decisions.filter(d=>d.status==='pending').map(d=>h('li',{},h('a',{href:'#/decisions'},d.id),' ',d.question,d.support?h('span',{class:'mute'},' — המלצה: '+d.support.recommendation.option):null))));}
+const ROUTES={priority,dash,features,plan,arch,tests,security,research:(a)=>a?ideaDetail(a):research(),decisions,devices};
 function render(){const parts=location.hash.replace(/^#\/?/,'').split('/');let r=parts[0]||'dash',arg=parts[1];
  if(!B)return;
  let target=null;
@@ -259,6 +317,6 @@ async function init(){
  q('#menuBtn').addEventListener('click',()=>{const o=nav.classList.toggle('open');q('#menuBtn').setAttribute('aria-expanded',o)});
  try{const r=await fetch('data/bundle.json');if(!r.ok)throw new Error('HTTP '+r.status);B=await r.json();for(const k of ['verification']){if(!Array.isArray(B.enums[k])){B.enums[k+'_meta']=B.enums[k];B.enums[k]=Object.keys(B.enums[k]);}}}
  catch(e){q('#main').replaceChildren(note('bad','לא ניתן לטעון data/bundle.json ('+e.message+'). יש להריץ build.py ולהגיש את התיקייה בשרת סטטי (ראו README).'));return;}
- const g=B.generated.github;const L=(t)=>h('bdi',{class:'ltr'},t);q('#stamp').replaceChildren('נבנה ',L(B.meta.built_at.slice(0,16).replace('T',' ')),' · commit ',L(B.meta.repo_head.slice(0,7)),g?[' · GitHub סונכרן ',L(g.synced_at.slice(0,16).replace('T',' '))]:'');
+ const g=B.generated.github;const L=(t)=>h('bdi',{class:'ltr'},t);q('#stamp').replaceChildren('נבנה ',L(B.meta.built_at.slice(0,16).replace('T',' ')),' · commit ',L(B.meta.repo_head.slice(0,7)),...(g?[' · GitHub סונכרן ',L(g.synced_at.slice(0,16).replace('T',' '))]:[]));
  window.addEventListener('hashchange',render);render();}
 init();
