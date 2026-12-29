@@ -31,6 +31,7 @@ case('duplicate id rejected',edit('risks.json',lambda o:o.append(dict(o[0]))),'d
 case('idea approved without approver rejected',edit('ideas.json',lambda o:o[0]['decision'].update(status='approved')),'approved without approver')
 case('agent report cannot be marked verified',edit('sources.json',lambda o:[s.update(independently_verified=True) for s in o if s['reliability']=='agent_report']),'agent report marked verified')
 case('ci_passed needs a covering suite',edit('tests.json',lambda o:[t.update(covers=[]) for t in o]),'no test suite covers')
+case('emulator_tested without an androidTest suite is rejected',edit('features.json',lambda o:[f['verification']['achieved'].append('emulator_tested') for f in o if f['id']=='F-028' and 'emulator_tested' not in f['verification']['achieved']]),'emulator_tested but no passing androidTest')
 case('secret-looking value rejected',edit('sources.json',lambda o:o[0].update(note='ghp_'+'a'*30)),'looks like a secret')
 case('awaiting_user needs explanation',edit('tasks.json',lambda o:[t.pop('awaiting',None) for t in o if t['status']=='awaiting_user']),'awaiting_user without')
 print(f'validate_test: {n-fails}/{n} passed'); sys.exit(1 if fails else 0)

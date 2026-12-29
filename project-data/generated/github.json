@@ -1,6 +1,6 @@
 {
  "repo": "hershaleh/Magen",
- "synced_at": "2026-12-29T06:54:48+00:00",
+ "synced_at": "2026-12-29T07:12:41+00:00",
  "visibility": "public",
  "default_branch": "main",
  "issues": [
@@ -87,6 +87,67 @@
  ],
  "runs": [
   {
+   "id": 52468289894,
+   "name": "PM site checks",
+   "branch": "pm/management-system",
+   "sha": "4a278c4",
+   "status": "completed",
+   "conclusion": "success",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52468289894",
+   "created": "2026-12-29T06:54:59Z",
+   "jobs": null
+  },
+  {
+   "id": 52468289828,
+   "name": "Build APK",
+   "branch": "pm/management-system",
+   "sha": "4a278c4",
+   "status": "completed",
+   "conclusion": "failure",
+   "url": "https://github.com/hershaleh/Magen/actions/runs/52468289828",
+   "created": "2026-12-29T06:54:59Z",
+   "jobs": [
+    {
+     "name": "release-selftest",
+     "conclusion": "success",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "build",
+     "conclusion": "success",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "release-build",
+     "conclusion": "failure",
+     "failed_steps": [
+      "Require the signing secrets"
+     ],
+     "cause": "secrets_missing"
+    },
+    {
+     "name": "emulator-tests",
+     "conclusion": "success",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "emulator-stress",
+     "conclusion": "skipped",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "release",
+     "conclusion": "skipped",
+     "failed_steps": [],
+     "cause": null
+    }
+   ]
+  },
+  {
    "id": 52243826319,
    "name": "Build APK",
    "branch": "design/google-magen",
@@ -94,7 +155,47 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52243826319",
-   "created": "2026-12-28T06:58:35Z"
+   "created": "2026-12-28T06:58:35Z",
+   "jobs": [
+    {
+     "name": "build",
+     "conclusion": "success",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "release-selftest",
+     "conclusion": "success",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "release-build",
+     "conclusion": "failure",
+     "failed_steps": [
+      "Require the signing secrets"
+     ],
+     "cause": "secrets_missing"
+    },
+    {
+     "name": "emulator-tests",
+     "conclusion": "success",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "emulator-stress",
+     "conclusion": "skipped",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "release",
+     "conclusion": "skipped",
+     "failed_steps": [],
+     "cause": null
+    }
+   ]
   },
   {
    "id": 52241010989,
@@ -104,7 +205,47 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52241010989",
-   "created": "2026-12-28T06:38:10Z"
+   "created": "2026-12-28T06:38:10Z",
+   "jobs": [
+    {
+     "name": "release-build",
+     "conclusion": "failure",
+     "failed_steps": [
+      "Require the signing secrets"
+     ],
+     "cause": "secrets_missing"
+    },
+    {
+     "name": "build",
+     "conclusion": "success",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "release-selftest",
+     "conclusion": "success",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "emulator-tests",
+     "conclusion": "success",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "emulator-stress",
+     "conclusion": "skipped",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "release",
+     "conclusion": "skipped",
+     "failed_steps": [],
+     "cause": null
+    }
+   ]
   },
   {
    "id": 52238771388,
@@ -114,7 +255,49 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52238771388",
-   "created": "2026-12-28T06:22:00Z"
+   "created": "2026-12-28T06:22:00Z",
+   "jobs": [
+    {
+     "name": "release-selftest",
+     "conclusion": "success",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "release-build",
+     "conclusion": "failure",
+     "failed_steps": [
+      "Require the signing secrets"
+     ],
+     "cause": "secrets_missing"
+    },
+    {
+     "name": "build",
+     "conclusion": "failure",
+     "failed_steps": [
+      "Static analysis, unit tests, and APK builds"
+     ],
+     "cause": "code_or_other"
+    },
+    {
+     "name": "emulator-tests",
+     "conclusion": "skipped",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "emulator-stress",
+     "conclusion": "skipped",
+     "failed_steps": [],
+     "cause": null
+    },
+    {
+     "name": "release",
+     "conclusion": "skipped",
+     "failed_steps": [],
+     "cause": null
+    }
+   ]
   },
   {
    "id": 52231903179,
@@ -124,7 +307,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52231903179",
-   "created": "2026-12-28T05:29:13Z"
+   "created": "2026-12-28T05:29:13Z",
+   "jobs": null
   },
   {
    "id": 52226881944,
@@ -134,7 +318,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52226881944",
-   "created": "2026-12-28T04:48:50Z"
+   "created": "2026-12-28T04:48:50Z",
+   "jobs": null
   },
   {
    "id": 52223281232,
@@ -144,7 +329,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52223281232",
-   "created": "2026-12-28T04:19:25Z"
+   "created": "2026-12-28T04:19:25Z",
+   "jobs": null
   },
   {
    "id": 52223201911,
@@ -154,7 +340,8 @@
    "status": "completed",
    "conclusion": "cancelled",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52223201911",
-   "created": "2026-12-28T04:18:46Z"
+   "created": "2026-12-28T04:18:46Z",
+   "jobs": null
   },
   {
    "id": 52219453195,
@@ -164,7 +351,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52219453195",
-   "created": "2026-12-28T03:47:41Z"
+   "created": "2026-12-28T03:47:41Z",
+   "jobs": null
   },
   {
    "id": 52219376064,
@@ -174,7 +362,8 @@
    "status": "completed",
    "conclusion": "cancelled",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52219376064",
-   "created": "2026-12-28T03:47:02Z"
+   "created": "2026-12-28T03:47:02Z",
+   "jobs": null
   },
   {
    "id": 52218269074,
@@ -184,7 +373,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52218269074",
-   "created": "2026-12-28T03:37:53Z"
+   "created": "2026-12-28T03:37:53Z",
+   "jobs": null
   },
   {
    "id": 52218188725,
@@ -194,7 +384,8 @@
    "status": "completed",
    "conclusion": "cancelled",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52218188725",
-   "created": "2026-12-28T03:37:13Z"
+   "created": "2026-12-28T03:37:13Z",
+   "jobs": null
   },
   {
    "id": 52214557830,
@@ -204,7 +395,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52214557830",
-   "created": "2026-12-28T03:08:11Z"
+   "created": "2026-12-28T03:08:11Z",
+   "jobs": null
   },
   {
    "id": 52214476300,
@@ -214,7 +406,8 @@
    "status": "completed",
    "conclusion": "cancelled",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52214476300",
-   "created": "2026-12-28T03:07:32Z"
+   "created": "2026-12-28T03:07:32Z",
+   "jobs": null
   },
   {
    "id": 52210267378,
@@ -224,7 +417,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52210267378",
-   "created": "2026-12-28T02:32:46Z"
+   "created": "2026-12-28T02:32:46Z",
+   "jobs": null
   },
   {
    "id": 52210187538,
@@ -234,7 +428,8 @@
    "status": "completed",
    "conclusion": "cancelled",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52210187538",
-   "created": "2026-12-28T02:32:07Z"
+   "created": "2026-12-28T02:32:07Z",
+   "jobs": null
   },
   {
    "id": 52206578973,
@@ -244,7 +439,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52206578973",
-   "created": "2026-12-28T02:03:08Z"
+   "created": "2026-12-28T02:03:08Z",
+   "jobs": null
   },
   {
    "id": 52206514396,
@@ -254,7 +450,8 @@
    "status": "completed",
    "conclusion": "cancelled",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52206514396",
-   "created": "2026-12-28T02:02:38Z"
+   "created": "2026-12-28T02:02:38Z",
+   "jobs": null
   },
   {
    "id": 52203822725,
@@ -264,7 +461,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52203822725",
-   "created": "2026-12-28T01:39:57Z"
+   "created": "2026-12-28T01:39:57Z",
+   "jobs": null
   },
   {
    "id": 52201866802,
@@ -274,7 +472,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52201866802",
-   "created": "2026-12-28T01:23:24Z"
+   "created": "2026-12-28T01:23:24Z",
+   "jobs": null
   },
   {
    "id": 52201508340,
@@ -284,7 +483,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52201508340",
-   "created": "2026-12-28T01:20:28Z"
+   "created": "2026-12-28T01:20:28Z",
+   "jobs": null
   },
   {
    "id": 52131929842,
@@ -294,7 +494,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/52131929842",
-   "created": "2026-12-27T15:41:52Z"
+   "created": "2026-12-27T15:41:52Z",
+   "jobs": null
   },
   {
    "id": 51971702739,
@@ -304,7 +505,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/51971702739",
-   "created": "2026-12-26T15:58:06Z"
+   "created": "2026-12-26T15:58:06Z",
+   "jobs": null
   },
   {
    "id": 51971411932,
@@ -314,7 +516,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/51971411932",
-   "created": "2026-12-26T15:55:29Z"
+   "created": "2026-12-26T15:55:29Z",
+   "jobs": null
   },
   {
    "id": 51745735778,
@@ -324,7 +527,8 @@
    "status": "completed",
    "conclusion": "success",
    "url": "https://github.com/hershaleh/Magen/actions/runs/51745735778",
-   "created": "2026-12-25T07:14:49Z"
+   "created": "2026-12-25T07:14:49Z",
+   "jobs": null
   },
   {
    "id": 51743376921,
@@ -334,7 +538,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/51743376921",
-   "created": "2026-12-25T06:56:51Z"
+   "created": "2026-12-25T06:56:51Z",
+   "jobs": null
   },
   {
    "id": 51743105393,
@@ -344,7 +549,8 @@
    "status": "completed",
    "conclusion": "failure",
    "url": "https://github.com/hershaleh/Magen/actions/runs/51743105393",
-   "created": "2026-12-25T06:54:43Z"
+   "created": "2026-12-25T06:54:43Z",
+   "jobs": null
   },
   {
    "id": 51742961393,
@@ -354,7 +560,8 @@
    "status": "completed",
    "conclusion": "cancelled",
    "url": "https://github.com/hershaleh/Magen/actions/runs/51742961393",
-   "created": "2026-12-25T06:53:33Z"
+   "created": "2026-12-25T06:53:33Z",
+   "jobs": null
   },
   {
    "id": 51737713264,
@@ -364,27 +571,8 @@
    "status": "completed",
    "conclusion": "success",
    "url": "https://github.com/hershaleh/Magen/actions/runs/51737713264",
-   "created": "2026-12-25T06:13:19Z"
-  },
-  {
-   "id": 51737697061,
-   "name": "Build APK",
-   "branch": "design/google-magen",
-   "sha": "8898d54",
-   "status": "completed",
-   "conclusion": "cancelled",
-   "url": "https://github.com/hershaleh/Magen/actions/runs/51737697061",
-   "created": "2026-12-25T06:13:11Z"
-  },
-  {
-   "id": 51667250357,
-   "name": "Build APK",
-   "branch": "design/google-magen",
-   "sha": "4ee9a45",
-   "status": "completed",
-   "conclusion": "success",
-   "url": "https://github.com/hershaleh/Magen/actions/runs/51667250357",
-   "created": "2026-12-24T21:08:03Z"
+   "created": "2026-12-25T06:13:19Z",
+   "jobs": null
   }
  ],
  "releases": [
@@ -455,6 +643,7 @@
   "fix/safe-strong-mode-uninstall",
   "fix/verify-uninstall-unblock",
   "main",
+  "pm/management-system",
   "test/unit-infra"
  ]
 }

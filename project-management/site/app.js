@@ -35,6 +35,8 @@ function verBadges(f){const a=f.verification.achieved.filter(v=>v!=='not_tested'
 function evid(e){if(typeof e==='string')return e;const t={ci:'ריצת CI',doc:'מסמך',test:'בדיקה',manual:'בדיקה ידנית'}[e.type]||e.type;
  const l=e.type==='ci'?link(`https://github.com/${B.meta.repo}/actions/runs/${e.ref}`,'#'+e.ref,1):e.type==='doc'?pathLink(e.ref):h('span',{class:'ltr'},e.ref||'');
  return [t+': ',l,e.note?' — '+e.note:''];}
+function jobBadges(jobs){if(!jobs||!jobs.length)return h('span',{class:'mute'},'אין פירוט משרות');
+ return jobs.map(j=>{const c=j.conclusion;let t=j.name+': ',cl;if(c==='success'){t+='עבר';cl='ok'}else if(c==='skipped'){t+='דולג';cl='grey'}else if(c==='failure'){t+=j.cause==='secrets_missing'?'נכשל — חסרים סודות חתימה (לא כשל קוד)':'נכשל — כשל בקוד/בבדיקה';cl=j.cause==='secrets_missing'?'warn':'bad'}else{t+=c||'?';cl='grey'}return badge(t,cl);});}
 const implBadge=f=>badge(T('impl',f.implementation.state),COLOR.impl[f.implementation.state]);
 function chips(ids,route,map,label){return ids.length?h('span',{},ids.map(i=>h('a',{class:'badge b-info',href:`#/${route}/${i}`,title:map&&map[i]?label(map[i]):i},i))):h('span',{class:'mute'},'—');}
 function sel(opts,onchange,ph){const s=h('select',{onchange});s.append(h('option',{value:''},ph));for(const[v,t]of opts)s.append(h('option',{value:v},t));return s;}
@@ -56,8 +58,7 @@ function dash(){const F=B.features,I=B.ideas,K=B.tasks;const g=B.generated.githu
  const wait=K.filter(t=>t.status==='awaiting_user'),open=B.risks.filter(r=>['open','monitoring'].includes(r.status)||r.severity==='critical');
  const ideasPending=I.filter(i=>i.decision.status==='pending').length;
  const card=(t,n,sub,href)=>h('a',{class:'card',href,style:'text-decoration:none;color:inherit'},h('h4',{},t),h('div',{class:'big'},n),h('div',{class:'mute'},sub));
- const lastCI=g&&g.runs.find(r=>r.branch==='design/google-magen'&&r.status==='completed');
- return h('div',{},h('h2',{},'לוח בקרה'),
+  return h('div',{},h('h2',{},'לוח בקרה'),
   note('warn','CI ירוק אינו אימות במכשיר אמיתי; בדיקת יחידה אינה בדיקת אינטגרציה; דיווח סוכן אינו ראיה. שני הצירים — מצב מימוש ומצב אימות — מוצגים בנפרד בכל מקום.'),
   h('div',{class:'grid'},
    card('יכולות במפה',F.length,`${impl.implemented||0} מומשו · ${impl.in_progress||0} בפיתוח · ${(impl.idea||0)+(impl.research||0)+(impl.designing||0)+(impl.ready||0)} מתוכננות/רעיון`,'#/features'),
@@ -69,10 +70,13 @@ function dash(){const F=B.features,I=B.ideas,K=B.tasks;const g=B.generated.githu
   h('div',{class:'mute'},Object.keys(HE.impl).filter(k=>impl[k]).map(k=>`${T('impl',k)}: ${impl[k]}`).join(' · ')),
   h('h3',{},'מצב אימות (הרמה הגבוהה ביותר שהושגה)'),bar(B.enums.verification.filter(k=>maxv[k]).map(k=>({t:T('ver',k),n:maxv[k],c:({not_tested:'bad',unit_passed:'grey',integration_passed:'warn',ci_passed:'acc',emulator_tested:'info',device_tested:'ok',multi_device_verified:'ok'})[k]}))),
   h('div',{class:'mute'},B.enums.verification.filter(k=>maxv[k]).map(k=>`${T('ver',k)}: ${maxv[k]}`).join(' · ')),
-  h('h3',{},'GitHub'),g?h('div',{class:'card'},
-    h('p',{},`ענף design/google-magen — ריצת CI אחרונה שהסתיימה: `,lastCI?[link(lastCI.url,`#${lastCI.id} (${lastCI.sha})`,1),' ',badge(lastCI.conclusion==='success'?'הצליח':'נכשל/אדום',lastCI.conclusion==='success'?'ok':'bad')]:'—'),
-    h('p',{class:'mute'},'אדום ב-release-build הוא בכוונה עד שייווצרו סודות החתימה (משימה K-001). ראו בדף בדיקות את פירוט הריצות.'),
-    h('p',{},`Issues פתוחים: ${g.issues.filter(i=>i.state==='open').map(i=>'#'+i.number).join(', ')||'אין'} · PRs פתוחים: ${g.pulls.filter(p=>p.state==='open').map(p=>'#'+p.number).join(', ')||'אין'}`),
+  h('h3',{},'GitHub ו-CI'),g?h('div',{class:'card'},
+    (()=>{const app=g.runs.filter(r=>r.name==='Build APK'&&r.status==='completed'&&r.jobs);const r0=app[0];if(!r0)return h('p',{},'אין ריצה עם פירוט משרות.');
+     const allok=r0.jobs.every(j=>j.conclusion==='success'||j.conclusion==='skipped');
+     return h('div',{},h('p',{},'ריצת Build APK אחרונה: ',link(r0.url,'#'+r0.id,1),' · ענף ',h('span',{class:'ltr'},r0.branch),' · commit ',h('span',{class:'ltr'},r0.sha),' '),
+      h('p',{},badge(allok?'כל המשרות עברו':'CI אינו ירוק במלואו',allok?'ok':'warn')),h('div',{},jobBadges(r0.jobs)),
+      r0.jobs.some(j=>j.cause==='secrets_missing')?h('p',{class:'mute'},'release-build נכשל בצעד "Require the signing secrets" כי חסרים 4 סודות חתימה (K-001, פעולה שלך). אין כשל בקוד; לא נבנה APK שחרור חתום.'):null);})(),
+    h('p',{},`Issues פתוחים: ${g.issues.filter(i=>i.state==='open').map(i=>'#'+i.number).join(', ')||'אין'} (נשארים פתוחים עד אימות במכשיר אמיתי) · PRs פתוחים: ${g.pulls.filter(p=>p.state==='open').map(p=>'#'+p.number).join(', ')||'אין'}`),
     h('p',{class:'mute'},'סונכרן: '+g.synced_at.slice(0,16).replace('T',' ')+' UTC · מאגר '+(g.visibility==='public'?'ציבורי':'פרטי'))):h('p',{},'אין תמונת מצב של GitHub (הריצו sync_github.py).'),
   g&&g.visibility==='public'?note('bad','המאגר ציבורי: כל מה שמוצג כאן (כולל מודל איומים ומחקר עקיפות) גלוי לכולם אם האתר או הנתונים מתפרסמים. ראו משימה K-012.'):null,
   h('h3',{},'ממתין להחלטה/פעולה שלך'),h('ul',{class:'clean'},wait.map(t=>h('li',{},badge(t.priority,t.priority==='P0'?'bad':'grey'),' ',t.title,' — ',h('span',{class:'mute'},t.awaiting)))));}
@@ -167,7 +171,7 @@ function arch(){const Rr=idx(B.risks);
 function tests(arg){
  const Tt=B.tests,Ti=B.generated['tests-inventory'],g=B.generated.github;
  const rows=Tt.map(t=>{const r=(t.results||[])[0];return h('tr',{id:'ts-'+t.id},h('td',{},t.id),h('td',{},t.name),h('td',{},t.covers.map(c=>h('a',{class:'badge b-info',href:'#/features/'+c},c))),
-  h('td',{},r?[badge(r.outcome==='pass'?'עבר':r.outcome,r.outcome==='pass'?'ok':'bad'),h('div',{class:'mute'},r.summary+' · '+r.date+(r.ci_run?' · run '+r.ci_run:''))]:badge('אין תוצאה','grey')),
+  h('td',{},r?[badge(r.outcome==='pass'?'עבר':r.outcome==='partial'?'חלקי':'נכשל',r.outcome==='pass'?'ok':r.outcome==='partial'?'warn':'bad'),r.kind==='unit'?badge(r.tests+' בדיקות','info'):null,h('div',{class:'mute'},r.summary+' · '+r.date+' · ',r.ci_run?link(`https://github.com/${B.meta.repo}/actions/runs/${r.ci_run}`,'run '+r.ci_run,1):'',r.evidence?[' · ',pathLink(r.evidence)]:'')]:badge('אין תוצאה','grey')),
   h('td',{class:'mute'},t.limits+(t.known_failures?' | ידוע: '+JSON.stringify(t.known_failures):'')))});
  const gaps=B.features.filter(f=>f.implementation.state==='implemented'&&!f.verification.achieved.some(v=>v.startsWith('device')||v.startsWith('multi')));
  return h('div',{},h('h2',{},'בדיקות ואיכות'),
@@ -175,8 +179,8 @@ function tests(arg){
   Ti?h('div',{class:'grid'},h('div',{class:'card'},h('h4',{},'בדיקות יחידה בקוד'),h('div',{class:'big'},Ti.unit_tests),h('div',{class:'mute'},'ספירת @Test (לא תוצאות)')),
    h('div',{class:'card'},h('h4',{},'בדיקות מכשיר/אמולטור בקוד'),h('div',{class:'big'},Ti.android_tests),h('div',{class:'mute'},'מקור: '+Ti.generated_at))):null,
   h('h3',{},'סוויטות'),h('div',{class:'tw'},h('table',{},h('tr',{},['מזהה','סוויטה','מכסה','תוצאה אחרונה (מתועדת)','מגבלות'].map(x=>h('th',{},x))),rows)),
-  h('h3',{},'היסטוריית CI (מ-GitHub)'),g?h('div',{class:'tw'},h('table',{},h('tr',{},['ריצה','ענף','commit','מצב','תאריך'].map(x=>h('th',{},x))),g.runs.slice(0,15).map(r=>h('tr',{},h('td',{},link(r.url,'#'+r.id,1)),h('td',{class:'ltr'},r.branch),h('td',{class:'ltr'},r.sha),h('td',{},badge(r.conclusion||r.status,r.conclusion==='success'?'ok':r.conclusion?'bad':'warn')),h('td',{class:'mute'},r.created.slice(0,16).replace('T',' ')))))):h('p',{},'אין נתונים.'),
-  h('p',{class:'mute'},'סטטוס כולל של ריצה לא מפרט משרות (build / emulator-tests / release-build). אדום של release-build מוסבר ב-K-001.'),
+  h('h3',{},'היסטוריית CI (מ-GitHub)'),g?h('div',{class:'tw'},h('table',{},h('tr',{},['ריצה','ענף','commit','מצב','משרות','תאריך'].map(x=>h('th',{},x))),g.runs.slice(0,15).map(r=>h('tr',{},h('td',{},link(r.url,'#'+r.id,1)),h('td',{class:'ltr'},r.branch),h('td',{class:'ltr'},r.sha),h('td',{},badge(r.conclusion||r.status,r.conclusion==='success'?'ok':r.conclusion?'bad':'warn')),h('td',{},jobBadges(r.jobs)),h('td',{class:'mute'},r.created.slice(0,16).replace('T',' ')))))):h('p',{},'אין נתונים.'),
+  h('p',{class:'mute'},'סטטוס ריצה כולל נשאר "נכשל" כל עוד משרה אחת נכשלה; הפירוט מבחין בין חסרים סודות חתימה (K-001) לבין כשל בקוד. פירוט משרות נשלף ל-4 הריצות האחרונות בלבד.'),
   h('h3',{},'פערי אימות: יכולות שמומשו ללא בדיקת מכשיר אמיתי ('+gaps.length+')'),h('p',{},gaps.map(f=>h('a',{class:'badge b-warn',href:'#/features/'+f.id,title:f.name},f.id))),
   h('h3',{},'כיסוי לכל יכולת'),h('div',{class:'tw'},h('table',{},h('tr',{},['יכולת','סוויטות','אימות'].map(x=>h('th',{},x))),B.features.map(f=>h('tr',{},h('td',{},h('a',{href:'#/features/'+f.id},f.id+' '+f.name)),h('td',{},f.tests.join(', ')||h('span',{class:'badge b-bad'},'אין')),h('td',{},verBadges(f)))))));}
 

@@ -21,13 +21,17 @@
     "limits": "לוגיקה טהורה ושמירה (Robolectric): אינה בודקת אכיפה על אפליקציות אמיתיות.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
-        "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "kind": "unit",
+        "tests": 99,
+        "failed": 0,
+        "skipped": 0,
+        "summary": "99 בדיקות יחידה, 0 כשלים, 0 דילוגים (טבלת הסיכום של ג'וב build, לפי מחלקה)",
+        "android": "JVM/Robolectric",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -45,13 +49,17 @@
     "limits": "מאומת מול תאריכי ראש השנה ופסח (לפי doc); אין השוואה מול לוח רשמי לכל מיקום.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
-        "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "kind": "unit",
+        "tests": 24,
+        "failed": 0,
+        "skipped": 0,
+        "summary": "24 בדיקות יחידה, 0 כשלים, 0 דילוגים (טבלת הסיכום של ג'וב build, לפי מחלקה)",
+        "android": "JVM/Robolectric",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -68,13 +76,17 @@
     "limits": "אין בדיקת אתחול אמיתי.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
-        "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "kind": "unit",
+        "tests": 40,
+        "failed": 0,
+        "skipped": 0,
+        "summary": "40 בדיקות יחידה, 0 כשלים, 0 דילוגים (טבלת הסיכום של ג'וב build, לפי מחלקה)",
+        "android": "JVM/Robolectric",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -95,13 +107,17 @@
     "limits": "אין בדיקה מול כותרות Settings אמיתיות (Android 16 בעברית): Issue #8.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
-        "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "kind": "unit",
+        "tests": 83,
+        "failed": 0,
+        "skipped": 0,
+        "summary": "83 בדיקות יחידה, 0 כשלים, 0 דילוגים (טבלת הסיכום של ג'וב build, לפי מחלקה)",
+        "android": "JVM/Robolectric",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -117,13 +133,17 @@
     "limits": "נתוני מסך סינתטיים, לא מתקינים של יצרנים.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
-        "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "kind": "unit",
+        "tests": 48,
+        "failed": 0,
+        "skipped": 0,
+        "summary": "48 בדיקות יחידה, 0 כשלים, 0 דילוגים (טבלת הסיכום של ג'וב build, לפי מחלקה)",
+        "android": "JVM/Robolectric",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -145,13 +165,17 @@
     "limits": "מנוע טהור; אינו בודק חלונות אמיתיים.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
-        "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "kind": "unit",
+        "tests": 81,
+        "failed": 0,
+        "skipped": 0,
+        "summary": "81 בדיקות יחידה, 0 כשלים, 0 דילוגים (טבלת הסיכום של ג'וב build, לפי מחלקה)",
+        "android": "JVM/Robolectric",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -167,13 +191,16 @@
     "limits": "אפליקציית בדיקה ייעודית; לא אפליקציות אמיתיות; API 34 בלבד.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
+        "kind": "emulator",
+        "tests_in_source": 8,
+        "summary": "ג'וב emulator-tests הסתיים בהצלחה: OK (69 tests) לכל החבילה. הלוג אינו מפרט תוצאה לפי מחלקה; 8 הוא מספר @Test בקוד של סוויטה זו.",
         "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "device": "DV-001",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       },
       {
         "date": "2026-12-28",
@@ -220,13 +247,17 @@
     "limits": "אין OCR אמיתי ביחידה.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
-        "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "kind": "unit",
+        "tests": 92,
+        "failed": 0,
+        "skipped": 0,
+        "summary": "92 בדיקות יחידה, 0 כשלים, 0 דילוגים (טבלת הסיכום של ג'וב build, לפי מחלקה)",
+        "android": "JVM/Robolectric",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -244,13 +275,16 @@
     "limits": "טקסט גדול ונקי על אמולטור; וידאו סינתטי H.264; בדיקת כתובית מתחלפת הוסרה (לא דטרמיניסטית).",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
+        "kind": "emulator",
+        "tests_in_source": 19,
+        "summary": "ג'וב emulator-tests הסתיים בהצלחה: OK (69 tests) לכל החבילה. הלוג אינו מפרט תוצאה לפי מחלקה; 19 הוא מספר @Test בקוד של סוויטה זו.",
         "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "device": "DV-001",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -267,13 +301,17 @@
     "limits": "האמולטור אינו Device Owner: ההשעיה האמיתית לא נבדקה.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
-        "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "kind": "unit",
+        "tests": 32,
+        "failed": 0,
+        "skipped": 0,
+        "summary": "32 בדיקות יחידה, 0 כשלים, 0 דילוגים (טבלת הסיכום של ג'וב build, לפי מחלקה)",
+        "android": "JVM/Robolectric",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -291,13 +329,17 @@
     "limits": "אין תעבורה אמיתית.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
-        "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "kind": "unit",
+        "tests": 39,
+        "failed": 0,
+        "skipped": 0,
+        "summary": "39 בדיקות יחידה, 0 כשלים, 0 דילוגים (טבלת הסיכום של ג'וב build, לפי מחלקה)",
+        "android": "JVM/Robolectric",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -313,13 +355,16 @@
     "limits": "resolver מזויף על loopback; IPv6 לא הופעל; אין רשת אמיתית.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
+        "kind": "emulator",
+        "tests_in_source": 8,
+        "summary": "ג'וב emulator-tests הסתיים בהצלחה: OK (69 tests) לכל החבילה. הלוג אינו מפרט תוצאה לפי מחלקה; 8 הוא מספר @Test בקוד של סוויטה זו.",
         "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "device": "DV-001",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -344,13 +389,17 @@
     "limits": "בלי Device Owner אמיתי.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
-        "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "kind": "unit",
+        "tests": 84,
+        "failed": 0,
+        "skipped": 0,
+        "summary": "84 בדיקות יחידה, 0 כשלים, 0 דילוגים (טבלת הסיכום של ג'וב build, לפי מחלקה)",
+        "android": "JVM/Robolectric",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -371,13 +420,17 @@
     "limits": "צימוד בין שני מכשירים אמיתיים לא נבדק.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
-        "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "kind": "unit",
+        "tests": 43,
+        "failed": 0,
+        "skipped": 0,
+        "summary": "43 בדיקות יחידה, 0 כשלים, 0 דילוגים (טבלת הסיכום של ג'וב build, לפי מחלקה)",
+        "android": "JVM/Robolectric",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -393,13 +446,17 @@
     "limits": "",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
-        "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "kind": "unit",
+        "tests": 17,
+        "failed": 0,
+        "skipped": 0,
+        "summary": "17 בדיקות יחידה, 0 כשלים, 0 דילוגים (טבלת הסיכום של ג'וב build, לפי מחלקה)",
+        "android": "JVM/Robolectric",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -415,13 +472,17 @@
     "limits": "אין שחזור במכשיר.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
-        "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "kind": "unit",
+        "tests": 13,
+        "failed": 0,
+        "skipped": 0,
+        "summary": "13 בדיקות יחידה, 0 כשלים, 0 דילוגים (טבלת הסיכום של ג'וב build, לפי מחלקה)",
+        "android": "JVM/Robolectric",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -443,13 +504,17 @@
     "limits": "בדיקות מקור ו-Robolectric. ל-Keeper אין קובץ בדיקה משלו.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
-        "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "kind": "unit",
+        "tests": 19,
+        "failed": 0,
+        "skipped": 0,
+        "summary": "19 בדיקות יחידה, 0 כשלים, 0 דילוגים (טבלת הסיכום של ג'וב build, לפי מחלקה)",
+        "android": "JVM/Robolectric",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -466,13 +531,16 @@
     "limits": "אין בדיקות RTL/גדלי טקסט במכשיר.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "pass",
-        "summary": "714 בדיקות יחידה (0 כשלים) ובדיקות אמולטור OK (69)",
+        "kind": "emulator",
+        "tests_in_source": 20,
+        "summary": "ג'וב emulator-tests הסתיים בהצלחה: OK (69 tests) לכל החבילה. הלוג אינו מפרט תוצאה לפי מחלקה; 20 הוא מספר @Test בקוד של סוויטה זו.",
         "android": "API 34 (אמולטור x86_64)",
-        "device": "DV-001"
+        "device": "DV-001",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ]
   },
@@ -488,13 +556,12 @@
     "limits": "release-build אדום בכוונה עד שייווצרו Secrets (K-001). זהו לא כשל קוד.",
     "results": [
       {
-        "date": "2026-12-28",
-        "ci_run": "52241010989",
-        "commit": "cfc2206",
+        "date": "2026-12-29",
+        "ci_run": "52468289828",
+        "commit": "4a278c4",
         "outcome": "partial",
-        "summary": "build ירוק; emulator-tests ירוק; release-selftest ירוק; release-build אדום בכוונה (חסרים Secrets)",
-        "android": "API 34",
-        "device": "DV-001"
+        "summary": "build, release-selftest, emulator-tests: הצליחו. release-build: נכשל בצעד \"Require the signing secrets\" (חסרים 4 סודות חתימה) — לא כשל קוד. emulator-stress: דולג (ידני). release: דולג.",
+        "evidence": "project-data/evidence/ci-52468289828.json"
       }
     ],
     "type": "ci_job"

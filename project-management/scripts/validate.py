@@ -52,7 +52,10 @@ for f in data['features']:
     if ach&{'device_tested','multi_device_verified'}:
         if not any(f['id'] in devs[d].get('features_tested',[]) for d in real_ok): E(f'{s}: device verification claimed without a real device record in devices.json')
     if 'emulator_tested' in ach and not any(f['id'] in d.get('features_tested',[]) for d in devs.values() if d['kind']=='emulator'): E(f'{s}: emulator_tested without an emulator record listing it')
-    if 'ci_passed' in ach and not any(f['id'] in t.get('covers',[]) for t in data['tests']): E(f'{s}: ci_passed but no test suite covers it')
+    cov=[t for t in data['tests'] if f['id'] in t.get('covers',[])]
+    if 'ci_passed' in ach and not cov: E(f'{s}: ci_passed but no test suite covers it')
+    if 'ci_passed' in ach and 'partial' not in f['verification']['flags'] and cov and not all(t.get('results') and t['results'][0]['outcome']=='pass' for t in cov): W(f'{s}: ci_passed but a covering suite has no passing latest result')
+    if 'emulator_tested' in ach and not any(any('/androidTest/' in x for x in t['files']) and t.get('results') and t['results'][0]['outcome']=='pass' for t in cov): E(f'{s}: emulator_tested but no passing androidTest suite covers it')
     if not f['verification']['not_verified'] and not (ach&{'multi_device_verified'}): W(f'{s}: empty not_verified list')
 for t in data['tests']:
     s=t['id']
@@ -60,6 +63,8 @@ for t in data['tests']:
     for x in t['covers']: ref('features',s,x)
     for r in t.get('results',[]):
         if r.get('device') and r['device'] not in devs: E(f'{s}: unknown device {r["device"]}')
+        if r.get('evidence'): path(r['evidence'],s)
+        if r.get('outcome') not in ('pass','fail','partial'): E(f'{s}: bad result outcome {r.get("outcome")}')
 for r in data['risks']:
     s=r['id']; enum('severity',r['severity'],s); enum('likelihood',r['likelihood'],s); enum('risk_status',r['status'],s)
     for x in r.get('features',[]): ref('features',s,x)

@@ -1414,8 +1414,16 @@
       "achieved": [
         "ci_passed"
       ],
-      "flags": [],
-      "evidence": [],
+      "flags": [
+        "partial"
+      ],
+      "evidence": [
+        {
+          "type": "ci",
+          "ref": "52468289828",
+          "note": "release-selftest עבר (שער החתימה עם מפתח זמני חד-פעמי, ללא נפילה למפתח debug). release-build נכשל בצעד \"Require the signing secrets\": חסרים סודות, לא כשל קוד. לא נבנה APK שחרור חתום."
+        }
+      ],
       "not_verified": [
         "release-build אדום בכוונה עד שהמשתמש יוצר keystore ו-4 Secrets (K-001)",
         "התקנה על מכשיר עם גרסה קיימת (חתימה שונה)"

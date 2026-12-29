@@ -1,0 +1,317 @@
+{
+ "run": "52468289828",
+ "url": "https://github.com/hershaleh/Magen/actions/runs/52468289828",
+ "commit": "4a278c4",
+ "branch": "pm/management-system",
+ "reviewed": "2026-12-29",
+ "note": "commit 4a278c4 הוסיף רק קבצי ניהול פרויקט; קוד האפליקציה זהה ל-81d4b3e.",
+ "jobs": {
+  "build": {
+   "id": 162313538001,
+   "conclusion": "success",
+   "unit_total": 714,
+   "failed": 0,
+   "skipped": 0,
+   "classes": 51
+  },
+  "release-selftest": {
+   "id": 162313537694,
+   "conclusion": "success",
+   "note": "מפתח זמני חד-פעמי ב-runner בלבד; בודק שהחתימה נחסמת בלי סודות ושאין נפילה למפתח ה-debug"
+  },
+  "emulator-tests": {
+   "id": 162315133359,
+   "conclusion": "success",
+   "instrumentation": "OK (69 tests)",
+   "walkthrough": "OK (1 test)",
+   "note": "הצעד השני הוא הרצה נפרדת של בדיקת walkthrough אחת (צילומי מסך), לא נוספת למספר 69"
+  },
+  "release-build": {
+   "id": 162313538061,
+   "conclusion": "failure",
+   "failed_step": "Require the signing secrets",
+   "cause": "secrets_missing",
+   "message": "Missing repository secrets: MAGEN_KEYSTORE_BASE64 MAGEN_KEYSTORE_PASSWORD MAGEN_KEY_ALIAS MAGEN_KEY_PASSWORD. The release is not built and is never signed with the public debug key.",
+   "skipped_steps": [
+    "Build release",
+    "Verify release APK"
+   ]
+  },
+  "emulator-stress": {
+   "conclusion": "skipped",
+   "note": "ידני בלבד"
+  },
+  "release": {
+   "conclusion": "skipped"
+  }
+ },
+ "checks": {
+  "ignored_tests_in_source": 0,
+  "assume_in_source": 0,
+  "retries_in_workflow": 0,
+  "unit_vs_source": "714 = מספר @Test ביחידה בקוד",
+  "android_tests_vs_source": "69 = סכום @Test ב-androidTest"
+ },
+ "unit_by_class": {
+  "app.magen.lock.BatteryExemptionTest": [
+   2,
+   0,
+   0
+  ],
+  "app.magen.lock.CatalogDataTest": [
+   11,
+   0,
+   0
+  ],
+  "app.magen.lock.CatalogNormTest": [
+   10,
+   0,
+   0
+  ],
+  "app.magen.lock.RuleStoreTest": [
+   9,
+   0,
+   0
+  ],
+  "app.magen.lock.ScreenRuleStoreTest": [
+   7,
+   0,
+   0
+  ],
+  "app.magen.lock.SelfProtectStoreTest": [
+   7,
+   0,
+   0
+  ],
+  "app.magen.lock.StoreTest": [
+   29,
+   0,
+   0
+  ],
+  "app.magen.lock.core.AppEnforcerTest": [
+   32,
+   0,
+   0
+  ],
+  "app.magen.lock.core.AppPolicyEngineTest": [
+   11,
+   0,
+   0
+  ],
+  "app.magen.lock.core.AuditFindingsTest": [
+   11,
+   0,
+   0
+  ],
+  "app.magen.lock.core.BackupFormatTest": [
+   13,
+   0,
+   0
+  ],
+  "app.magen.lock.core.BlockEngineTest": [
+   13,
+   0,
+   0
+  ],
+  "app.magen.lock.core.BlockScheduleTest": [
+   13,
+   0,
+   0
+  ],
+  "app.magen.lock.core.CivilDateTest": [
+   3,
+   0,
+   0
+  ],
+  "app.magen.lock.core.CredentialTest": [
+   10,
+   0,
+   0
+  ],
+  "app.magen.lock.core.CustomKeywordTest": [
+   9,
+   0,
+   0
+  ],
+  "app.magen.lock.core.DeadlineTest": [
+   29,
+   0,
+   0
+  ],
+  "app.magen.lock.core.ExtraPolicyTest": [
+   17,
+   0,
+   0
+  ],
+  "app.magen.lock.core.ExtrasTest": [
+   8,
+   0,
+   0
+  ],
+  "app.magen.lock.core.HebrewCalendarTest": [
+   5,
+   0,
+   0
+  ],
+  "app.magen.lock.core.InstallerScreenTest": [
+   48,
+   0,
+   0
+  ],
+  "app.magen.lock.core.JewishTimesTest": [
+   16,
+   0,
+   0
+  ],
+  "app.magen.lock.core.KeywordMatchTest": [
+   24,
+   0,
+   0
+  ],
+  "app.magen.lock.core.NetFilterTest": [
+   28,
+   0,
+   0
+  ],
+  "app.magen.lock.core.NetWiringTest": [
+   11,
+   0,
+   0
+  ],
+  "app.magen.lock.core.NodeReleaseTest": [
+   4,
+   0,
+   0
+  ],
+  "app.magen.lock.core.OcrWiringTest": [
+   12,
+   0,
+   0
+  ],
+  "app.magen.lock.core.PackageNamesTest": [
+   5,
+   0,
+   0
+  ],
+  "app.magen.lock.core.QuotaTest": [
+   18,
+   0,
+   0
+  ],
+  "app.magen.lock.core.ReleaseFlowTest": [
+   9,
+   0,
+   0
+  ],
+  "app.magen.lock.core.ReleaseWiringTest": [
+   6,
+   0,
+   0
+  ],
+  "app.magen.lock.core.RuleCodecTest": [
+   10,
+   0,
+   0
+  ],
+  "app.magen.lock.core.RuleRunnerTest": [
+   20,
+   0,
+   0
+  ],
+  "app.magen.lock.core.SafetyDiagnosticsTest": [
+   22,
+   0,
+   0
+  ],
+  "app.magen.lock.core.SafetyGateTest": [
+   22,
+   0,
+   0
+  ],
+  "app.magen.lock.core.ScreenRuleCodecTest": [
+   5,
+   0,
+   0
+  ],
+  "app.magen.lock.core.ScreenRuleEngineTest": [
+   35,
+   0,
+   0
+  ],
+  "app.magen.lock.core.ScreenRulesTest": [
+   19,
+   0,
+   0
+  ],
+  "app.magen.lock.core.ScreenWiringTest": [
+   4,
+   0,
+   0
+  ],
+  "app.magen.lock.core.SecurityLogTest": [
+   17,
+   0,
+   0
+  ],
+  "app.magen.lock.core.SelfGuardTest": [
+   13,
+   0,
+   0
+  ],
+  "app.magen.lock.core.SignatureBuilderTest": [
+   7,
+   0,
+   0
+  ],
+  "app.magen.lock.core.Stage93Test": [
+   8,
+   0,
+   0
+  ],
+  "app.magen.lock.core.Stage94Test": [
+   1,
+   0,
+   0
+  ],
+  "app.magen.lock.core.StateCodecTest": [
+   5,
+   0,
+   0
+  ],
+  "app.magen.lock.core.TrustedClockTest": [
+   11,
+   0,
+   0
+  ],
+  "app.magen.lock.core.UpdateCheckTest": [
+   5,
+   0,
+   0
+  ],
+  "app.magen.lock.core.VideoSequenceTest": [
+   20,
+   0,
+   0
+  ],
+  "app.magen.lock.core.VideoStopTest": [
+   4,
+   0,
+   0
+  ],
+  "app.magen.lock.core.VisualEnforcementTest": [
+   14,
+   0,
+   0
+  ],
+  "app.magen.lock.core.VisualTextTest": [
+   42,
+   0,
+   0
+  ]
+ },
+ "warnings": [
+  "DeprecationWarning של Node 20 ב-actions (תשתית GitHub, לא קוד מגן)",
+  "רעשי אמולטור גרפיים: \"Failed to find ColorBuffer\", \"h264 no frame\" — לא משפיעים על תוצאת הבדיקות",
+  "לא נמצאו בדיקות שדולגו, @Ignore או Assume"
+ ]
+}

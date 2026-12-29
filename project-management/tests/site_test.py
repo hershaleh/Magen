@@ -56,6 +56,26 @@ with sync_playwright() as p:
     pg.goto(URL+'#/research/A-003'); check('לא אומת' in pg.inner_text('main') and 'דיווח סוכן' in pg.inner_text('main'),'idea marked unverified agent report')
     check('F-015' in pg.inner_text('main'),'A-003 overlap with VPN feature is shown')
     pg.goto(URL+'#/devices'); check('אין אף מכשיר אמיתי שנבדק' in pg.inner_text('main'),'devices page: no real device tested warning')
+    # data fidelity: screens show exactly what the source files say
+    pg.goto(URL+'#/dash'); pg.wait_for_selector('.card'); dtxt=pg.inner_text('main')
+    impl={}; 
+    for f in B['features']: impl[f['implementation']['state']]=impl.get(f['implementation']['state'],0)+1
+    check(f"{impl.get('implemented',0)} מומשו" in dtxt,'dashboard implemented count matches features.json')
+    check(f"מתוך {len(B['ideas'])}" in dtxt,'dashboard ideas total matches ideas.json')
+    check(str(len([t for t in B['tasks'] if t['status']=='awaiting_user'])) in pg.locator('a.card').nth(2).inner_text(),'awaiting-user count matches tasks.json')
+    check('נכשל — חסרים סודות חתימה' in dtxt and 'לא כשל קוד' in dtxt,'dashboard separates missing-secrets failure from code failure')
+    check('כל המשרות עברו' not in dtxt,'dashboard does not claim CI fully green while release-build fails')
+    pg.goto(URL+'#/tests'); pg.wait_for_selector('main table'); ttxt=pg.inner_text('main')
+    for t in B['tests']: check(t['id'] in ttxt,f"suite {t['id']} shown")
+    check('52468289828' in ttxt,'latest CI run shown with link')
+    pg.goto(URL+'#/plan'); ptxt=pg.inner_text('main')
+    for t in B['tasks']: check(t['id'] in ptxt or t['id'] in ptxt,f"task {t['id']} shown")
+    for f in B['features']:
+        pg.goto(URL+'#/features/'+f['id']); pg.wait_for_selector('main h2'); tx=pg.inner_text('main')
+        if not all(c.split('/')[-1] in tx for c in f['implementation']['code']): check(False,f"{f['id']} detail lists all code paths")
+        for a in f['verification']['achieved']:
+            if a!='not_tested' and {'unit_passed':'בדיקות יחידה','integration_passed':'בדיקות אינטגרציה','ci_passed':'CI ירוק','emulator_tested':'נבדק באמולטור','device_tested':'נבדק במכשיר אמיתי','multi_device_verified':'אומת בכמה'}[a] not in tx: check(False,f"{f['id']} shows {a}")
+    check(True,'feature details checked')
     # XSS: data with markup is text only
     pg.goto(URL+'#/features'); pg.evaluate("""()=>{const d=document.createElement('div');d.textContent='<img src=x onerror=window.__x=1>';document.body.append(d)}"""); check(pg.evaluate('window.__x')is None,'no markup injection')
     check(not errs,f'no console/page errors: {errs[:3]}')
