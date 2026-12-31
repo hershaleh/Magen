@@ -19,7 +19,8 @@ const T=(m,k)=>(HE[m]&&HE[m][k])||k;
 const COLOR={impl:{implemented:'ok',in_progress:'info',ready:'info',designing:'warn',research:'warn',idea:'grey',deprecated:'grey'},
  cls:{essential:'ok',important:'info',advanced:'grey',experimental:'warn',high_risk:'bad',unsupported:'bad',deferred:'grey',out_of_scope:'grey'},
  sev:{critical:'bad',high:'bad',medium:'warn',low:'grey'},dec:{approved:'ok',pending:'warn',agent_proposal:'info',recommendation:'info',rejected:'bad',superseded:'grey'}};
-let B=null; const q=s=>document.querySelector(s);
+let B=null,LIVE=false; const q=s=>document.querySelector(s);
+const EP=(c,i)=>window.PMEdit&&window.PMEdit.live?window.PMEdit.panel(c,i):null;const EI=a=>window.PMEdit&&window.PMEdit.live?window.PMEdit.ideaDecision(a):null;const EC=c=>window.PMEdit&&window.PMEdit.live?window.PMEdit.createBtn(c):null;
 function h(tag,attrs,...kids){const e=document.createElement(tag);
  for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')throw new Error('no html');else e.setAttribute(k,v===true?'':v);}
  for(const c of kids.flat(9)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
@@ -51,7 +52,7 @@ function proposeBox(kind,id,title){const txt=`הצעת שינוי ל-${id} (${ti
  h('button',{class:'btn',onclick:async e=>{try{await navigator.clipboard.writeText(txt);e.target.textContent='הועתק ✓'}catch{e.target.textContent='העתקה נכשלה'}}},'העתקת נוסח'));}
 
 /* ---------- screens ---------- */
-const SCREENS=[['dash','לוח בקרה'],['priority','תעדוף והחלטות'],['features','מפת יכולות'],['plan','תכנית עבודה'],['arch','ארכיטקטורה'],['tests','בדיקות ואיכות'],['security','אבטחה ועמידות לעקיפה'],['research','מחקר ורעיונות'],['decisions','החלטות ומסמכים'],['devices','מכשירים וסביבות']];
+const SCREENS=[['dash','לוח בקרה'],['priority','תעדוף והחלטות'],['features','מפת יכולות'],['plan','תכנית עבודה'],['arch','ארכיטקטורה'],['tests','בדיקות ואיכות'],['security','אבטחה ועמידות לעקיפה'],['research','מחקר ורעיונות'],['decisions','החלטות ומסמכים'],['devices','מכשירים וסביבות'],['activity','יומן פעילות']];
 
 function dash(){const F=B.features,I=B.ideas,K=B.tasks;const g=B.generated.github;
  const impl=count(F,f=>f.implementation.state),maxv=count(F,f=>B.enums.verification[verRank(f)]);
@@ -117,7 +118,7 @@ function featureDetail(id){const f=B.features.find(x=>x.id===id);if(!f)return h(
  const S=idx(B.sources),Tt=idx(B.tests),Rr=idx(B.risks),Dd=idx(B.decisions),Kk=idx(B.tasks),Ii=idx(B.ideas);
  const gh=B.generated.github;const issues=f.issues.map(n=>gh&&gh.issues.find(i=>i.number===n)||{number:n,title:'(לא בתמונת המצב)',url:`https://github.com/${B.meta.repo}/issues/${n}`,state:'?'});
  const ideas=B.ideas.filter(a=>a.magen_overlap.includes(f.id));
- return h('div',{},h('p',{},h('a',{href:'#/features'},'← מפת יכולות')),h('h2',{},f.id+' · '+f.name),
+ return h('div',{},h('p',{},h('a',{href:'#/features'},'← מפת יכולות')),h('h2',{},f.id+' · '+f.name),EP('features',f),
   h('div',{},badge(f.category+' / '+f.subcategory,'grey'),badge(T('cls',f.class),COLOR.cls[f.class]),badge(f.priority,'grey')),h('p',{},f.purpose),
   h('div',{class:'split'},
    h('div',{class:'card'},h('h4',{},'מצב מימוש'),h('div',{},implBadge(f)),h('p',{class:'mute'},'מאז: '+(f.implementation.since||'—')),
@@ -146,9 +147,9 @@ function plan(){const K=B.tasks;const cols=['awaiting_user','blocked','todo','in
    h('div',{class:'mute'},t.description),t.awaiting?h('div',{class:'mute'},'ממתין ל: '+t.awaiting):null,
    t.depends_on.length?h('div',{class:'mute'},'תלוי: '+t.depends_on.join(', ')):null,
    t.issues.length?h('div',{},t.issues.map(n=>link(`https://github.com/${B.meta.repo}/issues/${n}`,'#'+n+' ',1))):null,
-   t.commit?h('div',{class:'mute ltr'},t.commit+' · '+(t.date||'')):null);
+   t.commit?h('div',{class:'mute ltr'},t.commit+' · '+(t.date||'')):null,EP('tasks',t));
  const blockers=K.filter(t=>['blocked','awaiting_user'].includes(t.status)&&t.priority!=='P3');
- return h('div',{},h('h2',{},'תכנית עבודה'),
+ return h('div',{},h('h2',{},'תכנית עבודה'),EC('tasks'),
   h('h3',{},'ציר זמן'),h('div',{class:'tl'},B.roadmap.map(m=>h('div',{class:m.state},h('strong',{},m.name),' ',badge(m.state==='done'?'בוצע':m.state==='blocked'?'חסום':m.state==='in_progress'?'בעבודה':'מתוכנן',m.state==='done'?'ok':m.state==='blocked'?'bad':'info'),
     h('div',{class:'mute'},(m.date||'ללא תאריך')+(m.commit?' · '+m.commit:'')+(m.verified?' · '+m.verified:'')+(m.note?' · '+m.note:''))))),
   h('h3',{},'חסמים: מה עוצר התקדמות'),h('ul',{class:'clean'},blockers.map(t=>h('li',{},h('a',{href:'#task-'+t.id,onclick:e=>{e.preventDefault();document.getElementById('task-'+t.id)?.scrollIntoView()}},t.id),' ',t.title,' — ',h('span',{class:'mute'},t.awaiting||'חסום')))),
@@ -191,7 +192,7 @@ function security(){const Rr=[...B.risks].sort((a,b)=>Object.keys(HE.sev).indexO
   note('bad','המאגר ציבורי. תוכן הדף ברמת המסמכים הקיימים בלבד ואינו כולל מתכוני ניצול. אין להוסיף כאן הוראות עקיפה מפורטות (K-012).'),
   note('warn','כל הערכת "מופחת" מבוססת על קוד ובדיקות יחידה/אמולטור. לא נבדקה על מכשיר אמיתי.'),
   h('h3',{},'מודל איומים — רשימת סיכונים'),h('div',{class:'tw'},h('table',{},h('tr',{},['','סיכון','חומרה','סבירות','סטטוס','הפחתה'].map(x=>h('th',{},x))),
-   Rr.map(r=>h('tr',{id:'risk-'+r.id},h('td',{},r.id),h('td',{},h('strong',{},r.title),h('div',{class:'mute'},r.description)),h('td',{},badge(T('sev',r.severity),COLOR.sev[r.severity])),h('td',{},T('lik',r.likelihood)),h('td',{},badge(T('rstat',r.status),r.status==='open'?'bad':'grey')),h('td',{},r.mitigation))))),
+   Rr.map(r=>h('tr',{id:'risk-'+r.id},h('td',{},r.id),h('td',{},h('strong',{},r.title),h('div',{class:'mute'},r.description)),h('td',{},badge(T('sev',r.severity),COLOR.sev[r.severity])),h('td',{},T('lik',r.likelihood)),h('td',{},badge(T('rstat',r.status),r.status==='open'?'bad':'grey')),h('td',{},r.mitigation,EP('risks',r)))))),
   h('h3',{},'סיכון נעילת משתמש מחוץ למכשיר'),h('p',{},B.risks.filter(r=>r.id==='R-001').map(r=>r.description+' '+r.mitigation)),
   h('h3',{},'רעיוני מחקר שסווגו בהמלצה כסיכון גבוה (לא אושרו)'),h('ul',{class:'clean'},hi.map(i=>h('li',{},h('a',{href:'#/research/'+i.id},i.id+' '+i.title),' — ',i.recommendation.reason))),
   h('h3',{},'יכולות הגנה ועמידות'),h('ul',{class:'clean'},B.features.filter(f=>/הגנה|שחרור|עקיפ|אבטח|VPN|נגישות/.test(f.category+f.name)).map(f=>h('li',{},h('a',{href:'#/features/'+f.id},f.id+' '+f.name),' ',implBadge(f),verBadges(f)))));}
@@ -213,7 +214,7 @@ function ideaCard(a){const rv=a.review,mk=marks()[a.id];
   h('p',{},h('strong',{},'מורכבות וסיכונים: '),`מורכבות ${LV[rv.complexity]}, סיכון ${LV[rv.risk]}. `,a.risks.join('; ')||'', a.android_limits?' מגבלות: '+a.android_limits:''),
   h('p',{},h('strong',{},'המלצה: '),h('span',{},rv.advice_reason),' ',h('span',{class:'mute'},'(עמדת הסוכן בלבד — לא החלטה)')),
   a.duplicate_of?h('p',{class:'mute'},'כפילות של '+a.duplicate_of+' — לא נספרת כרעיון נפרד.'):null,
-  h('div',{class:'filters'},h('span',{class:'mute'},'טיוטה אישית (נשמרת רק בדפדפן, לא משנה כלום):'),
+  EI(a),LIVE?null:h('div',{class:'filters'},h('span',{class:'mute'},'טיוטה אישית (נשמרת רק בדפדפן, לא משנה כלום):'),
     ...['approve','hold','reject'].map(k=>h('button',{class:'btn'+(mk===k?' pri':''),'aria-pressed':String(mk===k),onclick:()=>{setMark(a.id,mk===k?null:k);const n=ideaCard(a);card.replaceWith(n);}},MK[k]))));
  return card;}
 function research(arg){
@@ -267,9 +268,9 @@ function decSupport(d){const sp=d.support;return h('div',{class:'warnbox'},
 function decisions(){const D=B.decisions;const order=['pending','agent_proposal','recommendation','approved','rejected','superseded'];
  const docs=B.sources.filter(s=>s.repo_path);
  return h('div',{},h('h2',{},'החלטות ומסמכים'),
-  note('warn','הפרדה: הצעת סוכן / המלצה / ממתין להחלטה / החלטה שאושרה בפועל על ידי המשתמש. רק האחרונה מחייבת.'),
+  EC('decisions'),note('warn','הפרדה: הצעת סוכן / המלצה / ממתין להחלטה / החלטה שאושרה בפועל על ידי המשתמש. רק האחרונה מחייבת.'),
   order.map(s=>D.some(d=>d.status===s)?h('div',{},h('h3',{},T('dec',s)),D.filter(d=>d.status===s).map(d=>h('div',{class:'card',id:'dec-'+d.id,style:'margin-bottom:8px'},h('h4',{},d.id+' · '+d.question),h('p',{},d.decision),h('p',{class:'mute'},'נימוק: '+d.rationale),
-    h('p',{class:'mute'},(d.approved_by?'אושר ע"י: '+d.approved_by+' · ':'')+(d.date||'')+' · מקור: '+d.source_kind),h('div',{},(d.impacts||[]).map(x=>h('a',{class:'badge b-info',href:'#/features/'+x},x))),d.support?decSupport(d):null))):null),
+    h('p',{class:'mute'},(d.approved_by?'אושר ע"י: '+d.approved_by+' · ':'')+(d.date||'')+' · מקור: '+d.source_kind),h('div',{},(d.impacts||[]).map(x=>h('a',{class:'badge b-info',href:'#/features/'+x},x))),d.support?decSupport(d):null,EP('decisions',d)))):null),
   h('h3',{},'מסמכים במאגר'),h('ul',{class:'clean'},docs.map(s=>h('li',{},pathLink(s.repo_path),' — ',s.title,' ',badge(T('rel',s.reliability),'grey')))),
   h('h3',{},'מקורות חסרים'),h('ul',{class:'clean'},B.sources.filter(s=>/חסר|MISSING/.test(s.location+s.note)).map(s=>h('li',{},s.id+' · '+s.title+' — ',h('span',{class:'mute'},s.note)))),
   h('h3',{},'היסטוריית שינויים (git)'),h('ul',{class:'clean'},(B.generated.changelog?B.generated.changelog.commits.slice(0,25):[]).map(c=>h('li',{},h('code',{},c.hash),' ',c.date,' ',c.subject))));}
@@ -279,7 +280,7 @@ function devices(){const D=B.devices;const kinds=['real','emulator'];
   kinds.map(k=>h('div',{},h('h3',{},k==='real'?'מכשירים אמיתיים':'אמולטורים'),
    D.filter(d=>d.kind===k).map(d=>h('div',{class:'card',style:'margin-bottom:8px'},h('h4',{},d.id+' · '+d.name),h('p',{},[d.vendor,d.model,'Android '+d.android].join(' · ')),
     h('p',{class:'mute'},'נבדק: '+(d.tested_on||'לא נבדק מעולם')),h('p',{},'יכולות שנבדקו: '+(d.features_tested.join(', ')||'—')),
-    h('p',{},'בעיות/מגבלות: '+(d.known_issues.join('; ')||'—')),h('details',{},h('summary',{},'עוד נדרש'),h('ul',{class:'clean'},d.still_required.map(x=>h('li',{},x)))))))),
+    h('p',{},'בעיות/מגבלות: '+(d.known_issues.join('; ')||'—')),h('details',{},h('summary',{},'עוד נדרש'),h('ul',{class:'clean'},d.still_required.map(x=>h('li',{},x)))),EP('devices',d))))),
   B.devices.every(d=>d.kind!=='real'||!d.tested_on)?note('bad','אין אף מכשיר אמיתי שנבדק. אף יכולת אינה במצב "נבדקה במכשיר אמיתי".'):null);}
 
 function simple(kind,id){ // deep links for risk/task/dec/test
@@ -302,7 +303,17 @@ function priority(){const K=B.tasks,Kk=idx(K),Dd=idx(B.decisions);const open=t=>
   h('h3',{},'סדר עבודה מוצע (הצעת סוכן, לא אושר)'),
   h('ol',{},wo.steps.map(st=>h('li',{style:'margin-bottom:10px'},h('strong',{},st.title),h('div',{},st.tasks.map(t=>{const k=Kk[t];return h('a',{class:'badge b-'+(k&&k.status==='done'?'ok':'info'),href:'#/task/'+t,title:k&&k.title},t+' · '+(k?T('task',k.status):''));})),h('div',{class:'mute'},st.reason)))),
   h('h3',{},'החלטות פתוחות'),h('ul',{class:'clean'},B.decisions.filter(d=>d.status==='pending').map(d=>h('li',{},h('a',{href:'#/decisions'},d.id),' ',d.question,d.support?h('span',{class:'mute'},' — המלצה: '+d.support.recommendation.option):null))));}
-const ROUTES={priority,dash,features,plan,arch,tests,security,research:(a)=>a?ideaDetail(a):research(),decisions,devices};
+function activity(){const A=B.activity||[];const E=window.PMEdit&&window.PMEdit.live;
+ return h('div',{},h('h2',{},'יומן פעילות'),
+  LIVE?null:note('warn','היומן זמין במצב חי בלבד (אחרי התחברות). זהו עותק סטטי.'),
+  E?h('div',{class:'filters'},h('button',{class:'btn',onclick:()=>window.PMEdit.exportBackup()},'ייצוא גיבוי (JSON)')):null,
+  h('p',{class:'mute'},'מי שינה מה ומתי. שינויי המשתמש (דרך האתר) ושינויי Claude מופרדים. מוצגים שינויי החודש הנוכחי.'),
+  h('div',{class:'tw'},h('table',{},h('tr',{},['זמן','מי','פריט','שינוי','קודם','חדש',''].map(x=>h('th',{},x))),
+   A.map(a=>h('tr',{},h('td',{class:'ltr'},(a.at||'').slice(0,16).replace('T',' ')),h('td',{},badge(a.actor==='claude'?'Claude':'המשתמש',a.actor==='claude'?'info':'ok'),a.email?h('div',{class:'mute ltr'},a.email):null),
+    h('td',{},a.collection+'/'+a.item),h('td',{},a.type+(a.field?' · '+a.field:'')+(a.note?' — '+a.note:'')),h('td',{},sv(a.previous)),h('td',{},sv(a.value)),
+    h('td',{},E&&['set','create','delete','note'].includes(a.type)?h('button',{class:'btn',onclick:()=>window.PMEdit.revert(a.id)},'שחזור'):null))))));}
+const sv=v=>v==null?'—':(typeof v==='object'?JSON.stringify(v).slice(0,120):String(v).slice(0,120));
+const ROUTES={activity,priority,dash,features,plan,arch,tests,security,research:(a)=>a?ideaDetail(a):research(),decisions,devices};
 function render(){const parts=location.hash.replace(/^#\/?/,'').split('/');let r=parts[0]||'dash',arg=parts[1];
  if(!B)return;
  let target=null;
@@ -312,11 +323,17 @@ function render(){const parts=location.hash.replace(/^#\/?/,'').split('/');let r
  const main=q('#main');main.replaceChildren(ROUTES[r](arg));q('#nav').classList.remove('open');q('#menuBtn').setAttribute('aria-expanded','false');
  if(target){const el=document.getElementById(target);if(el)el.scrollIntoView();}else{window.scrollTo(0,0);}
  document.title='מגן · '+(SCREENS.find(s=>s[0]===r)||[0,'ניהול'])[1];}
+async function loadBundle(){const r=await fetch(LIVE?'/api/data':'data/bundle.json',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);B=await r.json();for(const k of ['verification']){if(!Array.isArray(B.enums[k])){B.enums[k+'_meta']=B.enums[k];B.enums[k]=Object.keys(B.enums[k]);}}}
 async function init(){
  const nav=q('#nav');SCREENS.forEach(([k,t])=>nav.append(h('a',{href:'#/'+k,'data-r':k},t)));
  q('#menuBtn').addEventListener('click',()=>{const o=nav.classList.toggle('open');q('#menuBtn').setAttribute('aria-expanded',o)});
- try{const r=await fetch('data/bundle.json');if(!r.ok)throw new Error('HTTP '+r.status);B=await r.json();for(const k of ['verification']){if(!Array.isArray(B.enums[k])){B.enums[k+'_meta']=B.enums[k];B.enums[k]=Object.keys(B.enums[k]);}}}
- catch(e){q('#main').replaceChildren(note('bad','לא ניתן לטעון data/bundle.json ('+e.message+'). יש להריץ build.py ולהגיש את התיקייה בשרת סטטי (ראו README).'));return;}
- const g=B.generated.github;const L=(t)=>h('bdi',{class:'ltr'},t);q('#stamp').replaceChildren('נבנה ',L(B.meta.built_at.slice(0,16).replace('T',' ')),' · commit ',L(B.meta.repo_head.slice(0,7)),...(g?[' · GitHub סונכרן ',L(g.synced_at.slice(0,16).replace('T',' '))]:[]));
+ LIVE=!!(document.querySelector('meta[name="pm-live"]')&&document.querySelector('meta[name="pm-live"]').content==='1');
+ window.PM={h,HE,get B(){return B;},reload:async()=>{await loadBundle();render();stampIt();}};
+ if(LIVE&&window.PMEdit){await window.PMEdit.init();}
+ try{await loadBundle();}
+ catch(e){q('#main').replaceChildren(note('bad','לא ניתן לטעון את הנתונים ('+e.message+'). '+(LIVE?'ייתכן שההתחברות פגה — רענן את הדף.':'יש להריץ build.py ולהגיש את התיקייה בשרת סטטי (ראו README).')));return;}
+ stampIt();
  window.addEventListener('hashchange',render);render();}
+function stampIt(){const g=B.generated.github;const L=(t)=>h('bdi',{class:'ltr'},t);q('#stamp').replaceChildren(LIVE?h('span',{class:'badge b-'+(window.PMEdit&&window.PMEdit.live?'ok':'warn')},window.PMEdit&&window.PMEdit.live?'מצב עריכה · '+window.PMEdit.email:'צפייה בלבד'):null,' נבנה ',L(B.meta.built_at.slice(0,16).replace('T',' ')),' · commit ',L(B.meta.repo_head.slice(0,7)),...(g?[' · GitHub סונכרן ',L(g.synced_at.slice(0,16).replace('T',' '))]:[]));
+}
 init();
