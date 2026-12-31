@@ -1,0 +1,19 @@
+# Worker "magen-pm": private management UI + API. NOT deployed yet. See docs/management/live-setup.md.
+name = "magen-pm"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true          # approved: free workers.dev address, no custom domain, no DNS change
+preview_urls = false
+
+[assets]
+directory = "./assets"      # built by build_assets.py: UI files only, NEVER project data
+binding = "ASSETS"
+run_worker_first = true     # every request, including static files, passes through the auth check
+
+[vars]
+DATA_REPO = "hershaleh/magen-pm-data"   # private data repo (to be created by the owner)
+DATA_BRANCH = "main"
+CODE_REPO = "hershaleh/Magen"
+# Account-specific values are set as SECRETS (never committed):
+#   wrangler secret put GITHUB_TOKEN | CF_ACCESS_TEAM_DOMAIN | CF_ACCESS_AUD | ALLOWED_EMAILS
+# Until they are set, the Worker answers 401 to everything (fail closed).
