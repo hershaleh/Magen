@@ -30,5 +30,12 @@ check('note ok', edit('note', 'tasks', tid, 'הערת Claude').returncode == 0)
 with open(data / 'project-data/activity/2099-01.jsonl', 'w') as f: f.write(json.dumps({'id': 'ACT-x', 'at': '2099-01-01T00:00:00Z', 'actor': 'user', 'email': 'o@x', 'collection': 'tasks', 'item': tid, 'type': 'set', 'field': 'status', 'previous': 'todo', 'value': 'done'}) + '\n')
 r = run(S / 'pm_status.py', '--root', data, '--mark'); check('status shows owner change', 'OWNER 2099-01-01' in r.stdout, r.stdout + r.stderr)
 r = run(S / 'pm_status.py', '--root', data); check('checkpoint hides old changes', 'OWNER 2099' not in r.stdout)
+# backup -> restore round trip
+bk = {'head': 'abc1234', 'files': {f'project-data/{n}': (data / 'project-data' / n).read_text() for n in ['tasks.json', 'risks.json']}}
+json.dump(bk, open(t / 'bk.json', 'w'))
+tgt = t / 'restored'; r = run(S / 'restore_backup.py', t / 'bk.json', tgt); check('restore ok', r.returncode == 0 and (tgt / 'project-data/tasks.json').read_text() == bk['files']['project-data/tasks.json'], r.stderr)
+check('restore refuses overwrite', run(S / 'restore_backup.py', t / 'bk.json', tgt).returncode != 0)
+bk['files']['../evil.json'] = '{}'; json.dump(bk, open(t / 'bk2.json', 'w')); check('restore refuses path escape', run(S / 'restore_backup.py', t / 'bk2.json', t / 'r2').returncode != 0)
+bk['files'] = {'project-data/x.json': '{"a":"ghp_' + 'a' * 30 + '"}'}; json.dump(bk, open(t / 'bk3.json', 'w')); check('restore refuses secrets', run(S / 'restore_backup.py', t / 'bk3.json', t / 'r3').returncode != 0)
 shutil.rmtree(t)
 print(f'agent_tools_test: {ok} passed, {bad} failed'); sys.exit(1 if bad else 0)

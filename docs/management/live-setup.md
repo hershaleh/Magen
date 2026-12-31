@@ -1,48 +1,73 @@
-# הקמת מערכת הניהול החיה והפרטית — צעדים להרצה על ידך
+# הקמת מערכת הניהול החיה והפרטית — מדריך צעד-צעד
 
-מצב נוכחי: **הקוד כתוב ונבדק מול סימולציות (GitHub ו-Cloudflare Access מדומים). שום דבר לא פורסם, אין Worker פעיל, לא נוצר ריפו נתונים, לא נגעתי ב-DNS, ב-Secrets או בהגדרות.**
-הכתובת תהיה `https://magen-pm.<תת-הדומיין-של-החשבון-שלך>.workers.dev`. אני לא יודע את התת-דומיין ולא ממציא אותו; תראה אותו ב-Cloudflare → Workers & Pages.
-המערכת פרטית רק אחרי שלב 6 (Access). עד אז ה-Worker עונה 401 לכל בקשה (כשל סגור), אבל **אל תשתף את הכתובת ואל תסמוך על הפרטיות לפני שלב 7**.
+**מצב נוכחי:** הקוד כתוב ונבדק מול סימולציות (GitHub ו-Cloudflare Access מדומים בזיכרון). **לא נפרס דבר, לא נוצר ריפו נתונים, לא נעשה שימוש בחשבון Cloudflare או GitHub, לא שונו DNS/Secrets/הגדרות.** נעשה כל צעד יחד, ואף צעד לא יתבצע בלי אישור מפורש.
 
-## 1. ריפו נתונים פרטי
-1. ב-GitHub צור ריפו **Private** בשם `magen-pm-data` (בלי README).
-2. אצלי (או אצלך): `python3 project-management/scripts/export_data_repo.py /tmp/magen-pm-data`, בדוק את התוכן, ואז `git init`, `git add .`, commit ו-push לריפו הפרטי (ענף `main`).
-3. אם תרצה שאעדכן אותו: צרף אותו לסשן (add repo).
+הכתובת תהיה `https://magen-pm.<תת-הדומיין-של-החשבון>.workers.dev`. התת-דומיין לא ידוע לי ולא נמציא אותו; הוא מופיע ב-Cloudflare → Workers & Pages. **מציגים לך את הכתובת המדויקת לפני שמשתמשים בה.**
 
-## 2. טוקן GitHub מוגבל
-GitHub → Settings → Developer settings → Fine-grained tokens: גישה **רק** ל-`magen-pm-data`, הרשאה **Contents: Read and write** בלבד, תוקף קצר-בינוני. הטוקן נשמר רק כ-Secret של ה-Worker (שלב 4), לעולם לא ב-Git או בצ'אט.
+## כללי עצירה (חלים על כל הצעדים)
+1. **דרישת תשלום, כרטיס אשראי או שדרוג תוכנית בכל שלב ב-Cloudflare או GitHub — עוצרים.** לא מזינים אמצעי תשלום, לא בוחרים תוכנית בתשלום, לא מאשרים "חיוב אוטומטי". מדווחים לי מה נדרש ולמה, ואתה מחליט.
+2. מסך שמבקש הרשאות רחבות מהמתוכנן (גישה לכל הריפואים, Admin, Workflows, Settings) — עוצרים. הטוקן הוא Contents Read/Write בלבד על `magen-pm-data`.
+3. כל בדיקת אבטחה שנכשלה — עוצרים, לא ממשיכים ולא משתמשים בכתובת. אם כבר נפרסה: `npx wrangler delete` (מוחק את ה-Worker; הנתונים בריפו הפרטי לא נפגעים).
+4. לא מפעילים GitHub Pages לאתר הזה. לא משנים DNS. לא נוגעים ב-Secrets של ריפו Magen או במפתחות חתימה.
+5. לא מוחקים/מעבירים נתונים מהריפו הציבורי; זה נדון בנפרד (ראו ביקורת החשיפה).
 
-## 3. פריסת ה-Worker (עדיין חסום לכולם)
+## צעדי הקמה
+**0. תנאי מוקדם:** הוחלט מה קורה עם הנתונים הרגישים בריפו הציבורי (D-007/K-012, ראו ביקורת החשיפה).
+
+**1. ריפו נתונים פרטי.** ב-GitHub: ריפו **Private** בשם `magen-pm-data` בלי README. אני מכין את התוכן: `python3 project-management/scripts/export_data_repo.py <תיקייה-ריקה>` (עותק בלבד). בודקים יחד, ואז דוחפים לענף `main` של הריפו הפרטי. אחר כך מאמתים שהריפו אכן **Private** (Settings → General, או `gh repo view --json visibility`).
+
+**2. טוקן GitHub מוגבל.** Fine-grained token: Repository access = Only select repositories → `magen-pm-data`; Permissions: **Contents: Read and write** ו-Metadata (קריאה אוטומטית); כלום מעבר. תוקף מוגבל (90 יום מומלץ, יומן תזכורת לחידוש). הטוקן לא נכנס לצ'אט, ל-Git או ללוג: מדביקים אותו רק בפקודת `wrangler secret put`.
+
+**3. פריסה ראשונה (חסומה לכולם).**
 ```
 cd project-management/worker
 python3 build_assets.py
 npx wrangler login
 npx wrangler deploy
 ```
-`wrangler deploy` מדפיס את הכתובת המדויקת. **שלח לי אותה לפני שמשתמשים בה.**
+בלי Secrets ה-Worker עונה 401 לכל דבר. מעתיקים את הכתובת שהודפסה ושולחים לי.
 
-## 4. Secrets של ה-Worker (לא בקבצים)
-```
-npx wrangler secret put GITHUB_TOKEN              # הטוקן משלב 2
-npx wrangler secret put CF_ACCESS_TEAM_DOMAIN     # <team>.cloudflareaccess.com
-npx wrangler secret put CF_ACCESS_AUD             # מזהה ה-Application Audience (שלב 5)
-npx wrangler secret put ALLOWED_EMAILS            # האימייל שלך (אפשר כמה, מופרדים בפסיק)
-```
-## 5–6. Cloudflare Access
-Zero Trust → Access → Applications → Add → Self-hosted: דומיין `magen-pm.<account>.workers.dev`; Policy: Allow, Include → Emails → האימייל שלך; Login method: One-time PIN. העתק את ה-Application Audience (AUD) והשתמש בו בשלב 4 (ואז `wrangler deploy` שוב אם צריך).
-*לא אימתתי* שהתוכנית החינמית של Access מספיקה בלי אמצעי תשלום, ולא את מגבלת המשתמשים; בדוק במסך ההרשמה. אם נדרש תשלום — עצור ודווח לי, לא נבחר בלי אישורך.
+**4. Cloudflare Access.** Zero Trust → Access → Applications → Self-hosted: הדומיין `magen-pm.<account>.workers.dev`; Policy: Allow, Include → Emails → רק האימייל שלך; Login method: One-time PIN. שומרים את ה-Application Audience (AUD) ואת ה-Team domain (`<team>.cloudflareaccess.com`).
+*לא אימתתי* שהתוכנית החינמית של Access מספיקה בלי אמצעי תשלום ובאיזו מגבלת משתמשים. אם נדרש תשלום או אמצעי תשלום — **עוצרים (כלל 1)**.
 
-## 7. אימות פרטיות (חובה לפני שימוש)
-ללא התחברות (חלון גלישה בסתר או מכונה אחרת):
+**5. Secrets של ה-Worker.**
 ```
-python3 project-management/worker/verify_live.py https://<הכתובת>
+npx wrangler secret put GITHUB_TOKEN
+npx wrangler secret put CF_ACCESS_TEAM_DOMAIN
+npx wrangler secret put CF_ACCESS_AUD
+npx wrangler secret put ALLOWED_EMAILS
 ```
-חייב להדפיס `PASS`. ואז בדפדפן: כניסה → PIN במייל → האתר נפתח במצב עריכה; חלון בסתר נוסף חייב לקבל מסך כניסה.
+(אין לשים אותם בקובצי `wrangler.toml` או בלוגים.)
 
-## 8. אחרי ההקמה
-- הנתונים בריפו הציבורי (`project-data/`) לא נמחקו. הסרתם (D-007/K-012) תתבצע רק באישורך.
-- אל תפעיל GitHub Pages לאתר הזה.
-- עבודת Claude: בתחילת משימה `pm_status.py`, ועדכונים דרך `pm_edit.py` (commit לריפו הנתונים). Claude לא מאשר ולא דוחה בשמך.
+**6. בדיקות אבטחה ופרטיות — חובה לעבור לפני כל שימוש.**
+| # | בדיקה | איך | תוצאה נדרשת |
+|---|-------|-----|--------------|
+| א | חסימת אנונימי | `python3 project-management/worker/verify_live.py https://<כתובת>` ממכונה/חלון בלי התחברות | `RESULT: PASS`; אף נתיב לא מחזיר נתונים או את האתר |
+| ב | חלון בסתר | פתיחת הכתובת בלי התחברות | מסך כניסה של Cloudflare, לא האתר |
+| ג | אימייל לא מורשה | ניסיון כניסה עם אימייל אחר (אם יש) | נדחה |
+| ד | התחברות תקינה | כניסה עם ה-PIN | האתר נפתח, תג "מצב עריכה · <האימייל שלך>" |
+| ה | אין סודות בדפדפן | DevTools → Network/Sources | אין טוקן, אין סיסמה; הנתונים רק דרך `/api/data` |
+| ו | כותרות | `curl -I` עם התחברות | CSP, `no-store`, `X-Frame-Options` |
+| ז | הנתונים לא מוגשים כקבצים | `/data/bundle.json`, `/project-data/...` ללא התחברות | 401/302 |
+| ח | הריפו פרטי | `gh repo view hershaleh/magen-pm-data --json visibility` | `PRIVATE` |
+| ט | הטוקן מוגבל | ניסיון קריאה מהטוקן לריפו Magen הציבורי עם כתיבה (אני לא מריץ; אתה/אנחנו בודקים יחד בזהירות) | אין הרשאת כתיבה מחוץ ל-`magen-pm-data` |
+| י | הגבלת ניסיונות | Access מגביל ניסיונות PIN | לתעד מה נצפה; לא להסיק "מוגן" בלי בדיקה |
 
-## אבטחה — סיכום
-Access לפני ה-Worker + אימות JWT (חתימה, aud, iss, exp, רשימת אימיילים) על כל בקשה כולל קבצים סטטיים; כשל סגור; טוקן GitHub רק כ-Secret; CSRF; CSP; commit לכל שינוי עם הגנה מדריסה (409); שגיאות כלליות. מגבלות חינמיות (Workers 100k בקשות ליום ו-10ms CPU) נלקחו מהתיעוד; לא נבדקו על החשבון שלך.
+**7. בדיקות פונקציה (על נתוני אמת, אחרי גיבוי ראשון!).** עריכת משימה → שמירה → רענון → כניסה מחדש (נשמר); יומן הפעילות רשם; הערה; שחזור שינוי; יצירה/מחיקה/שחזור; עריכה מקבילה (אני משנה דרך `pm_edit.py` בזמן שאתה עורך את אותו שדה → דיאלוג התנגשות, בלי דריסה); רעיון: אישור שלך נחתם באימייל ומוצג בנפרד מהמלצת הסוכן; בדיקה שהאתר הציבורי/`main` לא הושפעו.
+
+## גיבוי ושחזור
+- **גיבוי ידני:** מסך "יומן פעילות" → "ייצוא גיבוי (JSON)". שומרים מחוץ לריפו הציבורי (לא ב-Git הציבורי).
+- **גיבוי אוטומטי:** כל שינוי הוא commit בריפו הפרטי (היסטוריה מלאה); מומלץ לשכפל מדי פעם (`git clone --mirror`) למקום נפרד.
+- **גיבוי ראשון חובה** לפני שינוי ראשון בנתוני אמת.
+- **שחזור שינוי בודד:** כפתור "שחזור" ביומן (פעולה הפוכה נרשמת).
+- **שחזור מלא מגיבוי:** `python3 project-management/scripts/restore_backup.py backup.json <תיקיית-ריפו-נתונים> --overwrite`, בדיקת `git diff`, `validate.py`, ואז commit ידני. הסקריפט מסרב לנתיבים מחוץ ל-`project-data/` ולתוכן שנראה כסוד, ולא נוגע ב-Git.
+- **שחזור לנקודה קודמת:** `git revert`/`git reset` בריפו הפרטי (אצלך), או checkout של commit ישן.
+- **אם ה-Worker/החשבון אבדו:** הנתונים בריפו הפרטי לא תלויים בהם; פורסים מחדש מאותו קוד.
+- ההיסטוריה ביומן הפעילות היא לחודש הנוכחי; חודשים קודמים נשמרים בקבצי `activity/YYYY-MM.jsonl`.
+
+## עבודת Claude
+בתחילת משימה: `pm_status.py` (מה שינית, מה החלטת, מה ממתין לך). עריכות רק דרך `pm_edit.py` (נרשם ביומן כ-Claude, מבוטל אם הוולידציה נכשלת). Claude לא מאשר ולא דוחה החלטות או רעיונות בשמך.
+
+## אבטחה — סיכום ומגבלות
+Access לפני ה-Worker; ה-Worker מאמת JWT (חתימה, aud, iss, exp, רשימת אימיילים) על כל בקשה כולל קבצים סטטיים; כשל סגור; טוקן GitHub רק כ-Secret; CSRF; CSP; commit לכל שינוי עם הגנה מדריסה (409); שגיאות כלליות.
+**מגבלות:** (1) הקוד נבדק מול סימולציות; הפרטיות האמיתית נקבעת רק בבדיקות שלב 6. (2) מגבלות חינמיות של Workers (100,000 בקשות ליום, 10ms CPU) נלקחו מהתיעוד ולא נבדקו בחשבון שלך. (3) לא אומת שתוכנית Access החינמית מספיקה. (4) יומן הפעילות בממשק מציג את החודש הנוכחי בלבד, ושחזור שינוי אפשרי רק לערכים מהחודש הנוכחי. (5) כתובת workers.dev ציבורית ברשת, והפרטיות נשענת על Access: מי שמגדיר שגוי חושף את הכול, ולכן בדיקה א חובה. (6) טוקן GitHub שדלף נותן כתיבה לריפו הנתונים: יש לבטל מיד ב-GitHub ולהחליף.
