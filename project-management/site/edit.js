@@ -15,6 +15,7 @@ const SCHEMA={
  devices:[['name','שם','text'],['tested_on','נבדק בתאריך','text'],['features_tested','יכולות שנבדקו (שורה לכל אחת)','lines'],['known_issues','בעיות ידועות','lines'],['still_required','עוד נדרש','lines']]
 };
 const DELETABLE=new Set(['tasks','decisions','risks','ideas']);
+const enumOf=(en)=>{const v=window.PM.B.enums[en];return Array.isArray(v)?v:Object.keys(v||{});};
 const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?undefined:a[k],o);
 function toast(msg,bad){const t=el('div',{class:'toast'+(bad?' bad':''),role:'status'},msg);document.body.append(t);setTimeout(()=>t.remove(),bad?9000:3500);}
 function dialog(title,body,buttons){return new Promise(res=>{const d=el('dialog',{class:'dlg'},el('h3',{},title),body,el('div',{class:'filters'},buttons.map(([t,v,cls])=>el('button',{class:'btn '+(cls||''),onclick:()=>{d.close();d.remove();res(v)}},t))));document.body.append(d);d.showModal();d.addEventListener('cancel',()=>{d.remove();res(null)});});}
@@ -46,10 +47,10 @@ const ex={
    if(t==='text'||t==='area'){inp=el(t==='area'?'textarea':'input',{rows:3,'aria-label':l});inp.value=cur??'';read=()=>inp.value;}
    else if(t==='bool'){inp=el('input',{type:'checkbox','aria-label':l});inp.checked=!!cur;read=()=>inp.checked;}
    else if(t==='lines'){inp=el('textarea',{rows:3,'aria-label':l});inp.value=(cur||[]).join('\n');read=()=>inp.value.split('\n').map(s=>s.trim()).filter(Boolean);}
-   else if(t==='sel'){const opts=Array.isArray(en)?en:B.enums[en];inp=el('select',{'aria-label':l},opts.map(o=>el('option',{value:o},lab(en,o))));inp.value=cur;read=()=>inp.value;}
-   else if(t==='multi'){const box=el('div',{});const cbs=B.enums[en].map(o=>{const c=el('input',{type:'checkbox',value:o});c.checked=(cur||[]).includes(o);c.addEventListener('change',mark);box.append(el('label',{style:'display:block'},c,' '+lab(en,o)));return c;});inp=box;read=()=>cbs.filter(c=>c.checked).map(c=>c.value);}
+   else if(t==='sel'){const opts=Array.isArray(en)?en:enumOf(en);inp=el('select',{'aria-label':l},opts.map(o=>el('option',{value:o},lab(en,o))));inp.value=cur;read=()=>inp.value;}
+   else if(t==='multi'){const box=el('div',{});const cbs=enumOf(en).map(o=>{const c=el('input',{type:'checkbox',value:o});c.checked=(cur||[]).includes(o);c.addEventListener('change',mark);box.append(el('label',{style:'display:block'},c,' '+lab(en,o)));return c;});inp=box;read=()=>cbs.filter(c=>c.checked).map(c=>c.value);}
    changed=()=>JSON.stringify(read())!==orig;inp.addEventListener('input',mark);inp.addEventListener('change',mark);
-   inputs.push({p,read,changed,prev:cur});return el('label',{class:'fld'},el('span',{class:'mute'},l),inp);};
+   inputs.push({p,read,changed,prev:cur});return el(t==='multi'?'div':'label',{class:'fld'},el('span',{class:'mute'},l),inp);};
   const note=el('textarea',{rows:2,placeholder:'הערת שינוי (אופציונלי, נכנסת ליומן)','aria-label':'הערת שינוי'});
   const save=el('button',{class:'btn pri',onclick:async()=>{const ops=inputs.filter(i=>i.changed()).map(i=>({type:'set',collection:col,id:item.id,path:i.p,previous:i.prev===undefined?(Array.isArray(i.read())?[]:''):i.prev,value:i.read()}));
     if(!ops.length){toast('אין שינויים');return;}

@@ -1,0 +1,18 @@
+name: PM data checks
+# Runs in the PRIVATE data repo. Validates project-data/ using the validator from the public code repo. Needs no secrets.
+on:
+  push:
+    paths: ['project-data/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: hershaleh/Magen, ref: pm/management-system, path: code }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python3 code/project-management/scripts/validate.py --root . --code-root code

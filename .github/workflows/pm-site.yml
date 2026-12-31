@@ -13,6 +13,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
       - name: Validate data (ids, links, enums, honesty rules)
         run: python3 project-management/scripts/validate.py
       - name: Validator negative tests
@@ -33,3 +35,9 @@ jobs:
           pip install playwright
           python3 -m playwright install --with-deps chromium
           python3 project-management/tests/site_test.py
+      - name: Worker tests (auth on every path, conflicts, honesty rules; GitHub/Access simulated)
+        run: node --test project-management/worker/test/worker.test.mjs
+      - name: Agent tools test
+        run: python3 project-management/tests/agent_tools_test.py
+      - name: Live editing end-to-end (Worker + UI in Chromium; GitHub/Access simulated)
+        run: python3 project-management/tests/live_test.py

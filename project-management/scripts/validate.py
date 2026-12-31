@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Validates project-data/*.json: ids, enums, links, paths, and the honesty rules.
-Exit code 1 on any error. Usage: python3 project-management/scripts/validate.py [--root DIR]"""
+Exit code 1 on any error. Usage: python3 project-management/scripts/validate.py [--root DIR] [--code-root DIR]"""
 import json, os, re, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 if '--root' in sys.argv: ROOT = os.path.abspath(sys.argv[sys.argv.index('--root')+1])
+CODE = os.path.abspath(sys.argv[sys.argv.index('--code-root')+1]) if '--code-root' in sys.argv else ROOT
 D = os.path.join(ROOT, 'project-data')
 err, warn = [], []
 def E(m): err.append(m)
@@ -29,7 +30,7 @@ def ref(k,src,i):
 def enum(name,val,src):
     if val not in enums[name]: E(f'{src}: value {val!r} not in enum {name}')
 def path(p,src):
-    if p and not os.path.exists(os.path.join(ROOT,p)): E(f'{src}: path does not exist: {p}')
+    if p and not (os.path.exists(os.path.join(CODE,p)) or os.path.exists(os.path.join(ROOT,p))): E(f'{src}: path does not exist: {p}')
 devs={d['id']:d for d in data['devices']}
 real_ok={i for i,d in devs.items() if d.get('kind')=='real' and d.get('tested_on') and d.get('features_tested')}
 RANK={v:i for i,v in enumerate(enums['verification'])}

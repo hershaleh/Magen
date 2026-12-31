@@ -35,3 +35,6 @@ python3 project-management/tests/site_test.py      # דורש playwright + chrom
 
 ## איך מעדכנים
 ראו `AGENTS.md` (לסוכנים) ו-`docs/management/edit-options.md` (אפשרויות עריכה מהאתר והתפשרויות).
+
+## מצב חי ופרטי (הצעה מוכנה, לא פרוסה)
+`worker/` (Cloudflare Worker + API), `site/edit.js` (עריכה), `scripts/pm_status.py|pm_edit.py|export_data_repo.py`. ארכיטקטורה: `docs/management/live-architecture.md`; צעדי הקמה שלך: `docs/management/live-setup.md`. בדיקות: `node --test worker/test/worker.test.mjs`, `tests/live_test.py`, `tests/agent_tools_test.py`.
